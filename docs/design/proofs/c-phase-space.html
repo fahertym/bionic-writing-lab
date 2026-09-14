@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proof C — Phase Space</title>
+<style>
+/* DIRECTION C - PHASE SPACE
+   Grammar: position. Works are not entries in a list, they are locations in a
+   space of ideas. Scale, depth and distance carry meaning. Emerald is the
+   human/built signal inside a field that is otherwise cold and strange. */
+:root{
+  --void:#08090d; --deep:#0d1018; --rise:#141926;
+  --bone:#eee9dd; --bone-2:#a7a4a0; --bone-3:#6a6a72;
+  --emerald:#3ddc97; --indigo:#4a5bd4; --violet:#8b5cf6; --uv:#c77dff; --sodium:#ffb547; --hot:#ff5a4d;
+  --rule:rgba(238,233,221,.1);
+  --serif:"Iowan Old Style",Palatino,Georgia,serif;
+  --sans:"Inter",-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:ui-monospace,"JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--void);color:var(--bone);font-family:var(--serif);font-size:17px;line-height:1.7;
+  background-image:radial-gradient(90rem 55rem at 78% -12%,rgba(74,91,212,.20),transparent 62%),
+                   radial-gradient(60rem 40rem at 6% 42%,rgba(139,92,246,.13),transparent 60%),
+                   radial-gradient(40rem 30rem at 50% 108%,rgba(61,220,151,.10),transparent 60%)}
+.sheet{max-width:1240px;margin:0 auto;padding:0 44px}
+header.mast{display:flex;align-items:baseline;justify-content:space-between;padding:36px 0 14px}
+.name{margin:0;font-size:22px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.name b{color:var(--emerald);font-weight:600}
+.coord{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--bone-3)}
+nav{display:flex;gap:26px;padding:12px 0;border-top:1px solid var(--rule);font-family:var(--sans);font-size:13.5px}
+nav a{color:var(--bone-2);text-decoration:none}nav a.on{color:var(--emerald)}
+/* the field: the featured work occupies space, the rest are plotted around it */
+.field{position:relative;padding:74px 0 0;min-height:540px}
+.ident{font-family:var(--sans);font-size:15px;line-height:1.6;color:var(--bone-2);max-width:23em;margin:0 0 54px}
+.marker{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--emerald);margin:0 0 16px}
+h2.lead{font-size:clamp(46px,7vw,92px);line-height:.98;letter-spacing:-.035em;margin:0;max-width:11em;font-weight:600}
+h2.lead .dim{color:var(--bone-3)}
+.sub{font-size:21px;font-style:italic;color:var(--bone-2);margin:22px 0 0;max-width:26em}
+.readout{display:flex;gap:28px;margin:26px 0 0;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--bone-3)}
+.readout span b{color:var(--sodium);font-weight:400}
+.desc{margin:24px 0 0;max-width:31em;color:var(--bone-2)}
+.act{display:inline-flex;align-items:center;gap:10px;margin-top:30px;padding:12px 24px;border-radius:999px;
+  border:1px solid var(--emerald);color:var(--emerald);font-family:var(--sans);font-size:13.5px;font-weight:600;text-decoration:none}
+/* plotted works: each sits at a position with a trajectory line back to the centre */
+.plot{margin-top:86px;padding-top:26px;border-top:1px solid var(--rule)}
+.plot-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:30px}
+.plot-head h3{margin:0;font-size:19px;font-weight:600}
+.plot-head span{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone-3)}
+.bodies{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;align-items:start}
+.body-node{position:relative;padding-top:34px}
+.body-node::before{content:"";position:absolute;top:0;left:0;width:1px;height:20px;background:var(--c,var(--emerald));opacity:.7}
+.body-node::after{content:"";position:absolute;top:20px;left:-3px;width:7px;height:7px;border-radius:50%;background:var(--c,var(--emerald))}
+.body-node .xy{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--c,var(--emerald))}
+.body-node h4{margin:10px 0 0;font-size:23px;line-height:1.2;font-weight:600}
+.body-node p{margin:8px 0 0;font-size:14.5px;line-height:1.55;color:var(--bone-2)}
+.body-node .dist{margin-top:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--bone-3)}
+/* an anomaly: one bright interruption, used once */
+.anomaly{margin-top:76px;padding:30px 34px;border-radius:4px;position:relative;overflow:hidden;
+  background:linear-gradient(105deg,rgba(199,125,255,.15),rgba(61,220,151,.07));border:1px solid rgba(199,125,255,.35)}
+.anomaly .tag{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--uv)}
+.anomaly h3{margin:10px 0 8px;font-size:21px;font-weight:600}
+.anomaly p{margin:0;color:var(--bone-2);max-width:44em}
+footer{margin-top:64px;padding:20px 0 46px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--bone-3)}
+</style></head><body>
+<div class="sheet">
+  <header class="mast"><h1 class="name">Bionic <b>/</b> Writing Lab</h1><span class="coord">Matt Faherty &nbsp;·&nbsp; 42.9&deg;N 77.2&deg;W</span></header>
+  <nav><a href="#" class="on">Home</a><a href="#">Writing</a><a href="#">Books</a><a href="#">About</a><a href="#">Search</a></nav>
+
+  <section class="field">
+    <p class="ident">This is where I keep the work that needs more room than a feed can give it.</p>
+    <p class="marker">Currently nearest</p>
+    <h2 class="lead">You Are Not Tired <span class="dim">Because You Are Weak</span></h2>
+    <p class="sub">On the machinery of your exhaustion, and the right to build something worthy of human life</p>
+    <div class="readout"><span>2026-05-24</span><span>6,402 words</span><span>Essay</span><span><b>Runs hot</b></span></div>
+    <p class="desc">An essay on exhaustion, capitalism, empire, political democracy, material freedom, and the machinery people are taught to mistake for personal failure.</p>
+    <a class="act" href="#">Read it &rarr;</a>
+  </section>
+
+  <section class="plot">
+    <div class="plot-head"><h3>Elsewhere in the field</h3><span>Three bodies, plotted by idea</span></div>
+    <div class="bodies">
+      <article class="body-node" style="--c:var(--sodium)">
+        <span class="xy">Legitimacy &middot; Essay</span>
+        <h4>Everyone at That Table</h4>
+        <p>On empire, betrayal, grace, and the shapes people take under pressure.</p>
+        <p class="dist">Shares two concepts with the piece above</p>
+      </article>
+      <article class="body-node" style="--c:var(--indigo)">
+        <span class="xy">Democratic infrastructure &middot; Pamphlet</span>
+        <h4>We Built the Machine. We Can Build the Door.</h4>
+        <p>A Declaration of Human Sovereignty.</p>
+        <p class="dist">The reconstruction half of the same argument</p>
+      </article>
+      <article class="body-node" style="--c:var(--emerald)">
+        <span class="xy">AI as amplifier &middot; Essay</span>
+        <h4>Bionic Writing Lab: Start Here</h4>
+        <p>Why this exists, and what bionic actually means.</p>
+        <p class="dist">The door into everything else</p>
+      </article>
+    </div>
+  </section>
+
+  <div class="anomaly">
+    <span class="tag">Anomaly</span>
+    <h3>What &ldquo;bionic&rdquo; means</h3>
+    <p>Not that a machine writes this. That the writing gets built in a shop: archives, notes, drafts, code, search, revision. The tools are scaffolding. The arguments are mine, and so are the mistakes.</p>
+  </div>
+  <footer><span>&copy; 2026 Matt Faherty</span><span>Built to keep the work in one piece</span></footer>
+</div>
+</body></html>

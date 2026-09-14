@@ -1,0 +1,276 @@
+# Visual Identity Exploration
+
+Three directions for what Bionic Writing Lab looks like, and a recommendation.
+
+The current site is the **functional baseline**: corrected article geometry,
+accessible responsive structure, unified Writing navigation, working search,
+book-cover machinery, no empty shelves, few containers. None of that is in
+question here. What is in question is whether the site could plausibly belong
+to anyone else. Today it could.
+
+Proofs of the same homepage content: [`proofs/a-cutaway.html`](/home/matt/docs/bionic-writing-lab/docs/design/proofs/a-cutaway.html),
+[`proofs/b-field-station.html`](/home/matt/docs/bionic-writing-lab/docs/design/proofs/b-field-station.html),
+[`proofs/c-phase-space.html`](/home/matt/docs/bionic-writing-lab/docs/design/proofs/c-phase-space.html).
+
+---
+
+## What the corpus actually says
+
+Before designing: all eleven concepts in `concepts/` describe the same shape.
+Legitimacy, institutional laundering, property-as-command, coercion, artificial
+scarcity, religion-as-infrastructure, survival pressure — every one is about
+**the gap between what a system presents and what it actually does.**
+
+That is the throughline, and it is evidenced rather than invented. It is also
+the trap: the last two attempts designed only that, and produced dystopia and
+ruins. A direction has to carry the *reconstruction* half with equal weight, or
+it collapses into tone again.
+
+The second observation: Matt's own stated dynamic ends in **build another
+possibility**, not in exposure. A visual language organised only around rupture
+is off by one step.
+
+---
+
+## Direction A — The Cutaway
+
+### 1. Core idea
+The exploded diagram. Not ruins, not rupture: an object taken apart with its
+parts laid out and **labelled**, so you can see how it works and imagine
+building a different one. This is the gesture underneath all of it — coaching a
+tumbling pass, mapping a VLAN, explaining how rent works. It is an act of
+teaching, and teaching is generous rather than angry.
+
+### 2. Emotional range
+Curiosity and precision by default. Comedy and warmth live in the annotation
+rail, where a human voice interrupts the machine drawing. Awe arrives when a
+diagram turns out to be beautiful. Anger is available but has to be *drawn* —
+marked as a fault, in red, deliberately.
+
+### 3. Colour system
+| Role | Value |
+|---|---|
+| Base | warm graphite `#16181a`, raised `#1d2023` |
+| Paper | bone `#f1ece2` |
+| Signal (live/active) | emerald `#3fc98c` |
+| Annotation (the human hand) | amber `#e8a13f` |
+| Structure / depth | indigo `#5f6fd0` |
+| Material / warmth | rust `#c2683c` |
+| Fault | red `#e04b3d`, used once or not at all |
+
+**The ground is not fixed.** A per-work temperature can warm it toward bone for
+personal writing or cool it toward void for speculative work. That is how range
+happens without three separate themes.
+
+### 4. Typography
+Serif for sustained reading and titles. Humanist sans for interface, callouts
+and explanation. Mono **only** for genuinely machine-derived material: specs,
+provenance, part numbers, dates. A major work can claim an expressive display
+size; an essay cannot.
+
+### 5. Composition
+A page is a **body plus an apparatus**. The apparatus is a rail of numbered
+callouts connected to the body by leader lines. The rail is optional per piece:
+a poem's rail is empty, a pamphlet has none, a systems essay is dense with it.
+The measured baseline grid is faintly visible, so the page reads as a sheet.
+
+### 6. Image language
+Technical illustration, cutaways, exploded views, network and flow diagrams,
+annotated photographs, dimensioned drawings. Generated imagery only where it is
+doing diagrammatic work. No patent-drawing pastiche, no blueprint blue.
+
+### 7. Human mark
+The rail. Amber, italic, in Matt's voice, and allowed to be funny or unfair:
+*"Everyone gets told this is their own fault. It isn't."* The drawing is
+immaculate; the margin is not. That contrast **is** the person.
+
+### 8. Motion / transformation
+**Disassembly.** Structure separates into labelled parts as you go deeper:
+homepage assembly → essay body with apparatus → section pages as individual
+components. Reassembly is the reading path: the parts go back together in a
+chosen order.
+
+### 9. Across different work
+| Work | Treatment |
+|---|---|
+| Homepage | assembly drawing: one part under the lamp, the rest scheduled |
+| Essay | body + moderate apparatus; concepts as part numbers |
+| Personal essay | rail nearly empty, ground warmed, apparatus recedes |
+| Pamphlet | apparatus stripped entirely; one column, high contrast, urgent |
+| Speculative | rail goes strange: callouts point at things not on the page |
+| Book | its own title block and cover object; can set its own temperature |
+| Fragment | a single loose part with a number and no assembly — found, not filed |
+
+### 10. Failure mode
+Becomes an infographic blog, or blueprint cosplay, or an engineering-team
+landing page. **Prevention:** the rail must carry voice, not metadata. The
+moment every callout reads like a caption, it is dead. Ban blueprint blue, ban
+graph-paper-as-decoration, and require at least one annotation per page that a
+machine could not have written.
+
+---
+
+## Direction B — Field Station
+
+### 1. Core idea
+The working notebook of someone **curious first and angry second**. Light
+ground. The biggest departure available, and a direct answer to "I don't want
+it to constantly look angry, haunted or solemn."
+
+### 2. Emotional range
+Intimacy, humour, affection, curiosity by default. Goes stark by draining
+colour rather than by adding darkness. Least able to reach cosmic or sublime.
+
+### 3. Colour system
+Bone paper `#f4f0e6`, deep ink `#1b1e1c`. Emerald `#1f7d54` as the field pen.
+Rust `#a9522c`, amber `#b8801f`, indigo `#374a9c`, violet `#6b3f9e` as **subject
+temperatures** applied per piece. Villain would arrive as a dark object in a
+bright room — the highest-contrast flagship arrival of the three.
+
+### 4. Typography
+Serif for reading, sans for margin and interface, mono for provenance only.
+Display is restrained; the notebook does not shout.
+
+### 5. Composition
+**The margin is load-bearing.** A wide text column beside a live margin carrying
+notes, objections, jokes, connections and provenance. Slight irregularity —
+a half-degree rotation on a hand note — signals a person.
+
+### 6. Image language
+Specimen photography, annotated scans, field sketches, marginal diagrams,
+colour swatches used as instrumentation. Nothing glossy.
+
+### 7. Human mark
+Strongest of the three. *"Wrote this one angry. Kept it anyway. It's better
+angry."* The margin is a running conversation with the reader about the work.
+
+### 8. Motion / transformation
+**Accretion.** Pages gain marginalia over time; a piece visibly accumulates
+second thoughts. The site gets denser rather than newer.
+
+### 9. Across different work
+Homepage as an open spread. Essay as text + margin. Personal essay: margin goes
+quiet and warm. Pamphlet: margin removed, full bleed, single hard column.
+Speculative: struggles — the notebook frame keeps everything domestic. Book: a
+dark object with its own cover and its own spread. Fragment: a pinned specimen.
+
+### 10. Failure mode
+Cozy-academic, Notion-y, artisanal-journal. **Prevention:** the margin must
+argue, not decorate; no kraft-paper textures; no lifestyle photography.
+
+---
+
+## Direction C — Phase Space
+
+### 1. Core idea
+Ideas as a space with coordinates. Works are **positions**, not entries. This is
+the panpsychism, infinity, emergence and strange-causality side — the part of
+Matt that finds systems genuinely beautiful rather than only culpable.
+
+### 2. Emotional range
+Awe, strangeness, speculation, scale. Comedy is hard here. Warmth is hard here.
+Anger reads as cold rather than hot.
+
+### 3. Colour system
+Void `#08090d` through indigo `#4a5bd4` and violet `#8b5cf6`, with an
+ultraviolet `#c77dff` reserved for anomaly. Emerald `#3ddc97` as the human/built
+signal inside a cold field. Sodium `#ffb547` as the only warmth. Red `#ff5a4d`
+for genuine violence.
+
+### 4. Typography
+The most expressive display of the three: oversized titles used **structurally**,
+with tonal splitting inside a headline so the sentence has two temperatures.
+Mono readouts. Serif body.
+
+### 5. Composition
+A field with depth. Distance, drop-lines and position carry meaning. Negative
+space is a material. Works connect by stated relation: *"the reconstruction half
+of the same argument."*
+
+### 6. Image language
+Abstract fields, generated topologies, maps, trajectories, long-exposure
+imagery, diagrams of strange causal structure.
+
+### 7. Human mark
+Weakest of the three. The person shows up in **what is judged adjacent to what** —
+curatorial rather than conversational.
+
+### 8. Motion / transformation
+**Traversal.** You move through a space rather than down a list; reading paths
+become literal trajectories.
+
+### 9. Across different work
+Homepage as a field. Essay: gravity well, single focus. Personal essay: the
+field is the wrong instrument — it makes intimacy look astronomical. Pamphlet:
+works well, stark and cold. Speculative: best of any direction. Book: can
+genuinely redefine its region of space. Fragment: a small body with an orbit.
+
+### 10. Failure mode
+Sci-fi imprint, crypto landing page, AI-lab marketing, Webb-telescope wallpaper.
+Dates fastest of the three. **Prevention:** no starfields, no glow, no particle
+canvas; the space must be built from type and rules, never from imagery.
+
+---
+
+## Adversarial comparison
+
+| Question | A Cutaway | B Field Station | C Phase Space |
+|---|---|---|---|
+| Most uniquely Matt? | **Yes** — taking things apart to teach is the whole arc, from coaching to homelab to systems prose | Voice yes, structure no | Expresses one facet loudly |
+| Enough emotional range? | Yes, if the ground moves per work | Warm and funny; cannot reach sublime | Awe yes; warmth and comedy nearly impossible |
+| Too backward-looking? | Risk of patent-drawing nostalgia | Risk of antiquarian notebook | No — but it is *sideways*-looking at a current trend |
+| Still works in five years? | Yes — technical illustration is not a trend | Yes — light editorial is durable | **No** — indigo/violet gradient fields will read as mid-2020s AI |
+| Lets a book have its own identity? | Yes — a book gets its own title block, cover and temperature | Yes — strongest contrast on arrival | Yes — but everything nearby gets pulled into its gravity |
+| Generic when stripped of palette? | **No** — the apparatus survives in greyscale | **Yes** — becomes a competent magazine | Partly — oversized type survives, the field does not |
+| Possibility or only critique? | Possibility — a cutaway exists so you can build another one | Possibility — curiosity-led | Ambiguous — sublime is not the same as hopeful |
+| Makes you curious about the person? | Yes, via the annotations | **Most** — the margin is a voice | Least — curatorial, not personal |
+
+**The deciding test.** Strip the colour from each and ask whether anything
+remains that identifies the site. B becomes a well-made magazine. C becomes
+large type on black. **A still has the apparatus** — numbered parts, leader
+lines, a schedule, a rail with a person talking in it. That is a grammar, not a
+skin, and a grammar is what survives a redesign.
+
+---
+
+## Recommendation
+
+**Direction A, The Cutaway, as the spine.** Not a compromise between three: A is
+the only one whose identity survives losing its palette, and the only one whose
+core gesture matches the arc from coach to builder to writer rather than one
+mood inside it.
+
+Two deliberate imports, each solving a named weakness of A:
+
+1. **B's margin as a voice channel.** A already has the rail; B proves what it
+   should *say*. The rail carries judgment, jokes and second thoughts — not
+   captions. This is the single strongest element produced in any proof and A
+   is structurally ready to receive it.
+2. **C's temperature and structural display type.** Per-work colour temperature
+   driven by concept, and oversized titles that split tonally inside a
+   headline, reserved for major works.
+
+Explicitly rejected, rather than blended:
+
+- **B's light ground as the default.** It is the most generic of the three and
+  it spends the contrast that should belong to a flagship book's arrival. It
+  returns as a *mode* for personal and tender writing, not as the base.
+- **C's cosmic gradient field as the default.** It dates fastest and makes
+  intimacy look astronomical. It returns as a mode for speculative work.
+
+The point of the imports is that **the ground moves per work**. That is the
+actual answer to range: not one theme that tries to feel curious and furious and
+tender at once, but one grammar that changes temperature depending on what it is
+carrying. A pamphlet can go stark, a personal essay can go warm and light, a
+cosmic piece can open into the field, and all of them stay recognisable because
+the apparatus is the same.
+
+## Before implementing
+
+Open the three proofs and disagree with this. The recommendation is mine and
+it is arguable — B's margin voice is the most alive thing in the set, and a
+case exists for building on B and importing A's apparatus instead. The
+difference matters most for what the site looks like on an ordinary Tuesday
+with one essay on it.
+
+Nothing in the production site has been changed.
