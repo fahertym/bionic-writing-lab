@@ -354,3 +354,92 @@ invariants.
   from Markdown, which is the main implementation question this raises.
 
 Nothing in the production site has been changed.
+
+---
+
+# Final proof round — adversarial pass
+
+Five modes, one stylesheet: [`proofs/synthesis.css`](/home/matt/docs/bionic-writing-lab/docs/design/proofs/synthesis.css). Annotation syntax in
+[`annotation-contract.md`](/home/matt/docs/bionic-writing-lab/docs/design/annotation-contract.md).
+
+**Does the plain essay still look like Bionic?** Yes, but this is the system's
+thinnest point and it deserves to be named as such. With every authored note and
+the diagram removed, what carries it is the offset column, the emerald kicker,
+the mono spec line, the subtitle in italic, the measure and leading — and the
+margin's manifest-derived metadata, which is the strongest single element:
+*"2nd of 4 in Capitalism and coercion."* No ordinary blog tells you where you
+are in a curated route. That is identity from information architecture rather
+than decoration, and it survives with zero authored content. It is recognisable.
+It is not yet unmistakable, and I would not claim otherwise.
+
+**Does the warm mode feel like the same person?** Yes. Browner ground, sage
+rather than bright emerald, wider leading, narrower measure. Beside the neutral
+family the shift is obvious; alone it might not announce itself as a mode. That
+is arguably correct — a temperature should not be a costume — but it means warm
+mode cannot be relied on to do heavy lifting by itself.
+
+**Does the fragment feel like a different form?** Yes, the clearest success of
+the round. It is not a small essay: the text is the largest object on the page,
+and underneath it a trail — *came from / touches / near / may become* — makes it
+an artifact with a history instead of a short post. *"A margin note on Everyone
+at That Table that got too big to stay in the margin"* is the sentence that
+proves the system understands its own forms.
+
+**Does Villain keep its own identity?** Yes. The copper-and-dark family is the
+book's, not the site's, and it changes the page without changing the furniture.
+Bionic stays at the edges exactly where it should: masthead, nav, metadata
+discipline, concepts, path, related fragments, edition rows, and the flat
+statement *"Not yet released. Nothing here is for sale."* Built only from
+metadata already public in this repository, with a labelled synthetic excerpt.
+
+**Does expansion mode feel spatial rather than purple tech?** Partly, and this
+is the weakest of the five. The split headline with the offset, dimmed second
+line is genuinely spatial, and the staggered scatter below works. But the page
+is quieter than "geometry stops obeying Euclidean expectations" — much of it is
+still a normal column, and violet appears only as a label and a rule. It passes
+the taste test (no gradient, no glow, no starfield) by being restrained, which
+is not the same as succeeding. If this mode matters, it needs another pass.
+
+**Is the margin useful, or are we decorating with personality?** Both risks are
+live. The notes in these proofs earn their place — an admission, an objection, a
+line the author would keep, a refusal to be hurried — but the failure mode is
+obvious and cheap: a margin that must be filled becomes performed spontaneity.
+The contract answers this structurally (the build cannot write a note) and
+editorially (if the prose can absorb it, the prose should). The plain-essay proof
+exists so the system never depends on the margin being full.
+
+**Would it hold for something we have not imagined?** Reasonably. The invariants
+are composition, hierarchy, relationship placement, colour semantics and reading
+typography, and a new form gets a new temperature and a new arrangement of the
+same parts. The honest limit: the two-column spread is assumed everywhere. Work
+that wants the full width — a long poem, a map, a table-driven piece — has not
+been tested.
+
+**Anything that will embarrass us in three years?** The main exposure is the
+expansion family: indigo and violet on near-black is close to a current visual
+fashion, and it is the one mode with a dated look available to it. It is
+currently restrained enough to survive, and it is used on a minority of pages by
+design. Elsewhere the risk is low, because almost nothing here is a trend: type,
+rules, measure and asymmetric composition do not age quickly. There are no
+gradients, no images, no glow, no motion.
+
+## Where the colour semantics stand
+
+Emerald live, amber the person speaking, indigo structure, rust material, violet
+expansion. Held as **visual tendencies, not a protocol.** Nothing in the build
+should ever refuse a piece, or re-colour a sentence, because it "belongs" to the
+wrong family. The work comes first and the palette follows it.
+
+## Recommended implementation order
+
+1. Tokens and the neutral family over the existing baseline. Nothing else.
+2. The plain essay — no notes, no apparatus — until it is right, because
+   everything else inherits it.
+3. Footnote lifting: parse, place, validate, export. Small and self-contained.
+4. Fragment form.
+5. Book presentation, then the book temperature.
+6. Warm family.
+7. Expansion mode last, after another proof.
+
+Production remains untouched: `site/`, `scripts/` and `publications/` are
+byte-identical, validation passes and all 77 tests are green.

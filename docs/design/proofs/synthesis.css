@@ -168,3 +168,111 @@ h2.lead a{text-decoration:none}
   .link-row{grid-template-columns:minmax(0,1fr);gap:6px}
   .link-row .tie::after{display:none}
 }
+
+/* ====================================================================
+   PRESENTATION MODES
+   Temperature families are publication modes, not user themes. They are
+   visual tendencies, not a semantic protocol: the work comes first, and
+   nothing should be re-coloured because a sentence "belongs" elsewhere.
+   ==================================================================== */
+
+/* WARM / PERSONAL. Quieter, closer, lower contrast. Not beige, not a diary. */
+.temp-warm{
+  --ground:#1e1a17; --ground-lift:#262119;
+  --bone:#f3ece0; --bone-2:#c0b3a2; --bone-3:#8d8071;
+  --emerald:#7fb894; --amber:#d8a765; --rust:#c47a4c;
+  --rule:rgba(243,236,224,.13); --rule-soft:rgba(243,236,224,.07);
+  --measure:32em;
+}
+.temp-warm .prose{font-size:19px;line-height:1.85}
+.temp-warm .head h2{font-weight:600;letter-spacing:-.02em}
+
+/* A BOOK'S OWN TEMPERATURE. The work sets this, not the site. */
+.temp-book{
+  --ground:#14100e; --ground-lift:#1c1714;
+  --bone:#f0e8dc; --bone-2:#b6a897; --bone-3:#877a6c;
+  --emerald:#c0603c; --amber:#d9a04a; --indigo:#8a6f52;
+  --rule:rgba(240,232,220,.14);
+}
+
+/* EXPANSION. Space and position, built from type and rules only:
+   no gradient, no glow, no starfield, no particles. */
+.temp-cosmic{
+  --ground:#0a0b10; --ground-lift:#12141d;
+  --bone:#ece9e2; --bone-2:#9a99a6; --bone-3:#5f5f70;
+  --emerald:#3ddc97; --indigo:#7183e8; --amber:#ffb547;
+  --violet:#a06ce0;
+  --rule:rgba(236,233,226,.1);
+}
+
+/* ---- margin note marker (annotation contract) ------------------------ */
+/* Authored footnotes become margin notes on the web. The marker stays small:
+   it says "a second thought is attached here", not "footnote 4". */
+.prose .fnref{font-family:var(--sans);font-size:10px;font-weight:600;vertical-align:.45em;
+  color:var(--amber);text-decoration:none;padding-left:2px}
+.prose .fnref:hover{color:var(--bone)}
+
+/* ---- fragment: a different form, not a small essay ------------------- */
+/* A thought caught before it became an argument. The text itself is the
+   largest thing on the page; everything else is a trail attached to it. */
+.frag{padding:70px 0 0;max-width:none}
+.frag .caught{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--amber);margin:0 0 30px}
+.frag blockquote{margin:0;max-width:19em;font-size:clamp(28px,3.4vw,42px);line-height:1.22;
+  letter-spacing:-.02em;color:var(--bone)}
+.frag blockquote p{margin:0 0 .55em}
+.frag blockquote p:last-child{margin-bottom:0}
+.frag .after{margin-top:54px;padding-top:20px;border-top:1px solid var(--rule);max-width:32em}
+.frag .after p{margin:0 0 14px;font-size:17px;color:var(--bone-2)}
+.frag .trail{margin-top:40px;display:flex;flex-direction:column;gap:14px;max-width:34em}
+.frail-row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;align-items:baseline}
+.frail-row .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--indigo)}
+.frail-row .v{font-family:var(--sans);font-size:14px;color:var(--bone-2)}
+.frail-row .v a{color:var(--bone)}
+.frag .open{margin-top:44px;font-size:19px;font-style:italic;color:var(--bone-2);max-width:26em}
+
+/* ---- book: the work dominates, Bionic stays at the edges ------------- */
+.book-top{display:grid;grid-template-columns:230px minmax(0,1fr);gap:52px;align-items:start;padding:58px 0 0}
+.cover{aspect-ratio:2/3;border:1px solid var(--rule);background:var(--ground-lift);
+  display:grid;place-content:center;text-align:center;padding:26px;box-shadow:0 22px 44px -22px rgba(0,0,0,.8)}
+.cover .ct{font-size:27px;line-height:1.14;font-weight:600;letter-spacing:-.02em}
+.cover .cr{width:44px;height:2px;background:var(--emerald);margin:16px auto}
+.cover .cs{font-size:13px;font-style:italic;color:var(--bone-2);line-height:1.35}
+.cover .ca{margin-top:24px;font-family:var(--sans);font-size:11.5px;letter-spacing:.09em;color:var(--bone-3)}
+.book-top h2{margin:0;font-size:clamp(40px,4.6vw,58px);line-height:1.03;letter-spacing:-.028em;max-width:11em;font-weight:600}
+.book-top .bsub{margin:16px 0 0;font-size:21px;font-style:italic;color:var(--bone-2);max-width:24em}
+.book-top .bdesc{margin:22px 0 0;max-width:33em;color:var(--bone-2)}
+.editions{margin-top:30px;padding-top:20px;border-top:1px solid var(--rule);max-width:33em}
+.ed{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:11px 0;align-items:baseline}
+.ed+.ed{border-top:1px solid var(--rule-soft)}
+.ed .en{font-family:var(--sans);font-size:14.5px;font-weight:600}
+.ed .es{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--bone-3)}
+.bmeta{margin-top:56px;padding-top:22px;border-top:1px solid var(--rule)}
+
+/* ---- cosmic: geometry stops obeying the usual expectations ----------- */
+.cos{padding:96px 0 0}
+.cos .locus{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--violet);margin:0 0 54px}
+.cos h2{margin:0;font-size:clamp(40px,6.2vw,86px);line-height:.96;letter-spacing:-.035em;font-weight:600;max-width:9em}
+.cos h2 .far{color:var(--bone-3);display:block;padding-left:min(22vw,230px)}
+.cos .drop{margin:64px 0 0;display:grid;grid-template-columns:minmax(0,26em) minmax(0,1fr);gap:70px;align-items:start}
+.cos .drop p{margin:0 0 1.3em;font-size:19px;line-height:1.8}
+.cos .far-note{padding-top:150px;font-family:var(--sans);font-size:13.5px;line-height:1.6;color:var(--bone-2);
+  border-left:1px solid rgba(160,108,224,.4);padding-left:22px}
+.cos .scatter{margin-top:92px;display:grid;grid-template-columns:repeat(3,1fr);gap:0;align-items:start}
+.cos .pt{padding:0 26px 0 0}
+.cos .pt:nth-child(2){padding-top:78px}
+.cos .pt:nth-child(3){padding-top:34px}
+.cos .pt .d{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--violet)}
+.cos .pt h4{margin:9px 0 0;font-size:19px;font-weight:600;line-height:1.25}
+.cos .pt p{margin:7px 0 0;font-size:14px;color:var(--bone-3);line-height:1.5}
+
+@media (max-width:920px){
+  .book-top{grid-template-columns:minmax(0,1fr);gap:32px}
+  .cover{max-width:190px}
+  .cos .drop{grid-template-columns:minmax(0,1fr);gap:34px}
+  .cos .far-note{padding-top:0}
+  .cos h2 .far{padding-left:0}
+  .cos .scatter{grid-template-columns:minmax(0,1fr);gap:30px}
+  .cos .pt:nth-child(2),.cos .pt:nth-child(3){padding-top:0}
+  .frag blockquote{max-width:none}
+}
