@@ -274,3 +274,83 @@ difference matters most for what the site looks like on an ordinary Tuesday
 with one essay on it.
 
 Nothing in the production site has been changed.
+
+---
+
+# Correction and synthesis
+
+*Recorded after review. The recommendation above is superseded.*
+
+The greyscale test proved A has the strongest graphic grammar. It did **not**
+prove the apparatus should be the first thing a reader meets on an ordinary
+page. That was the error. The corrected hierarchy:
+
+```
+  B  human base          the ordinary experience: a person thinking in public
+  A  structural behaviour  apparatus that emerges when the material calls for it
+  C  expansion mode       spatial/cosmic, for work where scale is the argument
+```
+
+Not a compromise. A hierarchy.
+
+**The central idea is no longer** *"here is a machine Matt has disassembled."*
+It is:
+
+> Here is Matt thinking. Sometimes the thought opens and you can see the
+> machinery inside it.
+
+The person is continuous. The apparatus appears when useful.
+
+## What the synthesis proof establishes
+
+Files: [`proofs/synthesis.css`](/home/matt/docs/bionic-writing-lab/docs/design/proofs/synthesis.css),
+[`proofs/synthesis-home.html`](/home/matt/docs/bionic-writing-lab/docs/design/proofs/synthesis-home.html),
+[`proofs/synthesis-essay.html`](/home/matt/docs/bionic-writing-lab/docs/design/proofs/synthesis-essay.html).
+One stylesheet, two pages, so it is provably one system.
+
+**Colour carries meaning rather than decoration.** Emerald is live/current.
+Amber is the person speaking. Indigo is structure and relationship. Rust is
+material and consequence. Violet is reserved for the expansion mode and is
+deliberately unused on these two pages. A reader learns the code without being
+told it.
+
+**The margin is a voice channel, and it attaches to what it is about.** Notes
+sit beside the passage they concern, not stacked in a sidebar. This is
+implemented with explicit grid rows, which a build can emit from source. The
+notes have to earn their place: *"The first two drafts of this opening blamed
+the reader. I caught it the third time."* is a second thought, an admission and
+a joke about the essay's own thesis. A note that merely describes is dead.
+
+**The apparatus opens once, where the prose asks for it.** The essay says *"I
+want to show you the machine."* — so the machine appears: three nodes, in the
+structure colour, naming real entries in `concepts/`. Then the prose closes over
+it. Nothing else on the page is diagrammatic.
+
+**The ground can move.** `.temp-warm` is in the stylesheet to prove the neutral
+family is not the only one. Temperature is a publication presentation mode, not
+a user-facing theme switch.
+
+**On a phone the margin becomes an interruption in the flow**, ruled in amber —
+which is what a marginal note actually is when there is no margin to put it in.
+
+## The test
+
+> If all decorative imagery vanished, would the composition and interaction
+> between voice and structure still feel like Bionic?
+
+Audited rather than asserted. The proof contains **zero** gradients, zero
+`background-image`, zero `<img>`, zero `<svg>`. There is no decorative imagery
+to vanish. What remains is asymmetric composition, a voice channel, visible
+relationships, colour as meaning, and reading typography — and those are the
+invariants.
+
+## Known gaps in the proof
+
+- Two pages only. Fragment, pamphlet, book and speculative modes are specified
+  in the directions above but not yet drawn.
+- The warm family is declared and not demonstrated on a real personal essay.
+- The expansion mode has no proof beyond direction C's homepage.
+- Margin rows are hand-placed here; production needs the build to emit them
+  from Markdown, which is the main implementation question this raises.
+
+Nothing in the production site has been changed.

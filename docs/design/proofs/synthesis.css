@@ -1,0 +1,170 @@
+/* BIONIC WRITING LAB - SYNTHESIS PROOF
+   ------------------------------------------------------------------
+   Hierarchy:  B human base  +  A structural behaviour  +  C expansion.
+
+   The page is not a machine that has been disassembled. It is a person
+   thinking, where the thought occasionally opens and you can see the
+   machinery inside it.
+
+   Colour carries meaning, not decoration:
+     emerald  = live / current / signal
+     amber    = the person speaking (voice channel)
+     indigo   = structure, relationship, apparatus
+     rust     = material, warmth, consequence
+     violet   = reserved for the expansion mode, unused on these two pages
+   ------------------------------------------------------------------ */
+
+:root{
+  /* NEUTRAL / DEFAULT temperature family: graphite, bone, emerald.
+     A working surface in daylight, not a void. */
+  --ground:#1a1c1a;
+  --ground-lift:#20231f;
+  --bone:#f2ede1;
+  --bone-2:#b9b3a5;
+  --bone-3:#857f72;
+
+  --emerald:#4ac48d;
+  --amber:#d9a04a;
+  --indigo:#6f7ddb;
+  --rust:#b8663c;
+
+  --rule:rgba(242,237,225,.13);
+  --rule-soft:rgba(242,237,225,.07);
+
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular","JetBrains Mono",Consolas,monospace;
+
+  --measure:34em;
+  --shell:1160px;
+  --gutter:clamp(22px,4vw,52px);
+}
+
+/* WARM / PERSONAL family, shown here only to prove the ground can move. */
+.temp-warm{ --ground:#211d19; --ground-lift:#29241f; --emerald:#6aa87f; }
+
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0;background:var(--ground);color:var(--bone);
+  font-family:var(--serif);font-size:18px;line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.shell{max-width:var(--shell);margin:0 auto;padding:0 var(--gutter)}
+a{color:var(--bone);text-decoration-color:rgba(74,196,141,.45);text-underline-offset:.18em}
+a:hover{color:var(--emerald)}
+
+/* ---- masthead: a name, not a navbar ---------------------------------- */
+.mast{display:flex;align-items:baseline;justify-content:space-between;gap:26px;
+  padding:34px 0 14px;flex-wrap:wrap}
+.mast h1{margin:0;font-size:25px;font-weight:600;letter-spacing:-.015em}
+.mast h1 a{text-decoration:none}
+.mast h1 i{font-style:normal;color:var(--emerald)}
+.mast .who{font-family:var(--sans);font-size:13px;color:var(--bone-3)}
+.nav{display:flex;flex-wrap:wrap;gap:12px 24px;padding:11px 0;border-top:1px solid var(--rule);
+  font-family:var(--sans);font-size:13.5px}
+.nav a{padding-block:4px}
+.nav a{color:var(--bone-2);text-decoration:none;padding-bottom:3px}
+.nav a.on{color:var(--bone);border-bottom:2px solid var(--emerald)}
+
+/* ---- the spread: asymmetric on purpose ------------------------------- */
+/* Text sits left of centre; the right rail is where the person talks. The
+   asymmetry is the invariant, not the colour. */
+.spread{display:grid;grid-template-columns:minmax(0,1fr) 250px;
+  column-gap:64px;row-gap:0;padding:52px 0 0;align-items:start}
+.col-a{grid-column:1;min-width:0}
+.col-b{grid-column:2;min-width:0}
+
+/* ---- voice channel (from B) ------------------------------------------ */
+/* Amber, conversational, and required to say something a machine could not.
+   Never decoration, never fake handwriting. */
+.col-b{padding-top:6px}
+.say{margin:0 0 34px;font-size:15.5px;line-height:1.6;color:var(--amber);font-style:italic}
+.say.plain{color:var(--bone-2);font-style:normal;font-family:var(--sans);font-size:13px;line-height:1.55}
+.say.plain b{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--bone-3);font-weight:400;margin-bottom:5px}
+.say.plain a{color:var(--indigo);text-decoration-color:rgba(111,125,219,.45)}
+
+/* ---- homepage -------------------------------------------------------- */
+.think{font-size:23px;line-height:1.5;color:var(--bone-2);max-width:21em;margin:0 0 46px}
+.kick{margin:0 0 12px;font-family:var(--sans);font-size:11px;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--emerald)}
+h2.lead{margin:0;font-size:clamp(38px,4.6vw,60px);line-height:1.04;letter-spacing:-.028em;max-width:12em;font-weight:600}
+h2.lead a{text-decoration:none}
+.sub{margin:16px 0 0;font-size:20px;font-style:italic;color:var(--bone-2);max-width:26em;line-height:1.4}
+.spec{margin:18px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--bone-3)}
+.blurb{margin:20px 0 0;max-width:31em;color:var(--bone-2)}
+.go{display:inline-flex;align-items:center;gap:9px;margin-top:28px;padding:11px 21px;
+  border:1px solid rgba(74,196,141,.5);color:var(--emerald);font-family:var(--sans);
+  font-size:13.5px;font-weight:600;text-decoration:none;border-radius:2px}
+.go:hover{background:rgba(74,196,141,.1);color:var(--bone)}
+
+/* ---- structural exposure (from A) ------------------------------------ */
+/* One region of the homepage lets its apparatus show: works with their real
+   relationships drawn, rather than a wall of identical cards. */
+.exposed{margin-top:76px;padding-top:24px;border-top:1px solid var(--rule)}
+.exposed-head{display:flex;align-items:baseline;gap:16px;margin-bottom:8px;flex-wrap:wrap}
+.exposed-head h3{margin:0;font-size:20px;font-weight:600}
+.exposed-head span{font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--indigo)}
+.exposed>p.cap{margin:0 0 28px;font-family:var(--sans);font-size:13.5px;color:var(--bone-3);max-width:40em}
+.link-row{position:relative;display:grid;grid-template-columns:118px minmax(0,1fr);gap:26px;
+  padding:20px 0;border-bottom:1px solid var(--rule-soft)}
+/* the leader line: structure made visible without a diagram */
+.link-row .tie{position:relative;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--indigo);padding-top:7px}
+.link-row .tie::after{content:"";position:absolute;right:-14px;top:12px;width:14px;height:1px;background:var(--indigo);opacity:.55}
+.link-row h4{margin:0;font-size:22px;line-height:1.24;font-weight:600}
+.link-row h4 a{text-decoration:none}
+.link-row .st{margin:5px 0 0;font-size:15.5px;font-style:italic;color:var(--bone-3)}
+.link-row .rel{margin:9px 0 0;font-family:var(--sans);font-size:13px;color:var(--bone-2)}
+.link-row .rel em{color:var(--indigo);font-style:normal}
+
+/* ---- essay ----------------------------------------------------------- */
+.head{padding-bottom:26px;margin-bottom:38px;border-bottom:1px solid var(--rule)}
+.head h2{margin:0;font-size:clamp(34px,3.6vw,47px);line-height:1.08;letter-spacing:-.025em;max-width:13em;font-weight:600}
+.head .sub{font-size:19px}
+.head .spec{margin-top:20px}
+.prose{max-width:var(--measure);margin:0;font-size:18.5px;line-height:1.78}
+.prose p{margin:0 0 1.35em;text-wrap:pretty}
+.prose h3{margin:2.6em 0 .8em;font-size:24px;font-weight:600;letter-spacing:-.01em}
+.prose h3:first-child{margin-top:0}
+.prose .turn{font-size:21px;line-height:1.5;color:var(--bone)}
+
+/* ---- the opening: where the thought shows its machinery -------------- */
+/* Not an illustration. A mechanism named in the prose, drawn once, in the
+   structure colour, then the prose closes over it again. */
+.mech{margin:2.2em 0 2.4em;padding:22px 0 4px;border-top:1px solid rgba(111,125,219,.35);
+  border-bottom:1px solid rgba(111,125,219,.35)}
+.mech .mt{font-family:var(--mono);font-size:9.5px;letter-spacing:.17em;text-transform:uppercase;
+  color:var(--indigo);margin:0 0 16px}
+.chain{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.node{flex:1 1 0;min-width:118px;position:relative;padding:0 34px 14px 0}
+.node:not(:last-child)::after{content:"→";position:absolute;right:11px;top:1px;color:var(--indigo);font-size:15px;opacity:.85}
+.node b{display:block;font-family:var(--sans);font-size:14.5px;font-weight:600;color:var(--bone);margin-bottom:4px}
+.node span{font-family:var(--sans);font-size:12.5px;line-height:1.45;color:var(--bone-3);display:block}
+.mech .foot{margin:12px 0 0;font-family:var(--sans);font-size:13px;color:var(--bone-2)}
+.mech .foot em{color:var(--indigo);font-style:normal}
+
+/* quiet provenance, never loud */
+.prov{margin-top:56px;padding-top:16px;border-top:1px solid var(--rule-soft);
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--bone-3);
+  max-width:var(--measure)}
+
+.foot-site{margin-top:70px;padding:18px 0 44px;border-top:1px solid var(--rule);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  font-family:var(--sans);font-size:12.5px;color:var(--bone-3)}
+
+@media (max-width:920px){
+  .spread{grid-template-columns:minmax(0,1fr);row-gap:0}
+  /* The explicit rows that anchor notes beside their passage would stack a
+     note on top of its own prose once there is only one column. Release them
+     and let source order interleave instead. */
+  .col-a,.col-b{grid-column:1;grid-row:auto !important}
+  /* On a phone the margin becomes an interruption in the flow, which is what a
+     marginal note actually is when there is no margin to put it in. */
+  .col-b{padding:20px 0 26px;border-left:2px solid rgba(217,160,74,.35);padding-left:16px;margin:8px 0 22px}
+  .col-b .say{margin-bottom:18px}
+  .col-b .say:last-child{margin-bottom:0}
+  .link-row{grid-template-columns:minmax(0,1fr);gap:6px}
+  .link-row .tie::after{display:none}
+}
