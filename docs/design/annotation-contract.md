@@ -42,22 +42,35 @@ extension it would cost.
 
 ## The syntax
 
-A margin note is a footnote. The marker marks the thought; the definition
-carries the note.
+A margin note is a Markdown footnote whose **identifier begins with `mn-`**.
+Everything else stays an ordinary footnote.
 
 ```markdown
 Put the stack down for a minute.
 
-I want to show you the machine.[^blamed-the-reader]
+I want to show you the machine.[^mn-blamed-the-reader]
 
-[^blamed-the-reader]: The first two drafts of this opening blamed the reader.
+The wage share of national income has fallen since 1975.[^picketty-2014]
+
+[^mn-blamed-the-reader]: The first two drafts of this opening blamed the reader.
     I caught it the third time. That is the whole trick of the essay and I
     nearly fell for it while writing it.
+
+[^picketty-2014]: Piketty, *Capital in the Twenty-First Century*, ch. 6.
 ```
 
-Identifiers are words, not numbers, so a note survives having paragraphs moved
-around it. Definitions may sit at the end of the section or the end of the file;
-Markdown does not care, and neither does the placement logic.
+`mn-` marks an authored Bionic margin annotation. `[^picketty-2014]`, `[^1]`,
+`[^note3]` remain ordinary footnotes and render as ordinary footnotes.
+
+This matters because the writing is heavily sourced. A citation and a second
+thought are different acts, and collapsing them would force one semantic role
+into the other. The prefix buys the distinction without inventing custom
+Markdown: a margin note is still a completely valid footnote everywhere else in
+the world.
+
+Identifiers after the prefix are words, not numbers, so a note survives having
+paragraphs moved around it. Definitions may sit at the end of the section or the
+end of the file.
 
 For a note belonging to a whole section rather than a sentence, anchor the
 heading — `## The Bruise {#the-bruise}` — and attach the marker to the heading.
@@ -71,13 +84,17 @@ files are hand-written because they are static mockups; production derives them.
 ## Placement
 
 1. Parse to HTML; footnote markers keep their position in the flow.
-2. For each marker, find the containing top-level block.
-3. Emit that block into the text column and its note into the margin column at
+2. Classify each marker by identifier: `mn-` is a margin note, anything else is
+   an ordinary footnote and is left alone.
+3. For each margin-note marker, find the containing top-level block.
+4. Emit that block into the text column and its note into the margin column at
    the same grid row.
-4. Several notes on one block stack in that row, in source order.
-5. Below the margin breakpoint the rows are released and each note renders as a
+5. Several notes on one block stack in that row, in source order.
+6. Below the margin breakpoint the rows are released and each note renders as a
    ruled interruption immediately after its block — which is what a marginal
    note is when there is no margin.
+7. Ordinary footnotes keep their normal marker and collect in the usual footnote
+   block at the end of the publication.
 
 ## Export
 
@@ -85,7 +102,7 @@ Authored annotations are never silently dropped from a non-web format.
 
 | Format | Behaviour |
 |---|---|
-| Web | margin note beside its block; ruled interruption on narrow screens |
+| Web | `mn-`: margin note beside its block, ruled interruption on narrow screens. Others: ordinary footnotes at the end |
 | PDF | pandoc footnote; a true sidenote if a template ever provides one |
 | EPUB | pandoc's popup/endnote behaviour, unchanged |
 | DOCX | Word footnote, editable |
@@ -104,16 +121,19 @@ named:
 - a definition never referenced
 - duplicate identifiers inside one publication
 - an identifier that is not a slug
+- a bare `mn-` with nothing after the prefix
 - a heading anchor referenced by a note that no heading declares
 
 None of these are new machinery: they are the same style of dangling-reference
 check the validator already performs for relationships, concepts, and paths.
 
-## One deliberate non-decision
+## Why a prefix rather than a separate construct
 
-Every authored footnote becomes a margin note on the web. No prefix, no
-convention, no manifest list distinguishing "footnote" from "margin note",
-because on a reading site an aside attached to a passage belongs in the margin
-whatever it is called. If that distinction is ever wanted, it can be added later
-through the identifier or the manifest **without changing what authors type**,
-which is the property worth protecting.
+The alternative was a custom block syntax, which the parser probe ruled out: any
+form expressive enough to carry a role either breaks Python-Markdown or breaks
+pandoc. A prefix costs one convention, is trivial to validate, and keeps the
+source valid Markdown that renders sensibly in any other reader — including
+GitHub, where this repository is public.
+
+If the vocabulary ever needs more roles, the same mechanism extends without
+changing what authors already typed.

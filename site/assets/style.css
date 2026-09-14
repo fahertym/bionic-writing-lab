@@ -24,9 +24,9 @@
 :root {
   /* Ground and ink. Warm near-black rather than grey: the page should
      read like unlit paper stock, not like a terminal. */
-  --ground: #0c0d0a;
-  --ground-raised: #131510;
-  --ground-inset: #080907;
+  --ground: #1a1c1a;
+  --ground-raised: #20231f;
+  --ground-inset: #121412;
   --paper: #f4efe3;
   --paper-soft: #c9c2b2;
   --paper-dim: #938c7d;
@@ -40,7 +40,15 @@
   --emerald-wash: rgba(70, 192, 138, 0.09);
   --emerald-line: rgba(70, 192, 138, 0.3);
 
-  --rule: rgba(244, 239, 227, 0.1);
+  /* Colour is meaning here, not decoration. Emerald is live and current,
+     amber is the person speaking, indigo is structure and relationship, rust
+     is material and consequence. These are visual tendencies, not a protocol:
+     nothing should ever be re-coloured because it "belongs" elsewhere. */
+  --amber: #d9a04a;
+  --indigo: #6f7ddb;
+  --rust: #b8663c;
+
+  --rule: rgba(244, 239, 227, 0.12);
   --rule-strong: rgba(244, 239, 227, 0.2);
   --shadow: rgba(0, 0, 0, 0.55);
 
@@ -61,11 +69,12 @@
 
   --leading-tight: 1.1;
   --leading-snug: 1.28;
-  --leading-body: 1.72;
+  --leading-body: 1.78;
 
   /* Measure. Prose is narrow on purpose; catalogue can breathe wider. */
   --measure: 36rem;
   --measure-article: 38rem;
+  --rail: 15.5rem;
   --measure-wide: 44rem;
   --shell: 70rem;
   --gutter: clamp(1.25rem, 4.5vw, 3.5rem);
@@ -94,12 +103,6 @@ html {
 body {
   margin: 0;
   background-color: var(--ground);
-  /* Two very soft pools of light, so the page has a centre of gravity
-     instead of reading as a flat rectangle. */
-  background-image:
-    radial-gradient(70rem 40rem at 12% -8%, rgba(70, 192, 138, 0.055), transparent 60%),
-    radial-gradient(55rem 35rem at 95% 8%, rgba(244, 239, 227, 0.035), transparent 62%);
-  background-attachment: fixed;
   color: var(--paper);
   font-family: var(--serif);
   font-size: var(--type-body);
@@ -650,6 +653,84 @@ h1, h2, h3, h4 {
 }
 
 /* 8. PUBLICATION ----------------------------------------------------- */
+
+/* The spread: an asymmetric column with a margin beside it. The margin is
+   where the person and the structure live -- authored notes, and the real
+   context this piece sits in.
+
+   It only exists when there is something to put in it. A publication with no
+   visible concepts, paths, relationships or authored notes renders as a single
+   centred column, because an empty 15rem rail is a dead zone, not a design. */
+/* One margin, shared. Factual context floats to the top of it and authored
+   notes stack below, each beside the passage it belongs to. Using floats for
+   both means the rail and the notes cannot reserve the same space twice, which
+   is what a grid column plus a float did. */
+.publication.publication-spread,
+.publication.publication-annotated {
+  max-width: calc(var(--measure-article) + var(--rail) + var(--space-5));
+  padding-right: calc(var(--rail) + var(--space-5));
+}
+
+.col-rail {
+  float: right;
+  clear: right;
+  width: var(--rail);
+  margin-right: calc(-1 * (var(--rail) + var(--space-5)));
+  margin-bottom: var(--space-4);
+}
+
+.rail-note {
+  margin: 0 0 var(--space-4);
+  color: var(--amber);
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.rail-fact {
+  margin: 0 0 var(--space-4);
+  color: var(--paper-soft);
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.rail-fact b {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--paper-dim);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.rail-fact a {
+  color: var(--paper);
+  text-decoration-color: rgba(111, 125, 219, 0.5);
+}
+
+.rail-fact a:hover {
+  color: var(--indigo);
+}
+
+/* A margin-note marker says "a second thought is attached here". It does not
+   say "footnote 4". Ordinary footnotes keep their ordinary numbering. */
+.mn-ref {
+  padding-left: 0.12em;
+  color: var(--amber);
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-decoration: none;
+  vertical-align: 0.38em;
+}
+
+.mn-ref:hover {
+  color: var(--paper);
+}
+
 
 /* The article is the main event: a centred reading column, not a block
    shoved against the left edge of a wide shell. */
@@ -1482,5 +1563,64 @@ a.edition-action:hover {
   .download-panel,
   .toc-secondary-link {
     display: none;
+  }
+}
+
+/* ---- authored margin notes ------------------------------------------ */
+/* A note is emitted inline at its marker and floated into the margin, so the
+   source never carries a coordinate. Where it lands is the stylesheet's
+   business; the Markdown only says which thought it belongs to. */
+.body-copy .mn {
+  float: right;
+  clear: right;
+  width: var(--rail);
+  margin: 0.3rem calc(-1 * (var(--rail) + var(--space-5))) var(--space-3) var(--space-5);
+  color: var(--amber);
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.body-copy .mn a {
+  color: var(--amber);
+}
+
+@media (max-width: 62rem) {
+  /* No margin to put it in, so the note becomes what it always was: an
+     interruption in the flow, in the author's own voice. */
+  .publication.publication-spread,
+  .publication.publication-annotated {
+    padding-right: 0;
+    max-width: var(--measure-article);
+  }
+
+  .col-rail {
+    float: none;
+    width: auto;
+    margin: 0 0 var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--rule);
+  }
+
+  .body-copy .mn {
+    float: none;
+    width: auto;
+    margin: var(--space-3) 0;
+    padding: 0 0 0 var(--space-3);
+    border-left: 2px solid rgba(217, 160, 74, 0.4);
+    display: block;
+  }
+}
+
+@media print {
+  .body-copy .mn {
+    float: none;
+    display: block;
+    width: auto;
+    margin: var(--space-2) 0;
+    padding-left: var(--space-2);
+    border-left: 2px solid #999;
   }
 }

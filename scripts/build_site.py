@@ -219,10 +219,14 @@ def attach_reading_path_backlinks(publications: list[dict], reading_paths: list[
     for publication in publications:
         publication["reading_paths"] = []
     for reading_path in reading_paths:
-        for publication in reading_path["item_publications"]:
+        items = reading_path["item_publications"]
+        total = len(items)
+        for index, publication in enumerate(items, start=1):
             publication_id = publication["id"]
             if publication_id in by_id:
-                by_id[publication_id]["reading_paths"].append(reading_path)
+                by_id[publication_id]["reading_paths"].append(
+                    {**reading_path, "position": index, "path_total": total}
+                )
 
 
 def attach_concept_backlinks(publications: list[dict], concepts: list[dict]) -> None:
@@ -666,6 +670,13 @@ def render_site() -> int:
         publication["downloads"] = render_downloads(site_config, publication, publication["_route"])
         publication["editions"] = render_editions(site_config, publication, publication["_route"])
         publication["cover_href"] = render_cover(publication, publication["_route"])
+        publication["has_rail"] = bool(
+            publication.get("concepts")
+            or publication.get("reading_paths")
+            or publication.get("relationship_groups")
+            or publication.get("inverse_relationship_groups")
+            or publication.get("margin_notes")
+        )
 
     grouped_publications = {
         kind: [item for item in publication_contexts if item["kind"] == kind]

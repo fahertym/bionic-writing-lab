@@ -5,6 +5,7 @@ import os
 import posixpath
 import re
 import shutil
+import textwrap
 import subprocess
 import sys
 from pathlib import Path
@@ -489,6 +490,10 @@ def load_site_environment() -> Environment:
 
 
 def strip_markdown(text: str) -> str:
+    # Authored margin notes are asides: they belong beside the prose, not in a
+    # one-line excerpt or a search snippet.
+    text = ANY_FOOTNOTE_DEFINITION_RE.sub("", text)
+    text = ANY_FOOTNOTE_REFERENCE_RE.sub("", text)
     text = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
     text = re.sub(r"`([^`]+)`", r"\1", text)
     text = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", text)
@@ -504,6 +509,115 @@ def render_excerpt(text: str, limit: int = 180) -> str:
     if len(plain) <= limit:
         return plain
     return plain[: limit - 1].rstrip() + "..."
+
+
+# --- Margin annotations ---------------------------------------------------
+# A margin note is an ordinary Markdown footnote whose identifier begins with
+# "mn-". Everything else stays an ordinary footnote, because this writing is
+# heavily sourced and a citation is not a second thought.
+#
+# The build may PLACE a note. It may never WRITE one: notes live in the
+# author's Markdown and there is no code path that could originate one.
+#
+# See docs/design/annotation-contract.md.
+MARGIN_NOTE_PREFIX = "mn-"
+MARGIN_NOTE_MARKER = "\u25e6"
+
+MARGIN_NOTE_DEFINITION_RE = re.compile(
+    r"^\[\^(?P<id>mn-[A-Za-z0-9][A-Za-z0-9-]*)\]:[ \t]*(?P<body>.*(?:\n(?:[ \t]+.*|[ \t]*))*)",
+    re.MULTILINE,
+)
+MARGIN_NOTE_REFERENCE_RE = re.compile(r"\[\^(?P<id>mn-[A-Za-z0-9][A-Za-z0-9-]*)\]")
+# Anything that looks like it was meant to be a margin note, however misspelt.
+MARGIN_NOTE_SUSPECT_RE = re.compile(r"\[\^(?P<id>mn-[^\]\s]*)\]")
+# Every footnote marker or definition, of either kind. Excerpts and search
+# snippets should never show raw footnote syntax.
+ANY_FOOTNOTE_DEFINITION_RE = re.compile(
+    r"^\[\^[^\]]+\]:[ \t]*(?:.*(?:\n(?:[ \t]+.*|[ \t]*))*)",
+    re.MULTILINE,
+)
+ANY_FOOTNOTE_REFERENCE_RE = re.compile(r"\[\^[^\]]+\]")
+
+
+def _render_inline_markdown(text: str) -> str:
+    html = markdown.markdown(text, extensions=["extra"], output_format="html5").strip()
+    if html.startswith("<p>") and html.endswith("</p>") and html.count("<p>") == 1:
+        html = html[3:-4]
+    return html
+
+
+def extract_margin_notes(text: str) -> Tuple[str, Dict[str, str]]:
+    """Pull `mn-` footnote definitions out of Markdown, leaving the rest alone."""
+    notes: Dict[str, str] = {}
+
+    def take(match: "re.Match[str]") -> str:
+        body = textwrap.dedent(match.group("body")).strip()
+        notes[match.group("id")] = body
+        return ""
+
+    remaining = MARGIN_NOTE_DEFINITION_RE.sub(take, text)
+    return remaining, notes
+
+
+def validate_margin_notes(text: str, manifest_label: str) -> List[str]:
+    """Dangling markers, unused definitions, duplicates, malformed identifiers."""
+    errors: List[str] = []
+    remaining, notes = extract_margin_notes(text)
+
+    seen: set[str] = set()
+    for match in MARGIN_NOTE_DEFINITION_RE.finditer(text):
+        note_id = match.group("id")
+        if note_id in seen:
+            errors.append(f"{manifest_label}: duplicate margin note definition '[^{note_id}]'")
+        seen.add(note_id)
+
+    referenced: List[str] = []
+    for match in MARGIN_NOTE_SUSPECT_RE.finditer(remaining):
+        note_id = match.group("id")
+        referenced.append(note_id)
+        if note_id in {MARGIN_NOTE_PREFIX, MARGIN_NOTE_PREFIX.rstrip("-")}:
+            errors.append(f"{manifest_label}: margin note identifier '[^{note_id}]' needs a name after '{MARGIN_NOTE_PREFIX}'")
+            continue
+        if slugify(note_id) != note_id:
+            errors.append(f"{manifest_label}: margin note identifier '[^{note_id}]' must be lowercase letters, numbers, and dashes")
+        if note_id not in notes:
+            errors.append(f"{manifest_label}: margin note '[^{note_id}]' is referenced but never defined")
+
+    for note_id in notes:
+        if note_id not in referenced:
+            errors.append(f"{manifest_label}: margin note '[^{note_id}]' is defined but never referenced")
+
+    return errors
+
+
+def apply_margin_notes(text: str) -> Tuple[str, List[Dict[str, str]]]:
+    """Replace each `mn-` marker with a marker plus its note, in place.
+
+    The note is emitted as an inline element at the marker's position and
+    floated into the margin by CSS, so nothing here knows about columns, rows
+    or coordinates. The source says which thought a note belongs to; the
+    stylesheet decides where that lands.
+    """
+    remaining, notes = extract_margin_notes(text)
+    if not notes:
+        return remaining, []
+
+    placed: List[Dict[str, str]] = []
+
+    def replace(match: "re.Match[str]") -> str:
+        note_id = match.group("id")
+        body = notes.get(note_id)
+        if body is None:
+            return match.group(0)
+        placed.append({"id": note_id, "markdown": body})
+        note_html = _render_inline_markdown(body)
+        return (
+            f'<a class="mn-ref" href="#{note_id}" '
+            f'aria-describedby="{note_id}">{MARGIN_NOTE_MARKER}</a>'
+            f'<span class="mn" id="{note_id}" role="note">{note_html}</span>'
+        )
+
+    return MARGIN_NOTE_REFERENCE_RE.sub(replace, remaining), placed
 
 
 def markdown_to_html(text: str) -> str:
@@ -574,7 +688,7 @@ def resolve_sections(publication: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "route_segment": route_segment,
                 "route": extend_route(publication["_route"], route_segment),
                 "markdown": section_markdown,
-                "html": markdown_to_html(section_markdown),
+                "html": markdown_to_html(apply_margin_notes(section_markdown)[0]),
                 "excerpt": render_excerpt(raw),
                 "word_count": len(strip_markdown(raw).split()),
             }
@@ -1269,6 +1383,14 @@ def validate_publications(
 
         errors.extend(validate_editions(publication, manifest_label))
 
+        try:
+            for source_path in resolve_source_paths(publication):
+                errors.extend(
+                    validate_margin_notes(source_path.read_text(encoding="utf-8"), manifest_label)
+                )
+        except OSError:
+            pass
+
         target_words = publication.get("target_words")
         if target_words is not None and (
             not isinstance(target_words, (int, float)) or isinstance(target_words, bool) or target_words < 0
@@ -1419,13 +1541,14 @@ def sort_publications(publications: List[Dict[str, Any]]) -> List[Dict[str, Any]
 
 def build_publication_context(publication: Dict[str, Any]) -> Dict[str, Any]:
     markdown_body = assemble_markdown(publication)
+    _, margin_notes = apply_margin_notes(markdown_body)
     sections = resolve_sections(publication)
     multi_file = len(sections) > 1
     single_file_body = remove_first_h1(markdown_body) if extract_heading(markdown_body) else markdown_body
     return {
         **publication,
         "body_markdown": markdown_body,
-        "body_html": markdown_to_html(single_file_body),
+        "body_html": markdown_to_html(apply_margin_notes(single_file_body)[0]),
         "excerpt": render_excerpt(markdown_body),
         "word_count": publication_word_count(publication),
         "status_label": status_label(publication.get("status", "")),
@@ -1434,6 +1557,7 @@ def build_publication_context(publication: Dict[str, Any]) -> Dict[str, Any]:
         "section_count": len(sections),
         "multi_file": multi_file,
         "toc": [{"anchor": section["anchor"], "title": section["title"]} for section in sections] if multi_file else [],
+        "margin_notes": margin_notes,
         "editions": build_edition_contexts(publication),
         "downloads": [],
         "member_publications": [],

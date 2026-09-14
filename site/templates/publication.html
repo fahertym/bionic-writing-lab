@@ -7,7 +7,51 @@
 {# A book is given more weight than an essay: a cover object, and room for
    editions. Nothing here names any particular book -- the hero appears for
    any publication of kind "book", with or without cover artwork. #}
-<article class="publication{% if publication.kind == 'book' %} publication-book{% endif %}">
+{# The rail exists only when there is real context or an authored note to put
+   in it. With nothing to say, the article renders as a single centred column
+   rather than leaving a dead margin. #}
+<article class="publication{% if publication.kind == 'book' %} publication-book{% endif %}{% if publication.has_rail %} publication-spread{% endif %}{% if publication.margin_notes %} publication-annotated{% endif %}">
+  {% if publication.has_rail %}
+  <aside class="col-rail" aria-label="Context">
+    {% for note in publication.margin_notes %}
+    <p class="rail-note" id="{{ note.id }}">{{ note.html | safe }}</p>
+    {% endfor %}
+    {% if publication.reading_paths %}
+    <p class="rail-fact">
+      <b>Reading path</b>
+      {%- for reading_path in publication.reading_paths %}
+      {% if reading_path.position %}{{ reading_path.position }} of {{ reading_path.path_total }} in {% endif %}<a href="{{ reading_path.href }}">{{ reading_path.title }}</a>{% if not loop.last %}<br>{% endif %}
+      {%- endfor %}
+    </p>
+    {% endif %}
+    {% if publication.concepts %}
+    <p class="rail-fact">
+      <b>Concepts</b>
+      {%- for concept in publication.concepts %}
+      <a href="{{ concept.href }}">{{ concept.title }}</a>{% if not loop.last %} · {% endif %}
+      {%- endfor %}
+    </p>
+    {% endif %}
+    {% for group in publication.relationship_groups %}
+    <p class="rail-fact">
+      <b>{{ group.label }}</b>
+      {%- for item in group.publications %}
+      <a href="{{ item.href }}">{{ item.title }}</a>{% if not loop.last %} · {% endif %}
+      {%- endfor %}
+    </p>
+    {% endfor %}
+    {% for group in publication.inverse_relationship_groups %}
+    <p class="rail-fact">
+      <b>{{ group.label }}</b>
+      {%- for item in group.publications %}
+      <a href="{{ item.href }}">{{ item.title }}</a>{% if not loop.last %} · {% endif %}
+      {%- endfor %}
+    </p>
+    {% endfor %}
+  </aside>
+  {% endif %}
+
+  <div class="col-text">
   <header class="publication-header{% if publication.kind == 'book' %} book-hero{% if not publication.cover_href %} book-hero-coverless{% endif %}{% endif %}">
     {% if publication.kind == "book" and publication.cover_href %}
     <div class="book-cover">
@@ -173,72 +217,9 @@
   </section>
   {% endif %}
 
-  {% if publication.reading_paths %}
-  <section class="member-panel">
-    <h3>Paths through this work</h3>
-    <ul class="publication-list">
-      {% for reading_path in publication.reading_paths %}
-      <li>
-        <a href="{{ reading_path.href }}">{{ reading_path.title }}</a>
-        <span>{{ reading_path.description }}</span>
-      </li>
-      {% endfor %}
-    </ul>
-  </section>
-  {% endif %}
 
-  {% if publication.concepts %}
-  <section class="member-panel">
-    <h3>Ideas in this piece</h3>
-    <ul class="publication-list">
-      {% for concept in publication.concepts %}
-      <li>
-        <a href="{{ concept.href }}">{{ concept.title }}</a>
-        <span>{{ concept.short_definition }}</span>
-      </li>
-      {% endfor %}
-    </ul>
-  </section>
-  {% endif %}
 
-  {% if publication.relationship_groups or publication.inverse_relationship_groups %}
-  <section class="member-panel publication-relationships">
-    <h3>Related Work</h3>
-    {% if publication.relationship_groups %}
-    <div class="relationship-group-stack">
-      {% for group in publication.relationship_groups %}
-      <div class="relationship-group">
-        <h4>{{ group.label }}</h4>
-        <ul class="publication-list">
-          {% for item in group.publications %}
-          <li>
-            <a href="{{ item.href }}">{{ item.title }}</a>
-            <span>{{ item.kind|title }}{% if item.status != "published" %} · {{ item.status_label }}{% endif %}</span>
-          </li>
-          {% endfor %}
-        </ul>
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
-    {% if publication.inverse_relationship_groups %}
-    <div class="relationship-group-stack">
-      {% for group in publication.inverse_relationship_groups %}
-      <div class="relationship-group">
-        <h4>{{ group.label }}</h4>
-        <ul class="publication-list">
-          {% for item in group.publications %}
-          <li>
-            <a href="{{ item.href }}">{{ item.title }}</a>
-            <span>{{ item.kind|title }}{% if item.status != "published" %} · {{ item.status_label }}{% endif %}</span>
-          </li>
-          {% endfor %}
-        </ul>
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
-  </section>
-  {% endif %}
+  </div>
+
 </article>
 {% endblock %}
