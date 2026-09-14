@@ -59,6 +59,41 @@
     {% endif %}
   </header>
 
+  {% if publication.editions %}
+  <section class="edition-panel" aria-labelledby="editions-heading">
+    <div>
+      <p class="kicker">Editions</p>
+      <h3 id="editions-heading">How to get this</h3>
+    </div>
+    <ul class="edition-list">
+      {% for edition in publication.editions %}
+      <li class="edition{% if not edition.is_public %} edition-unlisted{% endif %}">
+        <p class="edition-main">
+          {% if edition.href %}
+          <a class="edition-action" href="{{ edition.href }}"{% if edition.is_external %} rel="noopener"{% endif %}>{{ edition.action_label }}</a>
+          {% else %}
+          <span class="edition-action edition-action-inert">{{ edition.label }}</span>
+          {% endif %}
+          {% if edition.price_display %}<span class="edition-price">{{ edition.price_display }}</span>{% endif %}
+          {% if not edition.is_public %}<span class="status-badge">{{ edition.status_label }}</span>{% endif %}
+        </p>
+        <p class="edition-meta">
+          {%- if edition.href %}{{ edition.label }}{% else %}{{ edition.format_label }}{% endif -%}
+          {%- if not edition.is_obtainable and edition.is_public %} · {{ edition.status_label }}{% endif -%}
+          {%- if edition.publication_date %} · {{ edition.publication_date }}{% endif -%}
+          {%- if edition.isbn %} · ISBN {{ edition.isbn }}{% endif -%}
+          {%- if edition.publisher %} · {{ edition.publisher }}{% endif -%}
+          {%- if edition.imprint %} · {{ edition.imprint }}{% endif -%}
+          {%- if edition.distributor and not edition.is_direct %} · via {{ edition.distributor }}{% endif -%}
+        </p>
+        {% if edition.territory %}<p class="edition-note">{{ edition.territory }}</p>{% endif %}
+        {% if edition.note %}<p class="edition-note">{{ edition.note }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   {% if publication.multi_file %}
   <section class="toc-panel">
     <h3>Contents</h3>

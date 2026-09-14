@@ -2,7 +2,8 @@
 
 **Session:** BWL Library Reconstruction, 2026-09-07
 **Not a publishing slate.** `MATT_DECISION` explicitly forbids converting this
-into one. Ranked by evidence that a **genuinely distinct book-scale mechanism**
+into one. The working titles below are analytic handles for mechanisms found in
+the corpus, not proposed books. See [README.md](/home/matt/docs/bionic-writing-lab/docs/library-reconstruction/README.md). Ranked by evidence that a **genuinely distinct book-scale mechanism**
 exists, not by topic appeal.
 
 Ranking criterion: does the archive contain a mechanism that (a) recurs,

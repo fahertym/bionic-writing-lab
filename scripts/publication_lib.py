@@ -63,6 +63,104 @@ SUPPORTED_STATUSES = (
     "private",
 )
 PUBLIC_STATUSES = ("published",)
+
+# --- Editions -------------------------------------------------------------
+# An edition is a released form of a publication that exists in the world:
+# a paperback with an ISBN, an EPUB on a retailer, the free web edition.
+# It is deliberately separate from `output_formats`, which describes what this
+# build generates. A publication with no released edition simply omits the key,
+# so essays, poems and fragments never carry commercial metadata.
+EDITION_FORMATS = ("web", "epub", "pdf", "paperback", "hardcover", "audiobook")
+EDITION_STATUSES = (
+    "planned",
+    "in-production",
+    "announced",
+    "available",
+    "out-of-print",
+    "withdrawn",
+)
+# Editions a reader may see. `planned` and `in-production` are roadmap state and
+# stay out of public builds the same way a draft publication does.
+EDITION_PUBLIC_STATUSES = ("announced", "available", "out-of-print", "withdrawn")
+# Editions that may render as an action link.
+EDITION_LINKABLE_STATUSES = ("announced", "available")
+# Editions a reader can actually obtain right now.
+EDITION_OBTAINABLE_STATUSES = ("available",)
+# Formats that carry a physical `print` specification.
+EDITION_PRINT_FORMATS = ("paperback", "hardcover")
+# Formats this build can satisfy from its own downloads pipeline.
+EDITION_GENERATED_FORMATS = {"epub": "epub", "pdf": "pdf"}
+EDITION_FORMAT_LABELS = {
+    "web": "Web edition",
+    "epub": "EPUB",
+    "pdf": "PDF",
+    "paperback": "Paperback",
+    "hardcover": "Hardcover",
+    "audiobook": "Audiobook",
+}
+EDITION_ACTION_LABELS = {
+    "web": "Read online",
+    "epub": "Download EPUB",
+    "pdf": "Download PDF",
+    "paperback": "Buy paperback",
+    "hardcover": "Buy hardcover",
+    "audiobook": "Buy audiobook",
+}
+EDITION_STATUS_LABELS = {
+    "planned": "Planned",
+    "in-production": "In production",
+    "announced": "Announced",
+    "available": "Available",
+    "out-of-print": "Out of print",
+    "withdrawn": "Withdrawn",
+}
+EDITION_PRINT_KEYS = (
+    "trim_width_in",
+    "trim_height_in",
+    "margin_top_in",
+    "margin_bottom_in",
+    "margin_outer_in",
+    "margin_inner_in",
+    "bleed_in",
+    "page_count",
+    "color",
+    "paper",
+    "binding",
+    "fonts_embedded",
+    "pdf_profile",
+    "spine_width_in",
+    "spine_source",
+    "interior_artifact",
+    "preflight_report",
+)
+EDITION_PRINT_COLORS = ("black-and-white", "grayscale", "color")
+EDITION_PRINT_BINDINGS = ("perfect", "case", "saddle-stitch", "coil")
+EDITION_KEYS = (
+    "id",
+    "label",
+    "format",
+    "status",
+    "edition",
+    "isbn",
+    "publication_date",
+    "price",
+    "currency",
+    "publisher",
+    "imprint",
+    "distributor",
+    "retailer_url",
+    "direct_url",
+    "cover_asset",
+    "artifact",
+    "external_id",
+    "territory",
+    "note",
+    "print",
+)
+# Direct sale is listed first on purpose: the reader relationship is worth more
+# than the retailer's. See docs/editions.md.
+EDITION_URL_KEYS = ("direct_url", "retailer_url")
+CURRENCY_SYMBOLS = {"USD": "$", "CAD": "$", "AUD": "$", "EUR": "\u20ac", "GBP": "\u00a3", "JPY": "\u00a5"}
 RELATIONSHIP_KINDS = ("series", "collection")
 PUBLICATION_RELATIONSHIP_KEYS = (
     "expands",
@@ -88,6 +186,13 @@ PUBLICATION_INVERSE_RELATIONSHIP_LABELS = {
     "excerpt_of": "Excerpts",
     "adapted_from": "Adaptations",
 }
+# Whether this repository's own contents are world-readable. Distinct from
+# whether the built site shows a publication: a draft is excluded from the site
+# but its Markdown still sits in the repo for anyone to read. Ingestion consults
+# this before copying an unreleased manuscript in. See docs/release-bundles.md.
+REPOSITORY_VISIBILITIES = ("public", "private")
+DEFAULT_REPOSITORY_VISIBILITY = "public"
+
 SITE_CONFIG_REQUIRED_FIELDS = (
     "site_title",
     "tagline",
@@ -540,6 +645,13 @@ def default_downloadable(kind: str, formats: List[str]) -> bool:
     return "markdown" in formats
 
 
+def repository_visibility(site_config: Dict[str, Any] | None = None) -> str:
+    """Fail safe: an unset or unknown value is treated as public."""
+    site_config = site_config if site_config is not None else load_site_config()
+    value = site_config.get("repository_visibility", DEFAULT_REPOSITORY_VISIBILITY)
+    return value if value in REPOSITORY_VISIBILITIES else DEFAULT_REPOSITORY_VISIBILITY
+
+
 def validate_site_config(site_config: Dict[str, Any]) -> List[str]:
     errors: List[str] = []
     config_label = str(site_config.get("_config_path", SITE_CONFIG_PATH))
@@ -547,6 +659,13 @@ def validate_site_config(site_config: Dict[str, Any]) -> List[str]:
     if not site_config.get("_exists", False):
         errors.append(f"{config_label}: site config file is missing")
         return errors
+
+    visibility = site_config.get("repository_visibility")
+    if visibility is not None and visibility not in REPOSITORY_VISIBILITIES:
+        errors.append(
+            f"{config_label}: repository_visibility '{visibility}' is not one of: "
+            f"{', '.join(REPOSITORY_VISIBILITIES)}"
+        )
 
     for field in SITE_CONFIG_REQUIRED_FIELDS:
         if field not in site_config:
@@ -742,6 +861,321 @@ def validate_concepts(concepts: List[Dict[str, Any]], publications: List[Dict[st
     return errors
 
 
+ISO_DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def isbn_is_valid(value: str) -> bool:
+    """Checksum an ISBN-10 or ISBN-13.
+
+    A wrong ISBN is worse than a missing one: it routes orders to another
+    book. Missing is allowed everywhere; malformed is not.
+    """
+    digits = value.replace("-", "").replace(" ", "").upper()
+    if len(digits) == 13:
+        if not digits.isdigit():
+            return False
+        total = sum(int(digit) * (3 if index % 2 else 1) for index, digit in enumerate(digits))
+        return total % 10 == 0
+    if len(digits) == 10:
+        if not digits[:9].isdigit() or digits[9] not in "0123456789X":
+            return False
+        total = sum(int(digit) * (10 - index) for index, digit in enumerate(digits[:9]))
+        total += 10 if digits[9] == "X" else int(digits[9])
+        return total % 11 == 0
+    return False
+
+
+def edition_url_is_valid(value: str) -> bool:
+    """Absolute http(s), or a site-relative route beginning with '/'."""
+    if value.startswith("/"):
+        return True
+    parsed = urlparse(value)
+    return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
+
+
+def edition_label(edition: Dict[str, Any]) -> str:
+    """Human name for one edition row, e.g. 'Paperback' or 'Paperback (2nd)'."""
+    explicit = edition.get("label")
+    if explicit:
+        return str(explicit)
+    base = EDITION_FORMAT_LABELS.get(edition.get("format", ""), str(edition.get("format", "")))
+    revision = edition.get("edition")
+    return f"{base} ({revision})" if revision else base
+
+
+def edition_key(edition: Dict[str, Any]) -> Tuple[str, str]:
+    """Uniqueness key. A book may have a 1st and a 2nd paperback; not two 1sts."""
+    if edition.get("id"):
+        return ("id", str(edition["id"]))
+    return (str(edition.get("format", "")), str(edition.get("edition", "")))
+
+
+def format_price(price: Any, currency: Any) -> str:
+    if not isinstance(price, (int, float)) or not isinstance(currency, str):
+        return ""
+    symbol = CURRENCY_SYMBOLS.get(currency)
+    amount = f"{price:,.2f}"
+    return f"{symbol}{amount}" if symbol else f"{amount} {currency}"
+
+
+def publication_generates_format(publication: Dict[str, Any], fmt: str) -> bool:
+    """True when this build can produce the file for `fmt` itself.
+
+    An EPUB edition on a downloadable publication that already exports EPUB is
+    obtainable without any external URL, so it should not be forced to invent one.
+    """
+    if fmt not in EDITION_GENERATED_FORMATS:
+        return False
+    if not publication.get("downloadable", False):
+        return False
+    return EDITION_GENERATED_FORMATS[fmt] in publication.get("output_formats", [])
+
+
+def edition_is_public(edition: Dict[str, Any]) -> bool:
+    return edition.get("status") in EDITION_PUBLIC_STATUSES
+
+
+def edition_is_included(edition: Dict[str, Any]) -> bool:
+    return edition_is_public(edition) or include_drafts_enabled()
+
+
+def validate_print_spec(spec: Any, manifest_label: str, where: str) -> List[str]:
+    errors: List[str] = []
+    if not isinstance(spec, dict):
+        return [f"{manifest_label}: {where}.print must be an object"]
+
+    for key in spec:
+        if key not in EDITION_PRINT_KEYS:
+            errors.append(
+                f"{manifest_label}: {where}.print has unsupported key '{key}' "
+                f"(expected one of: {', '.join(EDITION_PRINT_KEYS)})"
+            )
+
+    for key in (
+        "trim_width_in",
+        "trim_height_in",
+        "margin_top_in",
+        "margin_bottom_in",
+        "margin_outer_in",
+        "margin_inner_in",
+        "bleed_in",
+        "spine_width_in",
+    ):
+        value = spec.get(key)
+        if value is None:
+            continue
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or value < 0:
+            errors.append(f"{manifest_label}: {where}.print.{key} must be a non-negative number")
+
+    has_width = spec.get("trim_width_in") is not None
+    has_height = spec.get("trim_height_in") is not None
+    if has_width != has_height:
+        errors.append(
+            f"{manifest_label}: {where}.print needs both trim_width_in and trim_height_in, or neither"
+        )
+
+    page_count = spec.get("page_count")
+    if page_count is not None and (not isinstance(page_count, int) or isinstance(page_count, bool) or page_count <= 0):
+        errors.append(f"{manifest_label}: {where}.print.page_count must be a positive integer")
+
+    color = spec.get("color")
+    if color is not None and color not in EDITION_PRINT_COLORS:
+        errors.append(
+            f"{manifest_label}: {where}.print.color '{color}' is not one of: {', '.join(EDITION_PRINT_COLORS)}"
+        )
+
+    binding = spec.get("binding")
+    if binding is not None and binding not in EDITION_PRINT_BINDINGS:
+        errors.append(
+            f"{manifest_label}: {where}.print.binding '{binding}' is not one of: {', '.join(EDITION_PRINT_BINDINGS)}"
+        )
+
+    fonts_embedded = spec.get("fonts_embedded")
+    if fonts_embedded is not None and not isinstance(fonts_embedded, bool):
+        errors.append(f"{manifest_label}: {where}.print.fonts_embedded must be true or false")
+
+    # A spine width is a printer's number, derived from page count, paper caliper
+    # and binding. Carrying one without saying where it came from is how a stale
+    # measurement survives a reprint and ruins a cover.
+    if spec.get("spine_width_in") is not None and not spec.get("spine_source"):
+        errors.append(
+            f"{manifest_label}: {where}.print.spine_width_in requires spine_source "
+            f"naming the printer template or caliper measurement it came from"
+        )
+
+    for key in ("paper", "pdf_profile", "spine_source", "interior_artifact", "preflight_report"):
+        value = spec.get(key)
+        if value is not None and not isinstance(value, str):
+            errors.append(f"{manifest_label}: {where}.print.{key} must be a string")
+
+    return errors
+
+
+def validate_editions(publication: Dict[str, Any], manifest_label: str) -> List[str]:
+    editions = publication.get("editions")
+    if editions is None:
+        return []
+
+    errors: List[str] = []
+    if not isinstance(editions, list):
+        return [f"{manifest_label}: editions must be a list when provided"]
+
+    seen: set[Tuple[str, str]] = set()
+    for index, edition in enumerate(editions):
+        where = f"editions[{index}]"
+        if not isinstance(edition, dict):
+            errors.append(f"{manifest_label}: {where} must be an object")
+            continue
+
+        for key in edition:
+            if key not in EDITION_KEYS:
+                errors.append(
+                    f"{manifest_label}: {where} has unsupported key '{key}' "
+                    f"(expected one of: {', '.join(EDITION_KEYS)})"
+                )
+
+        fmt = edition.get("format")
+        if fmt not in EDITION_FORMATS:
+            errors.append(
+                f"{manifest_label}: {where}.format '{fmt}' is not one of: {', '.join(EDITION_FORMATS)}"
+            )
+
+        status = edition.get("status")
+        if status not in EDITION_STATUSES:
+            errors.append(
+                f"{manifest_label}: {where}.status '{status}' is not one of: {', '.join(EDITION_STATUSES)}"
+            )
+
+        key = edition_key(edition)
+        if key in seen:
+            label = key[1] or "unlabelled"
+            errors.append(f"{manifest_label}: {where} duplicates edition '{key[0]}' ({label})")
+        seen.add(key)
+
+        isbn = edition.get("isbn")
+        if isbn is not None:
+            if not isinstance(isbn, str) or not isbn_is_valid(isbn):
+                errors.append(f"{manifest_label}: {where}.isbn '{isbn}' is not a valid ISBN-10 or ISBN-13")
+
+        price = edition.get("price")
+        currency = edition.get("currency")
+        if price is not None and (not isinstance(price, (int, float)) or isinstance(price, bool) or price < 0):
+            errors.append(f"{manifest_label}: {where}.price must be a non-negative number")
+        if (price is None) != (currency is None):
+            errors.append(
+                f"{manifest_label}: {where} needs both price and currency, or neither "
+                f"(a number without a currency is not a price)"
+            )
+        if currency is not None and (not isinstance(currency, str) or not re.fullmatch(r"[A-Z]{3}", currency)):
+            errors.append(f"{manifest_label}: {where}.currency '{currency}' must be a 3-letter ISO 4217 code")
+
+        publication_date = edition.get("publication_date")
+        if publication_date is not None and (
+            not isinstance(publication_date, str) or not ISO_DATE_PATTERN.match(publication_date)
+        ):
+            errors.append(f"{manifest_label}: {where}.publication_date must be an ISO date (YYYY-MM-DD)")
+
+        for url_key in EDITION_URL_KEYS:
+            value = edition.get(url_key)
+            if value is None:
+                continue
+            if not isinstance(value, str) or not edition_url_is_valid(value):
+                errors.append(
+                    f"{manifest_label}: {where}.{url_key} must be an absolute http(s) URL "
+                    f"or a site-relative route beginning with '/'"
+                )
+
+        edition_id = edition.get("id")
+        if edition_id is not None and (not isinstance(edition_id, str) or slugify(edition_id) != edition_id):
+            errors.append(f"{manifest_label}: {where}.id '{edition_id}' must be lowercase letters, numbers, and dashes")
+
+        for text_key in (
+            "label",
+            "edition",
+            "publisher",
+            "imprint",
+            "distributor",
+            "cover_asset",
+            "artifact",
+            "external_id",
+            "territory",
+            "note",
+        ):
+            value = edition.get(text_key)
+            if value is not None and not isinstance(value, str):
+                errors.append(f"{manifest_label}: {where}.{text_key} must be a string")
+
+        if "print" in edition:
+            if fmt not in EDITION_PRINT_FORMATS:
+                errors.append(
+                    f"{manifest_label}: {where}.print applies only to "
+                    f"{' and '.join(EDITION_PRINT_FORMATS)} editions, not '{fmt}'"
+                )
+            errors.extend(validate_print_spec(edition["print"], manifest_label, where))
+
+        # Edition state is distinct from publication state, but it cannot
+        # contradict it. A work that is not published has not released an
+        # edition, whatever proof artifacts exist in a writing workspace. Stage
+        # forthcoming editions as 'planned' or 'in-production' instead.
+        if status in EDITION_LINKABLE_STATUSES and publication.get("status") not in PUBLIC_STATUSES:
+            errors.append(
+                f"{manifest_label}: {where} is '{status}' but the publication is "
+                f"'{publication.get('status')}', not published; an unreleased publication "
+                f"has no released editions (use 'planned' or 'in-production')"
+            )
+
+        # The anti-fabrication rule. Advertising an available edition the reader
+        # cannot reach is worse than not listing it at all.
+        if status in EDITION_OBTAINABLE_STATUSES and fmt != "web":
+            reachable = any(edition.get(url_key) for url_key in EDITION_URL_KEYS)
+            reachable = reachable or bool(edition.get("artifact"))
+            reachable = reachable or publication_generates_format(publication, str(fmt))
+            if not reachable:
+                errors.append(
+                    f"{manifest_label}: {where} is marked available but has no direct_url, "
+                    f"retailer_url, artifact, or generated download to reach it"
+                )
+
+    return errors
+
+
+def build_edition_contexts(publication: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Render-ready editions for the current build's visibility mode."""
+    editions = publication.get("editions")
+    if not isinstance(editions, list):
+        return []
+
+    contexts: List[Dict[str, Any]] = []
+    for edition in editions:
+        if not isinstance(edition, dict) or not edition_is_included(edition):
+            continue
+        fmt = str(edition.get("format", ""))
+        status = str(edition.get("status", ""))
+        # Direct sale wins over the retailer when both exist.
+        href = next((edition[key] for key in EDITION_URL_KEYS if edition.get(key)), None)
+        if status not in EDITION_LINKABLE_STATUSES:
+            href = None
+        contexts.append(
+            {
+                **edition,
+                "label": edition_label(edition),
+                "format_label": EDITION_FORMAT_LABELS.get(fmt, fmt),
+                "action_label": EDITION_ACTION_LABELS.get(fmt, "Get this edition"),
+                "status_label": EDITION_STATUS_LABELS.get(status, status),
+                "href": href,
+                "is_external": bool(href and not str(href).startswith("/")),
+                "is_direct": bool(edition.get("direct_url")),
+                "price_display": format_price(edition.get("price"), edition.get("currency")),
+                "is_obtainable": status in EDITION_OBTAINABLE_STATUSES,
+                "is_public": edition_is_public(edition),
+                "is_generated": publication_generates_format(publication, fmt),
+                "generated_format": EDITION_GENERATED_FORMATS.get(fmt),
+                "print_spec": edition.get("print") or {},
+            }
+        )
+    return contexts
+
+
 def validate_publications(
     publications: List[Dict[str, Any]],
     site_config: Dict[str, Any] | None = None,
@@ -832,6 +1266,21 @@ def validate_publications(
                         errors.append(f"{manifest_label}: relationships.{relationship_key} must be a list")
                     elif not all(isinstance(item, str) for item in relationship_value):
                         errors.append(f"{manifest_label}: relationships.{relationship_key} must contain publication id strings")
+
+        errors.extend(validate_editions(publication, manifest_label))
+
+        target_words = publication.get("target_words")
+        if target_words is not None and (
+            not isinstance(target_words, (int, float)) or isinstance(target_words, bool) or target_words < 0
+        ):
+            errors.append(f"{manifest_label}: target_words must be a non-negative number")
+
+        for control_field in ("rights", "provenance"):
+            if control_field in publication:
+                errors.append(
+                    f"{manifest_label}: '{control_field}' is publication-control information and belongs "
+                    f"in provenance/{publication.get('slug', 'SLUG')}.json, not in the publication manifest"
+                )
 
         if not publication.get("source") and not publication.get("sources"):
             errors.append(f"{manifest_label}: at least one of 'source' or 'sources' is required")
@@ -985,6 +1434,7 @@ def build_publication_context(publication: Dict[str, Any]) -> Dict[str, Any]:
         "section_count": len(sections),
         "multi_file": multi_file,
         "toc": [{"anchor": section["anchor"], "title": section["title"]} for section in sections] if multi_file else [],
+        "editions": build_edition_contexts(publication),
         "downloads": [],
         "member_publications": [],
         "series_memberships": [],

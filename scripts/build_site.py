@@ -11,6 +11,7 @@ from publication_lib import (
     clear_directory,
     copy_site_assets,
     custom_domain_from_base_url,
+    EDITION_LINKABLE_STATUSES,
     export_publication_downloads,
     filter_concepts_for_build,
     filter_publications_for_build,
@@ -311,6 +312,33 @@ def render_downloads(site_config: dict, publication: dict, current_route: str) -
     return rendered
 
 
+def render_editions(site_config: dict, publication: dict, current_route: str) -> list[dict]:
+    """Resolve each visible edition to something a reader can actually click.
+
+    Runs after downloads so a digital edition this build generates itself can
+    point at the file it just produced, rather than requiring an external URL
+    that does not exist yet.
+    """
+    downloads_by_label = {item["label"].lower(): item for item in publication.get("downloads", [])}
+    rendered: list[dict] = []
+    for edition in publication.get("editions", []):
+        resolved = dict(edition)
+        href = resolved.get("href")
+        if not href and resolved.get("is_generated") and resolved.get("status") in EDITION_LINKABLE_STATUSES:
+            download = downloads_by_label.get(str(resolved.get("generated_format", "")).lower())
+            if download:
+                href = download["href"]
+                resolved["absolute_url"] = download["absolute_url"]
+        elif href and str(href).startswith("/"):
+            resolved["absolute_url"] = join_url(site_config["base_url"], str(href))
+            href = relative_route(current_route, str(href))
+        elif href:
+            resolved["absolute_url"] = href
+        resolved["href"] = href
+        rendered.append(resolved)
+    return rendered
+
+
 def publication_index_entry(site_config: dict, publication: dict) -> dict:
     relationship_groups = [
         {
@@ -601,6 +629,7 @@ def render_site() -> int:
 
     for publication in publication_contexts:
         publication["downloads"] = render_downloads(site_config, publication, publication["_route"])
+        publication["editions"] = render_editions(site_config, publication, publication["_route"])
 
     grouped_publications = {
         kind: [item for item in publication_contexts if item["kind"] == kind]

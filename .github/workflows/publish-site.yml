@@ -1,5 +1,13 @@
 name: Publish Site
 
+# The single authoritative production deployment for this repository.
+# It installs dependencies, runs the tests, validates every manifest, builds the
+# full public artifact including downloads, smoke-checks it, and only then
+# uploads and deploys. Nothing that fails an earlier step reaches Pages.
+#
+# The deployable artifact is always dist/site/, so moving to another host means
+# pointing it at build command `make build` and output directory `dist/site`.
+
 on:
   push:
     branches:
@@ -39,6 +47,9 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
+
+      - name: Run tests
+        run: make test
 
       - name: Validate and build
         run: make build

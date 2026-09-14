@@ -7,16 +7,50 @@
   "slug": "example-book",
   "description": "A small sample book built from multiple Markdown chapters.",
   "status": "draft",
-  "tags": ["book", "example", "long-form"],
+  "tags": [
+    "book",
+    "example",
+    "long-form"
+  ],
   "relationships": {
-    "related": ["example-collection"]
+    "related": [
+      "example-collection"
+    ]
   },
   "source": "content/books/example-book",
-  "sources": ["01-opening.md", "02-shaping-a-publication.md"],
+  "sources": [
+    "01-opening.md",
+    "02-shaping-a-publication.md"
+  ],
   "web_route": "/books/example-book/",
-  "output_formats": ["site", "markdown", "pdf", "epub", "docx"],
+  "output_formats": [
+    "site",
+    "markdown",
+    "pdf",
+    "epub",
+    "docx"
+  ],
   "downloadable": true,
   "order": 1,
   "date": "2026-04-23",
-  "updated": "2026-04-23"
+  "updated": "2026-04-23",
+  "editions": [
+    {
+      "format": "web",
+      "status": "planned",
+      "note": "The free web edition, which is this page once the book is published."
+    },
+    {
+      "format": "paperback",
+      "status": "planned",
+      "edition": "1st",
+      "print": {
+        "trim_width_in": 6,
+        "trim_height_in": 9,
+        "color": "black-and-white",
+        "binding": "perfect"
+      },
+      "note": "Shape only. Price, ISBN, publisher and distributor are real decisions and stay empty until they are made."
+    }
+  ]
 }

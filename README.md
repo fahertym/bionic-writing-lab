@@ -50,6 +50,8 @@ The publication schema lives at `schema/publication.schema.json`.
 - `site/site.json` holds site metadata and navigation config
 - `scripts/` holds the Python build and validation tools
 - `dist/` is generated output and is intentionally ignored in git
+- `provenance/` holds ingestion records for work received from other repositories
+- `tests/` holds the regression suite
 - `docs/` holds planning notes for domains and future imports
 
 ## Create A New Publication
@@ -168,6 +170,51 @@ make import source=/path/to/empire-exposed kind=book title="Empire Exposed"
 
 `imported` means the piece came from existing source and has not been reviewed for publication inside this repo yet. `draft` means new writing actively authored here. Normal public builds exclude imported material; draft preview builds include it. See [docs/importing.md](/home/matt/docs/bionic-writing-lab/docs/importing.md) for details.
 
+## Receive A Book From Another Repository
+
+Longer work often lives in its own repository, with its own revision history and
+often its own production machinery. That work arrives here as a **release
+bundle**: a copied directory holding `publication.json`, `provenance.json`, and
+canonical Markdown under `content/`. Neither repository depends on the other,
+and nothing here reads a writing workspace during a build.
+
+Preview first. A dry run is genuinely non-mutating:
+
+```bash
+make ingest-release source=/path/to/package dry_run=1
+make ingest-release source=/path/to/package
+```
+
+Ingestion is a merge, not an overwrite. The writing workspace owns the work —
+identity, title, ordered sources, author — and those fields are replaced. This
+repository owns the catalogue — description, tags, order, relationships,
+editions, `target_words` — and those survive a re-ingest. Markdown the bundle no
+longer carries is removed from that publication's own content root, and only
+from there.
+
+Three gates stand between a bundle and the public: the writing workspace's own
+release gate, this repository's `published`-only rule, and a check on whether an
+unreleased manuscript may enter a world-readable repository at all. See
+[docs/release-bundles.md](/home/matt/docs/bionic-writing-lab/docs/release-bundles.md).
+
+This is a different operation from `make import`, which derives a manifest from
+command-line flags and is right only for loose Markdown with no publishing
+history.
+
+## Editions
+
+A publication can optionally describe released editions: a web edition, an EPUB,
+a paperback with an ISBN. Only `format` and `status` are required, so essays,
+poems, and fragments never carry commercial metadata.
+
+Nothing here invents an ISBN, price, date, URL, or distributor. The validator
+refuses wrong values rather than missing ones: a failed ISBN checksum, a price
+without a currency, an edition marked available with no way to reach it, or an
+edition marked available on a publication that is not published.
+
+A PDF is not a print-ready interior. See [docs/editions.md](/home/matt/docs/bionic-writing-lab/docs/editions.md) and
+[docs/print-production.md](/home/matt/docs/bionic-writing-lab/docs/print-production.md).
+
 ## Add A New Essay
 
 1. Create a Markdown file in `content/essays/`, for example `content/essays/my-new-essay.md`.
@@ -258,6 +305,16 @@ make smoke
 make clean
 ```
 
+Run the test suite:
+
+```bash
+make test
+```
+
+Tests use Python's standard-library `unittest`, so there is no extra dependency.
+They cover the release-bundle contract, ingestion and reconciliation, and the
+edition model, against synthetic fixtures in a throwaway repository.
+
 ## Serve Locally
 
 ```bash
@@ -303,18 +360,18 @@ Expected Pages settings:
 
 The generated `dist/site/` directory is intentionally ignored by git. Cloudflare Pages should build it during deployment from the committed Markdown, manifests, templates, scripts, and static assets.
 
-## Legacy GitHub Pages Workflow
+## GitHub Pages Workflow
 
-The repository includes `.github/workflows/publish-site.yml`, which:
+`.github/workflows/publish-site.yml` is the single authoritative production
+deployment. On a push to `main` it installs dependencies, runs the tests,
+validates every manifest, builds the full public artifact including downloads,
+smoke-checks it, and only then uploads and deploys. Nothing that fails an earlier
+step reaches Pages.
 
-- runs on pushes to `main`
-- installs Python dependencies
-- validates manifests
-- builds the site and downloads
-- uploads `dist/site/` as a Pages artifact
-- deploys the artifact to GitHub Pages using the current Pages Actions flow
+`.github/workflows/quality.yml` runs the same tests, validation, build, and smoke
+check on pull requests, and deploys nothing.
 
-The quality workflow in `.github/workflows/quality.yml` validates the repo and confirms the static site build succeeds.
+Only one workflow uses the `pages` concurrency group, so deploys do not race.
 
 ## How Downloads Work
 

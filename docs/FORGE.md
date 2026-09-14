@@ -33,36 +33,34 @@ by accident.
 
 ---
 
-## Moving the Villain book in (one-time)
+## Moving the Villain book in
 
-The manifest is already written (status `draft`, chapters in correct reading order,
-linked to the five existing Villain fragments), but **parked as
-`publications/villain-in-the-verse.json.pending`** so it stays out of the `*.json`
-glob and doesn't break the site build before its content exists. It expects the
-manuscript at `content/books/villain-in-the-verse/`. When you're ready (after the
-scripture migration is further along), activate it and copy the chapters in with a
-byte-exact `cp` (the manuscript is left as the source of truth — no editing):
+**Do not copy the manuscript by hand.** An earlier version of this note
+described a `cp -r` plus a rename of `publications/villain-in-the-verse.json.pending`.
+That path is now wrong: it bypasses reconciliation, both release gates, and
+provenance, and it would overwrite the catalogue description, the five fragment
+relationships, curated tags, `order`, and `target_words` with generated
+placeholders.
 
-```bash
-mv publications/villain-in-the-verse.json.pending publications/villain-in-the-verse.json
-mkdir -p content/books/villain-in-the-verse
-cp -r ../villain-in-the-verse/publications/book1/manuscript/. content/books/villain-in-the-verse/
-```
-
-Then verify:
+The book arrives as a release bundle instead. The writing repository emits one;
+this repository ingests it, merging rather than overwriting:
 
 ```bash
-python scripts/validate_publications.py
-python scripts/stats.py --publication villain-in-the-verse
-python scripts/preview.py        # open http://localhost:8000/books/villain-in-the-verse/
+# in the writing repository, writing outside both repos
+python3 -m scripts.villain_cli handoff --publication book1 --output-dir /tmp/handoff
+
+# here
+make ingest-release source=/tmp/handoff/villain-in-the-verse dry_run=1
 ```
 
-`validate_publications.py` will report errors for the book manifest **until** the
-copy step is done (its source folder won't exist yet). That's expected.
+The dry run shows every file and field it would touch. See
+[release-bundles.md](/home/matt/docs/bionic-writing-lab/docs/release-bundles.md) for the contract and
+[integrations/villain-in-the-verse.md](/home/matt/docs/bionic-writing-lab/docs/integrations/villain-in-the-verse.md) for this book's mapping,
+including why the manuscript is not in this repository yet.
 
-> Resync later only matters if you keep editing in the Villain repo. Re-running the
-> same `cp -r` overwrites the copies. Once you're writing here in Bionic, the book
-> lives here and there's nothing to sync.
+The parked `.json.pending` manifest stays where it is. Ingestion reads it for
+the catalogue fields it holds and reports that it has been superseded; deleting
+it is a deliberate step afterwards.
 
 ---
 
@@ -86,8 +84,9 @@ turns it into a `47k of 80k` progress bar.
 
 ## Deploying (GitHub Pages)
 
-A workflow at `.github/workflows/deploy.yml` builds `dist/site` and publishes to
-Pages on every push to `main`. One-time setup:
+A workflow at `.github/workflows/publish-site.yml` validates the manifests, runs
+`make build`, smoke-checks the artifact, and publishes `dist/site` to Pages on
+every push to `main`. One-time setup:
 
 1. GitHub repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 2. `site/site.json` `base_url` is `https://bionicwritinglab.com`, so the build emits
@@ -96,5 +95,7 @@ Pages on every push to `main`. One-time setup:
 3. Push to `main`. The Actions run builds and deploys.
 
 **Switching to Cloudflare Pages later:** the deployable artifact is always
-`dist/site/`. In Cloudflare Pages, set build command `python scripts/build_site.py`
-and output directory `dist/site`. No code changes needed.
+`dist/site/`. In Cloudflare Pages, set build command `make build` and output
+directory `dist/site`. No code changes needed. Use `make build` rather than
+`build_site.py` alone, so downloads are generated and manifests are validated
+before anything ships.

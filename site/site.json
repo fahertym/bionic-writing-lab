@@ -10,6 +10,7 @@
   "homepage_featured_publication_id": "you-are-not-tired-because-you-are-weak",
   "about_description": "Bionic Writing Lab is Matt Faherty's home for writing about the machinery underneath things.",
   "base_url": "https://bionicwritinglab.com",
+  "repository_visibility": "public",
   "language": "en",
   "copyright": "(c) 2026 Matt Faherty",
   "nav_links": [
