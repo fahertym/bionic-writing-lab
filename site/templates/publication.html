@@ -4,8 +4,17 @@
 {% block description %}{{ publication.description }}{% endblock %}
 
 {% block content %}
-<article class="publication">
-  <header class="publication-header">
+{# A book is given more weight than an essay: a cover object, and room for
+   editions. Nothing here names any particular book -- the hero appears for
+   any publication of kind "book", with or without cover artwork. #}
+<article class="publication{% if publication.kind == 'book' %} publication-book{% endif %}">
+  <header class="publication-header{% if publication.kind == 'book' %} book-hero{% if not publication.cover_href %} book-hero-coverless{% endif %}{% endif %}">
+    {% if publication.kind == "book" and publication.cover_href %}
+    <div class="book-cover">
+      <img src="{{ publication.cover_href }}" alt="Cover of {{ publication.title }}" />
+    </div>
+    {% endif %}
+    <div class="publication-identity">
     <p class="kicker">
       {{ publication.kind|title }}
       {% if publication.status != "published" %}
@@ -19,7 +28,7 @@
     <p class="meta">
       {{ publication.author }}
       {% if publication.date %} · Published {{ publication.date }}{% endif %}
-      {% if publication.updated %} · Updated {{ publication.updated }}{% endif %}
+      {% if publication.updated and publication.updated != publication.date %} · Updated {{ publication.updated }}{% endif %}
       · {{ publication.word_count }} words
     </p>
     <p class="lede">{{ publication.description }}</p>
@@ -57,6 +66,7 @@
       {% endif %}
     </div>
     {% endif %}
+    </div>
   </header>
 
   {% if publication.editions %}
@@ -78,8 +88,8 @@
           {% if not edition.is_public %}<span class="status-badge">{{ edition.status_label }}</span>{% endif %}
         </p>
         <p class="edition-meta">
-          {%- if edition.href %}{{ edition.label }}{% else %}{{ edition.format_label }}{% endif -%}
-          {%- if not edition.is_obtainable and edition.is_public %} · {{ edition.status_label }}{% endif -%}
+          {%- if edition.href %}{{ edition.label }}{% if not edition.is_obtainable and edition.is_public %} · {{ edition.status_label }}{% endif %}
+          {%- elif not edition.is_obtainable and edition.is_public %}{{ edition.status_label }}{% endif -%}
           {%- if edition.publication_date %} · {{ edition.publication_date }}{% endif -%}
           {%- if edition.isbn %} · ISBN {{ edition.isbn }}{% endif -%}
           {%- if edition.publisher %} · {{ edition.publisher }}{% endif -%}

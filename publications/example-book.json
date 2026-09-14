@@ -52,5 +52,6 @@
       },
       "note": "Shape only. Price, ISBN, publisher and distributor are real decisions and stay empty until they are made."
     }
-  ]
+  ],
+  "cover": "/assets/example-cover.svg"
 }

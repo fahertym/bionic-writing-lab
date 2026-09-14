@@ -4,16 +4,22 @@
 
 {% block content %}
 <section class="hero hero-compact">
-  <p class="kicker">Shelf</p>
+  <p class="kicker">{{ listing_kicker|default("Shelf") }}</p>
   <h2>{{ listing_title }}</h2>
-  <p class="lede">{{ listing_description }}</p>
+  {% if listing_description %}<p class="lede">{{ listing_description }}</p>{% endif %}
 </section>
 
 {% if publications %}
+{# Not a table. The newest piece gets real editorial weight and the rest
+   follow as a compact sequence, so a list of work reads as a body of work. #}
 <div class="card-grid">
   {% for publication in publications %}
-  <article class="card">
-    <p class="meta">{{ publication.status|title }}{% if publication.updated %} · Updated {{ publication.updated }}{% endif %}</p>
+  <article class="card{% if loop.first %} card-lead{% endif %}">
+    <p class="meta">
+      {{ publication.kind|title }}
+      {%- if publication.date %} · {{ publication.date }}{% endif -%}
+      {%- if publication.status != "published" %} <span class="status-badge">{{ publication.status_label }}</span>{% endif -%}
+    </p>
     <h3><a href="{{ publication.href }}">{{ publication.title }}</a></h3>
     {% if publication.subtitle %}
     <p class="subtitle">{{ publication.subtitle }}</p>
@@ -21,20 +27,18 @@
     <p>{{ publication.description }}</p>
     {% if publication.series_memberships or publication.collection_memberships %}
     <p class="relationship-line">
-      {% for parent in publication.series_memberships %}
+      {%- for parent in publication.series_memberships %}
       In series: {{ parent.title }}{% if not loop.last or publication.collection_memberships %} · {% endif %}
-      {% endfor %}
-      {% for parent in publication.collection_memberships %}
+      {%- endfor %}
+      {%- for parent in publication.collection_memberships %}
       In collection: {{ parent.title }}{% if not loop.last %} · {% endif %}
-      {% endfor %}
+      {%- endfor %}
     </p>
     {% endif %}
   </article>
   {% endfor %}
 </div>
 {% else %}
-<section class="panel">
-  <p class="empty-state">No publications of this kind are defined yet.</p>
-</section>
+<p class="empty-state">{{ listing_empty_note|default("Nothing here yet.") }}</p>
 {% endif %}
 {% endblock %}

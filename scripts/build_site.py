@@ -312,6 +312,41 @@ def render_downloads(site_config: dict, publication: dict, current_route: str) -
     return rendered
 
 
+KIND_SHELF_BLURBS = {
+    "book": "Long work, published in full and readable here.",
+    "essay": "Arguments that needed more room than a post.",
+    "pamphlet": "Short, direct, meant to be handed to someone.",
+    "poem": "Verse and compressed forms.",
+    "fragment": "Seeds: shards of argument, notes, and stubs that may grow.",
+    "collection": "Pieces gathered under one roof.",
+    "series": "Work that runs in sequence.",
+    "post": "Shorter notes and occasional writing.",
+}
+KIND_EMPTY_NOTES = {
+    "book": (
+        "Nothing here yet. Books take longer than essays, and they get published "
+        "when they are finished rather than when they are announced."
+    ),
+    "essay": "Nothing here yet.",
+    "pamphlet": "Nothing here yet.",
+    "poem": "Nothing here yet.",
+    "fragment": "Nothing here yet.",
+    "collection": "Nothing gathered here yet.",
+    "series": "Nothing running here yet.",
+    "post": "Nothing here yet.",
+}
+
+
+def render_cover(publication: dict, current_route: str) -> str | None:
+    """Resolve a publication's cover asset to a relative href, or None."""
+    cover = publication.get("cover")
+    if not cover:
+        return None
+    if cover.startswith(("http://", "https://")):
+        return cover
+    return relative_file(current_route, cover.lstrip("/"))
+
+
 def render_editions(site_config: dict, publication: dict, current_route: str) -> list[dict]:
     """Resolve each visible edition to something a reader can actually click.
 
@@ -630,6 +665,7 @@ def render_site() -> int:
     for publication in publication_contexts:
         publication["downloads"] = render_downloads(site_config, publication, publication["_route"])
         publication["editions"] = render_editions(site_config, publication, publication["_route"])
+        publication["cover_href"] = render_cover(publication, publication["_route"])
 
     grouped_publications = {
         kind: [item for item in publication_contexts if item["kind"] == kind]
@@ -685,6 +721,8 @@ def render_site() -> int:
             },
             kind_labels=kind_labels,
             kind_routes=kind_routes,
+            writing_href=relative_route("/", "/writing/"),
+            about_href=relative_route("/", "/about/"),
             asset_href=versioned_asset_href("/", "assets/style.css"),
         ),
     )
@@ -723,8 +761,10 @@ def render_site() -> int:
             current_route=writing_route,
             nav_items=build_navigation(site_config, writing_route),
             visibility=visibility,
+            listing_kicker="Index",
             listing_title="Writing",
-            listing_description="Finished pieces gathered in one place, with enough room to breathe.",
+            listing_description="Everything finished and public, newest first. Essays, pamphlets, fragments, and longer work in one place.",
+            listing_empty_note="Nothing published yet.",
             publications=linkify_publications(publication_contexts, writing_route),
             asset_href=versioned_asset_href(writing_route, "assets/style.css"),
         ),
@@ -843,8 +883,10 @@ def render_site() -> int:
                 current_route=route,
                 nav_items=build_navigation(site_config, route),
                 visibility=visibility,
+                listing_kicker="Shelf",
                 listing_title=kind_labels[kind],
-                listing_description=f"{kind_labels[kind]} available to read now.",
+                listing_description=KIND_SHELF_BLURBS.get(kind, ""),
+                listing_empty_note=KIND_EMPTY_NOTES.get(kind, "Nothing here yet."),
                 publications=linkify_publications(items, route),
                 asset_href=versioned_asset_href(route, "assets/style.css"),
             ),

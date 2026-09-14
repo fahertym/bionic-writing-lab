@@ -14,7 +14,7 @@
   "language": "en",
   "copyright": "(c) 2026 Matt Faherty",
   "nav_links": [
-    { "label": "Essays", "route": "/essays/" },
+    { "label": "Writing", "route": "/writing/" },
     { "label": "Books", "route": "/books/" },
     { "label": "About", "route": "/about/" },
     { "label": "Search", "route": "/search/" }

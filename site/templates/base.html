@@ -33,10 +33,11 @@
     {% block extra_head %}{% endblock %}
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to the writing</a>
     <div class="page-shell">
       <header class="site-header">
         <div class="site-identity">
-          <h1 class="site-name"><a href="{{ nav_items[0].href }}">{{ site.site_title }}</a></h1>
+          <h1 class="site-name"><a href="{{ nav_items[0].href }}">Bionic <span class="mark">/</span> Writing Lab</a></h1>
           <p class="site-tagline">{{ site.tagline }}</p>
         </div>
         <nav class="site-nav" aria-label="Primary">
@@ -46,12 +47,13 @@
         </nav>
       </header>
 
-      <main class="page-content">
+      <main class="page-content" id="main">
         {% block content %}{% endblock %}
       </main>
 
       <footer class="site-footer">
-        <p>{{ site.copyright }}. Writing by {{ site.author }}. Built to keep the work in one piece.</p>
+        <p>{{ site.copyright }}</p>
+        <p class="footer-note">Built to keep the work in one piece.</p>
       </footer>
     </div>
     {% block scripts %}{% endblock %}

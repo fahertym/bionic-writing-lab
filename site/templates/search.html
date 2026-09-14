@@ -144,17 +144,14 @@
       const concepts = item.concepts && item.concepts.length ? `<p class="relationship-line">Concepts: ${item.concepts.map((concept) => escapeHTML(concept.title)).join(", ")}</p>` : "";
       const paths = item.reading_paths && item.reading_paths.length ? `<p class="relationship-line">Paths: ${item.reading_paths.map((path) => escapeHTML(path.title)).join(", ")}</p>` : "";
       const subtitle = item.subtitle ? `<p class="subtitle">${escapeHTML(item.subtitle)}</p>` : "";
-      const updated = item.updated ? ` · Updated ${escapeHTML(item.updated)}` : "";
-      const dated = item.date ? ` · Published ${escapeHTML(item.date)}` : "";
-      const year = item.year ? ` · ${escapeHTML(item.year)}` : "";
+      const dated = item.date ? ` · ${escapeHTML(item.date)}` : "";
       const statusBadge = item.show_status ? `<span class="status-badge">${escapeHTML(humanize(item.status))}</span>` : "";
       return `
         <article class="card">
-          <p class="meta">${escapeHTML(item.kind_label)}${year}${dated}${updated}${statusBadge}</p>
+          <p class="meta">${escapeHTML(item.kind_label)}${dated}${statusBadge}</p>
           <h3><a href="${escapeHTML(item.route)}">${escapeHTML(item.title)}</a></h3>
           ${subtitle}
           <p>${escapeHTML(item.description)}</p>
-          <p class="relationship-line">${escapeHTML(item.author)}</p>
           <p>${escapeHTML(item.excerpt)}</p>
           ${tags}
           ${concepts}

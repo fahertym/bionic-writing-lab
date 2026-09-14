@@ -17,7 +17,7 @@
     <p class="meta">
       {{ publication.author }}
       {% if publication.date %} · Published {{ publication.date }}{% endif %}
-      {% if publication.updated %} · Updated {{ publication.updated }}{% endif %}
+      {% if publication.updated and publication.updated != publication.date %} · Updated {{ publication.updated }}{% endif %}
       · {{ section.word_count }} words
     </p>
     <p class="lede">{{ publication.description }}</p>

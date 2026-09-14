@@ -3,65 +3,92 @@
 {% block title %}{{ site.site_title }}{% endblock %}
 
 {% block content %}
-<section class="hero">
-  <div class="hero-stage">
-    <div class="hero-copy">
-      <p class="home-intro">This is where I keep the work that needs more room than a feed can give it.</p>
-      {% if featured_publication %}
-      <p class="kicker">Featured Essay</p>
-      <h2><a href="{{ featured_publication.href }}">{{ featured_publication.title }}</a></h2>
-      {% if featured_publication.subtitle %}
-      <p class="subtitle">{{ featured_publication.subtitle }}</p>
-      {% endif %}
-      <p class="meta">
-        {{ featured_publication.kind|title }}
-        {% if featured_publication.date %} · {{ featured_publication.date }}{% endif %}
-        · {{ featured_publication.word_count }} words
-      </p>
-      <p class="lede">{{ featured_publication.description }}</p>
-      <p><a class="feature-link" href="{{ featured_publication.href }}">Read the {{ featured_publication.kind|title }}</a></p>
-      {% else %}
-      <p class="kicker">Start Here</p>
-      <h2>Writing about the machinery underneath things.</h2>
-      <p class="lede">Essays, fragments, pamphlets, fiction, and longer works about power, bodies, memory, technology, coercion, dignity, and the stories people are taught to mistake for fate.</p>
-      {% endif %}
-    </div>
-    <aside class="selected-work" aria-label="Selected work">
-      <div class="section-heading">
-        <h3>Also Published</h3>
-        <p class="section-copy">More finished work.</p>
-      </div>
-      <div class="selected-work-list">
-        {% for publication in secondary_publications %}
-        <article class="work-preview">
-          <p class="meta">{{ publication.kind|title }}{% if publication.updated %} · {{ publication.updated }}{% endif %}</p>
-          <h4><a href="{{ publication.href }}">{{ publication.title }}</a></h4>
-          <p>{{ publication.description }}</p>
-        </article>
-        {% endfor %}
-      </div>
-    </aside>
-  </div>
+<section class="home-lead">
+  <p class="home-intro">This is where I keep the work that needs more room than a feed can give it. Essays, fragments, pamphlets, and longer work about the machinery underneath things.</p>
 </section>
 
-<section class="panel">
+{% if featured_publication %}
+<section class="hero" aria-labelledby="featured-heading">
+  <div class="hero-copy">
+    <p class="kicker">Featured {{ featured_publication.kind|title }}</p>
+    <h2 id="featured-heading"><a href="{{ featured_publication.href }}">{{ featured_publication.title }}</a></h2>
+    {% if featured_publication.subtitle %}
+    <p class="subtitle">{{ featured_publication.subtitle }}</p>
+    {% endif %}
+    <p class="meta">
+      {% if featured_publication.date %}{{ featured_publication.date }} · {% endif %}{{ featured_publication.word_count }} words
+    </p>
+    <p class="lede">{{ featured_publication.description }}</p>
+    <p><a class="feature-link" href="{{ featured_publication.href }}">Read it</a></p>
+  </div>
+</section>
+{% else %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="kicker">Start Here</p>
+    <h2>Writing about the machinery underneath things.</h2>
+    <p class="lede">{{ site.description }}</p>
+  </div>
+</section>
+{% endif %}
+
+{% if secondary_publications %}
+<section class="panel" aria-labelledby="more-heading">
   <div class="section-heading">
-    <h3>Shelves</h3>
-    <p class="section-copy">Ways into the work.</p>
+    <h3 id="more-heading">More writing</h3>
+    <p class="section-copy">Everything else that is finished and public.</p>
+  </div>
+  <div class="card-grid">
+    {% for publication in secondary_publications %}
+    <article class="card">
+      <p class="meta">{{ publication.kind|title }}{% if publication.date %} · {{ publication.date }}{% endif %}</p>
+      <h3><a href="{{ publication.href }}">{{ publication.title }}</a></h3>
+      {% if publication.subtitle %}
+      <p class="subtitle">{{ publication.subtitle }}</p>
+      {% endif %}
+      <p>{{ publication.description }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{# Shelves are entrances, not an inventory report. A shelf with nothing on
+   it is not advertised: it appears when there is something to walk into. #}
+{% set open_shelves = [] %}
+{% for kind in ["essay", "book", "pamphlet", "poem", "fragment", "collection", "series", "post"] %}
+  {% if grouped_publications[kind] %}{% set _ = open_shelves.append(kind) %}{% endif %}
+{% endfor %}
+{% if open_shelves %}
+<section class="panel" aria-labelledby="shelves-heading">
+  <div class="section-heading">
+    <h3 id="shelves-heading">Shelves</h3>
+    <p class="section-copy">Ways into the work, by form.</p>
   </div>
   <div class="kind-entry-grid">
-    <a class="kind-entry" href="{{ kind_routes['essay'] }}">
-      <span class="shelf-icon" aria-hidden="true">◇</span>
-      <span class="kind-entry-text">Essays</span>
-      <small>{{ grouped_publications['essay']|length }} published</small>
+    {% for kind in open_shelves %}
+    <a class="kind-entry" href="{{ kind_routes[kind] }}">
+      <span class="shelf-icon" aria-hidden="true">{{ {"essay": "◇", "book": "▦", "pamphlet": "▤", "poem": "✧", "fragment": "◆", "collection": "▣", "series": "▥", "post": "○"}[kind] }}</span>
+      <span class="kind-entry-text">{{ kind_labels[kind] }}</span>
+      <small>{{ grouped_publications[kind]|length }} {% if grouped_publications[kind]|length == 1 %}piece{% else %}pieces{% endif %}</small>
       <span class="kind-arrow" aria-hidden="true">→</span>
     </a>
-    <a class="kind-entry" href="{{ kind_routes['book'] }}">
-      <span class="shelf-icon" aria-hidden="true">▦</span>
-      <span class="kind-entry-text">Books</span>
-      <small>{{ grouped_publications['book']|length }} published</small>
+    {% endfor %}
+    <a class="kind-entry" href="{{ writing_href }}">
+      <span class="shelf-icon" aria-hidden="true">≡</span>
+      <span class="kind-entry-text">Everything</span>
+      <small>All writing in one list</small>
       <span class="kind-arrow" aria-hidden="true">→</span>
     </a>
   </div>
+</section>
+{% endif %}
+
+<section class="panel home-note" aria-labelledby="about-heading">
+  <div class="section-heading">
+    <h3 id="about-heading">What "Bionic" means</h3>
+  </div>
+  <p>Not that a machine writes this. That the writing is built in a workshop: archives, notes, drafts, transcripts, code, search, and revision, used to turn compressed thought into language that can be read and argued with. The tools are scaffolding. The arguments are mine.</p>
+  <p><a href="{{ about_href }}">More about the lab and the work</a></p>
 </section>
 {% endblock %}
