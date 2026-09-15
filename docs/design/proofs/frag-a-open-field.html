@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fragment A — Open Field</title><style>
+/* A. OPEN FIELD. No shell. The thought occupies a large asymmetric region and
+   the rest of the page is pressure around it. The eye travels diagonally. */
+:root{
+  --void:#080908; --graphite:#1a1d1a; --slab:#12150f;
+  --bone:#f2ede1; --bone2:#a9a396; --bone3:#6d675d;
+  --emerald:#4ac48d; --amber:#d9a04a; --rust:#b8663c; --indigo:#6f7ddb;
+  --serif:"Iowan Old Style",Palatino,Georgia,serif;
+  --sans:"Inter",-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:ui-monospace,"JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--void);color:var(--bone);font-family:var(--serif)}
+body{min-height:100vh;display:flex;flex-direction:column}
+/* masthead: an identity object, not a docs logo */
+.top{display:flex;align-items:flex-end;justify-content:space-between;
+  padding:26px 46px 18px;border-bottom:1px solid rgba(242,237,225,.14)}
+.wordmark{display:flex;align-items:baseline;gap:11px}
+.wordmark .b{font-family:var(--sans);font-size:31px;font-weight:800;letter-spacing:-.045em;line-height:1}
+.wordmark .slash{color:var(--emerald);font-size:31px;font-weight:300;line-height:1}
+.wordmark .wl{font-family:var(--sans);font-size:14px;font-weight:600;letter-spacing:.36em;text-transform:uppercase;color:var(--bone2);line-height:1;padding-bottom:3px}
+.top nav{display:flex;gap:26px;font-family:var(--sans);font-size:13px;letter-spacing:.02em}
+.top nav a{color:var(--bone2);text-decoration:none}
+.top nav a.on{color:var(--emerald)}
+/* the field */
+.field{flex:1;position:relative;padding:0 46px}
+.tagline{position:absolute;top:34px;right:46px;font-family:var(--mono);font-size:10px;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--bone3);text-align:right;line-height:2}
+.caught{margin:40px 0 0;font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--amber)}
+.thought{margin:18px 0 0;max-width:min(58vw,950px);
+  font-size:clamp(30px,3.9vw,56px);line-height:1.1;letter-spacing:-.028em;font-weight:500}
+.thought .pivot{display:block;margin-top:.42em;color:var(--emerald);font-style:italic}
+/* the continuation sits low and right, so the page reads on a diagonal */
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:70px;margin:54px 0 0;align-items:start}
+.after{max-width:34em;padding-left:30px;border-left:2px solid var(--rust)}
+.after p{margin:0 0 1.15em;font-size:17.5px;line-height:1.72;color:var(--bone2)}
+.after p:last-child{margin-bottom:0;color:var(--bone)}
+/* trail floats in the space the thought left behind, off the text baseline */
+.trail{max-width:30em}
+.lead{font-family:var(--sans);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone3);margin:0 0 12px}
+.rel{font-family:var(--serif);font-size:20px;line-height:1.5}
+.rel a{color:var(--bone);text-decoration:none;border-bottom:1px solid rgba(111,125,219,.55)}
+.rel .j{color:var(--indigo);font-family:var(--sans);font-size:12px;padding:0 .35em;vertical-align:.12em}
+.near{margin:26px 0 0;font-family:var(--sans);font-size:13px;color:var(--bone3);line-height:1.6;max-width:26em}
+.near a{color:var(--bone2)}
+.open-q{margin:30px 0 0;max-width:24em;font-size:19px;font-style:italic;line-height:1.5;color:var(--amber);
+  padding-top:18px;border-top:1px solid rgba(217,160,74,.3)}
+.foot{padding:16px 46px 22px;border-top:1px solid rgba(242,237,225,.1);display:flex;justify-content:space-between;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--bone3)}
+</style></head><body>
+<header class="top">
+  <div class="wordmark"><span class="b">Bionic</span><span class="slash">/</span><span class="wl">Writing&nbsp;Lab</span></div>
+  <nav><a href="#">Home</a><a href="#">Writing</a><a href="#">Books</a><a href="#" class="on">Fragments</a><a href="#">About</a><a href="#">Search</a></nav>
+</header>
+<main class="field">
+  <p class="tagline">Fragment<br>caught 2026-04-29<br>141 words</p>
+  <p class="caught">Unresolved</p>
+  <h1 class="thought">Kings punished dissent with death and rewarded compliance with favour.
+    <span class="pivot">Then someone looked up and put a bigger king in the sky.</span></h1>
+
+  <div class="lower">
+    <div>
+      <p class="lead">This touches</p>
+      <p class="rel"><a href="#">Religion as infrastructure</a><span class="j">&rarr;</span><a href="#">Legitimacy</a><span class="j">&rarr;</span><a href="#">Democratic infrastructure</a></p>
+      <p class="near">Five other pieces sit near it, including <a href="#">God&rsquo;s Name on the Letterhead</a>.</p>
+      <p class="open-q">If the theology fossilised, what else in the building is load-bearing and no longer alive?</p>
+    </div>
+    <div class="after">
+      <p>The structure is identical. Cosmic monarchy is political monarchy with an infinity symbol attached. Heaven is a court. Prayer is petition. Worship is tribute. Sin is treason. Hell is the dungeon.</p>
+      <p>The telling detail: when human civilisations developed democracy, the cosmic model did not update. The political structures evolved. The theology fossilised.</p>
+    </div>
+  </div>
+</main>
+<footer class="foot"><span>Matt Faherty</span><span>Markdown is the source</span></footer>
+</body></html>
