@@ -4,7 +4,7 @@
   "author": "Matt Faherty",
   "kind": "fragment",
   "slug": "example-minimal-fragment",
-  "description": "A design fixture: one sentence, no concepts, no relationships. Tests the fragment composition with nothing in the field.",
+  "description": "Design/QA fixture, not a publication. Tests the fragment composition with nothing in the field.",
   "status": "draft",
   "tags": [
     "example",

@@ -4,7 +4,7 @@
   "author": "Matt Faherty",
   "kind": "fragment",
   "slug": "example-dense-fragment",
-  "description": "A design fixture: a longer thought with several relationships, used to check the field stays legible when dense.",
+  "description": "Design/QA fixture, not a publication. A design fixture: a longer thought with several relationships, used to check the field stays legible when dense.",
   "status": "draft",
   "tags": [
     "example",
@@ -17,13 +17,5 @@
     "markdown"
   ],
   "downloadable": false,
-  "relationships": {
-    "related": [
-      "example-fragment"
-    ],
-    "expands": [
-      "example-essay"
-    ]
-  },
   "date": "2026-04-23"
 }
