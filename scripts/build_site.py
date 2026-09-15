@@ -341,16 +341,35 @@ KIND_EMPTY_NOTES = {
 }
 
 
-def attach_neighbours(publications: list[dict], limit: int = 4) -> None:
-    """Other visible publications that share at least one visible concept."""
+def attach_neighbours(publications: list[dict], limit: int = 4, relation_limit: int = 2) -> None:
+    """Other visible publications that share at least one visible concept.
+
+    Also builds `relation_lines`: concept-and-neighbour pairs so a page can say
+    "this touches X, which also runs through Y" as a sentence rather than as a
+    row in a table. Deterministic, drawn entirely from real manifests, and
+    empty when nothing qualifies. Nothing here is invented.
+    """
     for publication in publications:
         shared: dict[str, dict] = {}
+        relations: list[dict] = []
+        used: set[str] = set()
         for concept in publication.get("concepts", []):
-            for other in concept.get("concept_publications", []):
-                if other["id"] == publication["id"]:
-                    continue
+            others = [
+                other
+                for other in concept.get("concept_publications", [])
+                if other["id"] != publication["id"]
+            ]
+            for other in others:
                 shared.setdefault(other["id"], other)
+            if len(relations) < relation_limit:
+                # Prefer a work not already named, so two sentences do not both
+                # point at the same place.
+                pick = next((o for o in others if o["id"] not in used), None)
+                if pick is not None:
+                    used.add(pick["id"])
+                    relations.append({"concept": concept, "other": pick})
         publication["neighbours"] = list(shared.values())[:limit]
+        publication["relation_lines"] = relations
 
 
 def render_cover(publication: dict, current_route: str) -> str | None:
@@ -957,6 +976,19 @@ def render_site() -> int:
         render_publication["neighbours"] = linkify_publications(
             publication["neighbours"], publication["_route"]
         )
+        render_publication["relation_lines"] = [
+            {
+                "concept": linkify_concepts([line["concept"]], publication["_route"])[0],
+                "other": linkify_publications([line["other"]], publication["_route"])[0],
+            }
+            for line in publication.get("relation_lines", [])
+        ]
+        # Ghost context is a visual rendering of concepts already present in the
+        # semantic list above, so it is capped, ordered, and hidden from
+        # assistive technology rather than repeated to it.
+        render_publication["ghosts"] = [
+            concept["title"] for concept in publication.get("concepts", [])[:3]
+        ]
         render_publication["relationship_groups"] = [
             {
                 **group,

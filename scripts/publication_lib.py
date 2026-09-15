@@ -1572,6 +1572,13 @@ def build_publication_context(publication: Dict[str, Any]) -> Dict[str, Any]:
         "temperature": publication.get("temperature") or DEFAULT_TEMPERATURE,
         "margin_notes": margin_notes,
         "neighbours": [],
+        "relation_lines": [],
+        "ghosts": [],
+        "thought_scale": (
+            "short" if publication_word_count(publication) < 30
+            else "medium" if publication_word_count(publication) < 90
+            else "long"
+        ),
         "editions": build_edition_contexts(publication),
         "downloads": [],
         "member_publications": [],

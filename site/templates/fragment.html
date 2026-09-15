@@ -1,71 +1,77 @@
 {% extends "base.html" %}
 
-{% block body_class %}temp-{{ publication.temperature }}{% endblock %}
-
 {% block title %}{{ publication.title }} · {{ site.site_title }}{% endblock %}
 {% block description %}{{ publication.description }}{% endblock %}
+{% block body_class %}temp-{{ publication.temperature }} layout-field{% endblock %}
 
-{# A fragment is not a short essay. It is a thought caught before it became an
-   argument: the thought itself is the largest object on the page, and what
-   follows is the trail attached to it. Every row of that trail is drawn from
-   real manifest data and simply does not render when the data is absent. #}
+{# A fragment is a thought that outgrew the container it came from. The viewport
+   is the canvas: the thought dominates, the corpus it belongs to is faintly
+   visible at the edges, and what it connects to is said as a sentence rather
+   than filed as a row. Every ghost and every relation comes from real manifest
+   data and simply does not render when that data is absent. #}
 {% block content %}
-<article class="fragment">
-  <p class="fragment-caught">
-    Fragment
-    {%- if publication.date %} · caught {{ publication.date }}{% endif -%}
-    {{ " · " }}{{ "{:,}".format(publication.word_count) }} words
-    {%- if publication.status != "published" %} <span class="status-badge">{{ publication.status_label }}</span>{% endif -%}
+<article class="frag frag-{{ publication.thought_scale }}">
+  {% if publication.ghosts %}
+  {# Presentational rendering of concepts already listed semantically below. #}
+  <p class="frag-ghost frag-ghost-top" aria-hidden="true">{{ publication.ghosts | join(" · ") }}</p>
+  {% endif %}
+
+  <p class="frag-state">
+    Fragment{% if publication.date %} <span class="sep">·</span> caught {{ publication.date }}{% endif %}
+    {%- if publication.status != "published" %} <span class="sep">·</span> {{ publication.status_label|lower }}{% endif %}
   </p>
 
-  <h2 class="visually-hidden">{{ publication.title }}</h2>
+  <h1 class="visually-hidden">{{ publication.title }}</h1>
 
-  <div class="fragment-thought">
+  <div class="frag-thought">
     {{ publication.body_html | safe }}
   </div>
 
-  {% if publication.relationship_groups or publication.concepts or publication.neighbours or publication.inverse_relationship_groups %}
-  <div class="fragment-trail">
-    {% for group in publication.relationship_groups %}
-    <div class="trail-row"><span class="trail-k">{{ group.label }}</span>
-      <span class="trail-v">
-        {%- for item in group.publications %}<a href="{{ item.href }}">{{ item.title }}</a>{% if not loop.last %} · {% endif %}{% endfor -%}
-      </span>
+  <div class="frag-field">
+    {% if publication.relation_lines %}
+    <div class="frag-relation">
+      {% for line in publication.relation_lines %}
+      <p>
+        {% if loop.first %}This touches{% else %}and{% endif %}
+        <a href="{{ line.concept.href }}">{{ line.concept.title|lower }}</a>,
+        <span class="which">which also runs through</span>
+        <a href="{{ line.other.href }}">{{ line.other.title }}</a>.
+      </p>
+      {% endfor %}
     </div>
-    {% endfor %}
+    {% endif %}
+
     {% if publication.concepts %}
-    <div class="trail-row"><span class="trail-k">Touches</span>
-      <span class="trail-v">
-        {%- for concept in publication.concepts %}<a href="{{ concept.href }}">{{ concept.title }}</a>{% if not loop.last %} · {% endif %}{% endfor -%}
-      </span>
-    </div>
+    <p class="frag-also">
+      {%- for concept in publication.concepts %}<a href="{{ concept.href }}">{{ concept.title|lower }}</a>{% if not loop.last %} · {% endif %}{% endfor -%}
+    </p>
     {% endif %}
+
     {% if publication.neighbours %}
-    <div class="trail-row"><span class="trail-k">Near</span>
-      <span class="trail-v">
-        {%- for other in publication.neighbours %}<a href="{{ other.href }}">{{ other.title }}</a>{% if not loop.last %} · {% endif %}{% endfor -%}
-      </span>
-    </div>
+    <p class="frag-near">
+      Sitting near
+      {%- for other in publication.neighbours %} <a href="{{ other.href }}">{{ other.title }}</a>{% if not loop.last %},{% endif %}{% endfor %}.
+    </p>
     {% endif %}
-    {% for group in publication.inverse_relationship_groups %}
-    <div class="trail-row"><span class="trail-k">{{ group.label }}</span>
-      <span class="trail-v">
-        {%- for item in group.publications %}<a href="{{ item.href }}">{{ item.title }}</a>{% if not loop.last %} · {% endif %}{% endfor -%}
-      </span>
-    </div>
+
+    {% for group in publication.relationship_groups %}
+    <p class="frag-near">{{ group.label }}
+      {%- for item in group.publications %} <a href="{{ item.href }}">{{ item.title }}</a>{% if not loop.last %},{% endif %}{% endfor %}.
+    </p>
     {% endfor %}
-    {% if publication.reading_paths %}
-    <div class="trail-row"><span class="trail-k">In a path</span>
-      <span class="trail-v">
-        {%- for reading_path in publication.reading_paths %}{% if reading_path.position %}{{ reading_path.position }} of {{ reading_path.path_total }} in {% endif %}<a href="{{ reading_path.href }}">{{ reading_path.title }}</a>{% if not loop.last %} · {% endif %}{% endfor -%}
-      </span>
-    </div>
-    {% endif %}
+    {% for group in publication.inverse_relationship_groups %}
+    <p class="frag-near">{{ group.label }}
+      {%- for item in group.publications %} <a href="{{ item.href }}">{{ item.title }}</a>{% if not loop.last %},{% endif %}{% endfor %}.
+    </p>
+    {% endfor %}
   </div>
+
+  {% if publication.ghosts|length > 1 %}
+  <p class="frag-ghost frag-ghost-bottom" aria-hidden="true">{{ publication.ghosts | reverse | join(" · ") }}</p>
   {% endif %}
 
-  <p class="publication-close">
-    {{ publication.author }} &middot; {% if publication.date %}{{ publication.date }} &middot; {% endif %}Markdown is the source
+  <p class="frag-close">
+    {{ publication.author }} <span class="sep">·</span> {{ publication.word_count }} words <span class="sep">·</span> Markdown is the source
   </p>
 </article>
 {% endblock %}

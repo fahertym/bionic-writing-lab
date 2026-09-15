@@ -5,12 +5,21 @@
   "short_definition": "The social permission structure that makes power appear rightful, natural, necessary, or deserved.",
   "description": "Legitimacy is what power needs when force alone is too expensive or too revealing. It turns command into authority and compliance into common sense.",
   "status": "draft",
-  "tags": ["power", "authority", "institutions"],
-  "related_concepts": ["institutional-laundering", "religion-as-infrastructure", "coercion"],
+  "tags": [
+    "power",
+    "authority",
+    "institutions"
+  ],
+  "related_concepts": [
+    "institutional-laundering",
+    "religion-as-infrastructure",
+    "coercion"
+  ],
   "publications": [
     "you-are-not-tired-because-you-are-weak",
     "coercion-with-gift-wrapping",
     "gods-name-on-the-letterhead",
-    "cosmic-monarchy-fossilized"
+    "cosmic-monarchy-fossilized",
+    "example-dense-fragment"
   ]
 }

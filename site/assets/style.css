@@ -1689,80 +1689,6 @@ a.edition-action:hover {
   }
 }
 
-/* ---- fragment: a different form ------------------------------------- */
-/* A thought caught before it became an argument. The thought is the largest
-   object on the page; the trail underneath gives it a history and a direction
-   without turning it into a short essay. */
-.fragment {
-  max-width: none;
-  padding-top: var(--space-4);
-}
-
-.fragment-caught {
-  margin: 0 0 var(--space-5);
-  color: var(--amber);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-}
-
-.fragment-thought {
-  max-width: 22em;
-  font-size: clamp(1.6rem, 1.2rem + 2.2vw, 2.5rem);
-  line-height: 1.24;
-  letter-spacing: -0.018em;
-  text-wrap: pretty;
-}
-
-.fragment-thought p {
-  margin: 0;
-}
-
-.fragment-after {
-  margin-top: var(--space-5);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--rule);
-  max-width: var(--measure-article);
-}
-
-.fragment-trail {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin-top: var(--space-5);
-  max-width: 42rem;
-}
-
-.trail-row {
-  display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: baseline;
-}
-
-.trail-k {
-  color: var(--indigo);
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.trail-v {
-  color: var(--paper-soft);
-  font-family: var(--sans);
-  font-size: 0.88rem;
-  line-height: 1.55;
-}
-
-@media (max-width: 40rem) {
-  .trail-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.15rem;
-  }
-}
-
 /* ---- presentation temperatures --------------------------------------- */
 /* A work can set its own temperature. The grammar does not change with it:
    same spine, same frame, same margin, same typography. Only the ground and
@@ -1795,4 +1721,236 @@ a.edition-action:hover {
   --ground-raised: #1d2125;
   --emerald: #46c08a;
   --indigo: #7f8ce6;
+}
+
+/* ====================================================================
+   FRAGMENT: a thought that outgrew its container
+   The viewport is the canvas. Publication forms share a grammar but do
+   not have to occupy the page the same way: the essay is a reading
+   environment, the fragment is something escaping containment.
+   ==================================================================== */
+
+.layout-field {
+  /* Real value range, not one muddy charcoal. */
+  --ground: #070809;
+  --ground-raised: #13161a;
+  --paper: #f3eee2;
+  --paper-soft: #a8a498;
+  --paper-dim: #6f6c64;
+  --paper-faint: #4b4a46;
+  --ghost: #1b1f24;
+  overflow-x: clip;
+}
+
+.layout-field .page-shell {
+  max-width: none;
+  padding-inline: clamp(1.4rem, 3.2vw, 3.4rem);
+}
+
+.layout-field .page-content {
+  padding-block: 0 var(--space-5);
+}
+
+.frag {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- ghost context ---------------------------------------------------- */
+/* The corpus this thought was cut out of, still faintly legible. Real concept
+   names, capped, ordered, and hidden from assistive technology because the
+   same concepts are linked as text below. */
+.frag-ghost {
+  margin: 0;
+  color: var(--ghost);
+  font-family: var(--sans);
+  font-size: clamp(2.6rem, 6.4vw, 5.4rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+.frag-ghost-top {
+  margin-inline-start: -5vw;
+  padding-block: var(--space-4) var(--space-5);
+}
+
+.frag-ghost-bottom {
+  margin-inline-start: 34vw;
+  padding-block: var(--space-5) var(--space-3);
+}
+
+/* --- the thought ------------------------------------------------------ */
+.frag-state {
+  margin: 0 0 var(--space-3);
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.frag-state .sep,
+.frag-close .sep {
+  color: var(--paper-faint);
+  padding-inline: 0.2em;
+}
+
+.frag-thought {
+  max-width: min(58vw, 61rem);
+  line-height: 1.12;
+  letter-spacing: -0.028em;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+.frag-thought p {
+  margin: 0 0 0.42em;
+}
+
+.frag-thought p:last-child {
+  margin-bottom: 0;
+}
+
+/* Deterministic fitting by length. A short thought gets to be enormous; a
+   long one steps down so it stays a thought rather than a wall. */
+.frag-short .frag-thought { font-size: clamp(2.2rem, 5.2vw, 4.4rem); }
+.frag-medium .frag-thought { font-size: clamp(1.75rem, 3.5vw, 3rem); }
+.frag-long .frag-thought {
+  font-size: clamp(1.4rem, 2.2vw, 1.95rem);
+  line-height: 1.28;
+  max-width: min(52vw, 46rem);
+}
+
+/* --- the field below -------------------------------------------------- */
+/* Discovered, not filed: continuation, relation and nearby work occupy
+   different positions rather than two tidy columns. The eye still has a path. */
+.frag-field {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  column-gap: clamp(2rem, 5vw, 5rem);
+  padding-block: var(--space-6) 0;
+}
+
+.frag-relation {
+  grid-column: 1;
+  margin-inline-start: clamp(0rem, 8vw, 9rem);
+  max-width: 26em;
+}
+
+.frag-relation p {
+  margin: 0 0 var(--space-2);
+  font-size: clamp(1.05rem, 1.5vw, 1.4rem);
+  line-height: 1.45;
+  color: var(--paper-soft);
+}
+
+.frag-relation a {
+  color: var(--paper);
+  text-decoration: none;
+  border-bottom: 1px solid var(--emerald);
+  padding-bottom: 1px;
+}
+
+.frag-relation a:hover {
+  color: var(--emerald);
+}
+
+.frag-relation .which {
+  color: var(--paper-dim);
+}
+
+.frag-also {
+  grid-column: 1;
+  margin: var(--space-3) 0 0;
+  margin-inline-start: clamp(0rem, 8vw, 9rem);
+  max-width: 24em;
+  color: var(--paper-dim);
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  line-height: 1.7;
+}
+
+.frag-also a {
+  color: var(--paper-dim);
+  text-decoration-color: rgba(111, 125, 219, 0.5);
+}
+
+.frag-also a:hover {
+  color: var(--indigo);
+}
+
+/* Nearby work sits lower and further right, so the page reads on a diagonal
+   rather than as a pair of columns. */
+.frag-near {
+  grid-column: 2;
+  align-self: end;
+  margin: var(--space-5) 0 0;
+  margin-inline-start: clamp(0rem, 6vw, 7rem);
+  max-width: 28em;
+  color: var(--paper-soft);
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.frag-near a {
+  color: var(--paper);
+  text-decoration-color: rgba(184, 102, 60, 0.65);
+}
+
+.frag-near a:hover {
+  color: var(--rust);
+}
+
+.frag-close {
+  margin: var(--space-6) 0 0;
+  color: var(--paper-faint);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* --- narrow screens --------------------------------------------------- */
+/* Hierarchy and artifact-feeling are preserved; the desktop topology is not. */
+@media (max-width: 60rem) {
+  .frag-thought,
+  .frag-long .frag-thought {
+    max-width: none;
+  }
+
+  .frag-field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .frag-relation,
+  .frag-also,
+  .frag-near {
+    grid-column: 1;
+    margin-inline-start: 0;
+    max-width: none;
+  }
+
+  .frag-near {
+    margin-top: var(--space-4);
+  }
+
+  .frag-ghost {
+    font-size: clamp(1.9rem, 11vw, 3.2rem);
+  }
+
+  .frag-ghost-top {
+    margin-inline-start: -3vw;
+  }
+
+  .frag-ghost-bottom {
+    margin-inline-start: 12vw;
+  }
 }

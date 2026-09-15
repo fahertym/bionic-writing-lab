@@ -5,12 +5,21 @@
   "short_definition": "The process by which institutions convert violence, extraction, prejudice, or domination into procedure, legitimacy, tradition, or neutral administration.",
   "description": "Institutional laundering hides power inside respectable forms. Harm becomes policy, hierarchy becomes order, and coercion becomes paperwork.",
   "status": "draft",
-  "tags": ["institutions", "legitimacy", "power"],
-  "related_concepts": ["legitimacy", "coercion", "religion-as-infrastructure"],
+  "tags": [
+    "institutions",
+    "legitimacy",
+    "power"
+  ],
+  "related_concepts": [
+    "legitimacy",
+    "coercion",
+    "religion-as-infrastructure"
+  ],
   "publications": [
     "you-are-not-tired-because-you-are-weak",
     "collective-punishment-as-coercion",
     "gods-name-on-the-letterhead",
-    "bitter-water-as-control"
+    "bitter-water-as-control",
+    "example-dense-fragment"
   ]
 }

@@ -1,0 +1,29 @@
+{
+  "id": "example-dense-fragment",
+  "title": "Example Dense Fragment",
+  "author": "Matt Faherty",
+  "kind": "fragment",
+  "slug": "example-dense-fragment",
+  "description": "A design fixture: a longer thought with several relationships, used to check the field stays legible when dense.",
+  "status": "draft",
+  "tags": [
+    "example",
+    "fixture"
+  ],
+  "source": "content/fragments/example-dense-fragment.md",
+  "web_route": "/fragments/example-dense-fragment/",
+  "output_formats": [
+    "site",
+    "markdown"
+  ],
+  "downloadable": false,
+  "relationships": {
+    "related": [
+      "example-fragment"
+    ],
+    "expands": [
+      "example-essay"
+    ]
+  },
+  "date": "2026-04-23"
+}
