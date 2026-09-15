@@ -341,6 +341,18 @@ KIND_EMPTY_NOTES = {
 }
 
 
+def attach_neighbours(publications: list[dict], limit: int = 4) -> None:
+    """Other visible publications that share at least one visible concept."""
+    for publication in publications:
+        shared: dict[str, dict] = {}
+        for concept in publication.get("concepts", []):
+            for other in concept.get("concept_publications", []):
+                if other["id"] == publication["id"]:
+                    continue
+                shared.setdefault(other["id"], other)
+        publication["neighbours"] = list(shared.values())[:limit]
+
+
 def render_cover(publication: dict, current_route: str) -> str | None:
     """Resolve a publication's cover asset to a relative href, or None."""
     cover = publication.get("cover")
@@ -665,6 +677,7 @@ def render_site() -> int:
     )
     attach_reading_path_backlinks(publication_contexts, reading_path_contexts)
     attach_concept_backlinks(publication_contexts, concept_contexts)
+    attach_neighbours(publication_contexts)
 
     for publication in publication_contexts:
         publication["downloads"] = render_downloads(site_config, publication, publication["_route"])
@@ -702,6 +715,7 @@ def render_site() -> int:
     concept_template = env.get_template("concept.html")
     listing_template = env.get_template("listing.html")
     publication_template = env.get_template("publication.html")
+    fragment_template = env.get_template("fragment.html")
     search_template = env.get_template("search.html")
     section_template = env.get_template("section.html")
 
@@ -940,6 +954,9 @@ def render_site() -> int:
         render_publication["concepts"] = linkify_concepts(
             publication["concepts"], publication["_route"]
         )
+        render_publication["neighbours"] = linkify_publications(
+            publication["neighbours"], publication["_route"]
+        )
         render_publication["relationship_groups"] = [
             {
                 **group,
@@ -958,7 +975,7 @@ def render_site() -> int:
         render_publication["toc"] = render_publication_toc(publication, publication["_route"])
         write_text(
             route_to_output_path(DIST_SITE_DIR, publication["_route"]),
-            publication_template.render(
+            (fragment_template if publication["kind"] == "fragment" else publication_template).render(
                 site=site_config,
                 meta=build_page_meta(
                     site_config,

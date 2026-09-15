@@ -65,6 +65,12 @@ SUPPORTED_STATUSES = (
 )
 PUBLIC_STATUSES = ("published",)
 
+# Presentation temperatures. A work can set its own; the grammar around it does
+# not change. Visual tendencies, not a protocol -- nothing is ever re-coloured
+# because a piece "belongs" somewhere else.
+TEMPERATURES = ("neutral", "warm", "hard", "technical")
+DEFAULT_TEMPERATURE = "neutral"
+
 # --- Editions -------------------------------------------------------------
 # An edition is a released form of a publication that exists in the world:
 # a paperback with an ISBN, an EPUB on a retailer, the free web edition.
@@ -1391,6 +1397,12 @@ def validate_publications(
         except OSError:
             pass
 
+        temperature = publication.get("temperature")
+        if temperature is not None and temperature not in TEMPERATURES:
+            errors.append(
+                f"{manifest_label}: temperature '{temperature}' is not one of: {', '.join(TEMPERATURES)}"
+            )
+
         target_words = publication.get("target_words")
         if target_words is not None and (
             not isinstance(target_words, (int, float)) or isinstance(target_words, bool) or target_words < 0
@@ -1557,7 +1569,9 @@ def build_publication_context(publication: Dict[str, Any]) -> Dict[str, Any]:
         "section_count": len(sections),
         "multi_file": multi_file,
         "toc": [{"anchor": section["anchor"], "title": section["title"]} for section in sections] if multi_file else [],
+        "temperature": publication.get("temperature") or DEFAULT_TEMPERATURE,
         "margin_notes": margin_notes,
+        "neighbours": [],
         "editions": build_edition_contexts(publication),
         "downloads": [],
         "member_publications": [],

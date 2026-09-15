@@ -137,6 +137,11 @@
     "cover": {
       "type": "string"
     },
+    "temperature": {
+      "description": "Optional presentation temperature. A publication mode, not a user theme. Defaults to neutral.",
+      "type": "string",
+      "enum": ["neutral", "warm", "hard", "technical"]
+    },
     "target_words": {
       "type": "number",
       "minimum": 0

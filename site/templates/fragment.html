@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block body_class %}temp-{{ publication.temperature }}{% endblock %}
+
+{% block title %}{{ publication.title }} · {{ site.site_title }}{% endblock %}
+{% block description %}{{ publication.description }}{% endblock %}
+
+{# A fragment is not a short essay. It is a thought caught before it became an
+   argument: the thought itself is the largest object on the page, and what
+   follows is the trail attached to it. Every row of that trail is drawn from
+   real manifest data and simply does not render when the data is absent. #}
+{% block content %}
+<article class="fragment">
+  <p class="fragment-caught">
+    Fragment
+    {%- if publication.date %} · caught {{ publication.date }}{% endif -%}
+    {{ " · " }}{{ "{:,}".format(publication.word_count) }} words
+    {%- if publication.status != "published" %} <span class="status-badge">{{ publication.status_label }}</span>{% endif -%}
+  </p>
+
+  <h2 class="visually-hidden">{{ publication.title }}</h2>
+
+  <div class="fragment-thought">
+    {{ publication.body_html | safe }}
+  </div>
+
+  {% if publication.relationship_groups or publication.concepts or publication.neighbours or publication.inverse_relationship_groups %}
+  <div class="fragment-trail">
+    {% for group in publication.relationship_groups %}
+    <div class="trail-row"><span class="trail-k">{{ group.label }}</span>
+      <span class="trail-v">
+        {%- for item in group.publications %}<a href="{{ item.href }}">{{ item.title }}</a>{% if not loop.last %} · {% endif %}{% endfor -%}
+      </span>
+    </div>
+    {% endfor %}
+    {% if publication.concepts %}
+    <div class="trail-row"><span class="trail-k">Touches</span>
+      <span class="trail-v">
+        {%- for concept in publication.concepts %}<a href="{{ concept.href }}">{{ concept.title }}</a>{% if not loop.last %} · {% endif %}{% endfor -%}
+      </span>
+    </div>
+    {% endif %}
+    {% if publication.neighbours %}
+    <div class="trail-row"><span class="trail-k">Near</span>
+      <span class="trail-v">
+        {%- for other in publication.neighbours %}<a href="{{ other.href }}">{{ other.title }}</a>{% if not loop.last %} · {% endif %}{% endfor -%}
+      </span>
+    </div>
+    {% endif %}
+    {% for group in publication.inverse_relationship_groups %}
+    <div class="trail-row"><span class="trail-k">{{ group.label }}</span>
+      <span class="trail-v">
+        {%- for item in group.publications %}<a href="{{ item.href }}">{{ item.title }}</a>{% if not loop.last %} · {% endif %}{% endfor -%}
+      </span>
+    </div>
+    {% endfor %}
+    {% if publication.reading_paths %}
+    <div class="trail-row"><span class="trail-k">In a path</span>
+      <span class="trail-v">
+        {%- for reading_path in publication.reading_paths %}{% if reading_path.position %}{{ reading_path.position }} of {{ reading_path.path_total }} in {% endif %}<a href="{{ reading_path.href }}">{{ reading_path.title }}</a>{% if not loop.last %} · {% endif %}{% endfor -%}
+      </span>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <p class="publication-close">
+    {{ publication.author }} &middot; {% if publication.date %}{{ publication.date }} &middot; {% endif %}Markdown is the source
+  </p>
+</article>
+{% endblock %}

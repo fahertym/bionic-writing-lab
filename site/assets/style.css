@@ -1019,8 +1019,12 @@ h1, h2, h3, h4 {
   max-width: var(--measure-wide);
 }
 
-.publication-book {
-  max-width: 48rem;
+/* A book carries a cover object beside its identity, so it needs more room
+   than an essay measure. Its prose keeps the reading measure regardless. */
+.publication-book,
+.publication-book.publication-spread,
+.publication-book.publication-annotated {
+  max-width: calc(48rem + var(--rail) + var(--space-5));
 }
 
 .publication-book .body-copy {
@@ -1683,4 +1687,112 @@ a.edition-action:hover {
     padding-left: var(--space-2);
     border-left: 2px solid #999;
   }
+}
+
+/* ---- fragment: a different form ------------------------------------- */
+/* A thought caught before it became an argument. The thought is the largest
+   object on the page; the trail underneath gives it a history and a direction
+   without turning it into a short essay. */
+.fragment {
+  max-width: none;
+  padding-top: var(--space-4);
+}
+
+.fragment-caught {
+  margin: 0 0 var(--space-5);
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.fragment-thought {
+  max-width: 22em;
+  font-size: clamp(1.6rem, 1.2rem + 2.2vw, 2.5rem);
+  line-height: 1.24;
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+}
+
+.fragment-thought p {
+  margin: 0;
+}
+
+.fragment-after {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+  max-width: var(--measure-article);
+}
+
+.fragment-trail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  max-width: 42rem;
+}
+
+.trail-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+}
+
+.trail-k {
+  color: var(--indigo);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.trail-v {
+  color: var(--paper-soft);
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 40rem) {
+  .trail-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+}
+
+/* ---- presentation temperatures --------------------------------------- */
+/* A work can set its own temperature. The grammar does not change with it:
+   same spine, same frame, same margin, same typography. Only the ground and
+   the accents move, so a book can feel like itself while the site still
+   obviously published it. */
+
+/* WARM / PERSONAL. Closer, quieter, lower contrast. */
+.temp-warm {
+  --ground: #1e1a17;
+  --ground-raised: #262119;
+  --paper: #f3ece0;
+  --paper-soft: #c0b3a2;
+  --paper-dim: #8d8071;
+  --emerald: #7fb894;
+  --amber: #d8a765;
+  --measure-article: 34rem;
+}
+
+/* HARD / POLITICAL. Colder ground, sharper signal, red available. */
+.temp-hard {
+  --ground: #0e0f0e;
+  --ground-raised: #161816;
+  --emerald: #35d18d;
+  --rust: #d2452f;
+}
+
+/* TECHNICAL / SYSTEMS. Structure colour is promoted; prose slightly tighter. */
+.temp-technical {
+  --ground: #16191c;
+  --ground-raised: #1d2125;
+  --emerald: #46c08a;
+  --indigo: #7f8ce6;
 }
