@@ -70,10 +70,9 @@
     <p class="subtitle">{{ publication.subtitle }}</p>
     {% endif %}
     <p class="meta">
-      {{ publication.author }}
-      {% if publication.date %} · Published {{ publication.date }}{% endif %}
-      {% if publication.updated and publication.updated != publication.date %} · Updated {{ publication.updated }}{% endif %}
-      · {{ publication.word_count }} words
+      {%- if publication.date %}{{ publication.date }}{% endif -%}
+      {%- if publication.updated and publication.updated != publication.date %} · rev {{ publication.updated }}{% endif -%}
+      {{ " · " }}{{ "{:,}".format(publication.word_count) }} words
     </p>
     <p class="lede">{{ publication.description }}</p>
     {% if publication.status in ["archived", "superseded"] %}
@@ -218,7 +217,9 @@
   {% endif %}
 
 
-
+    <p class="publication-close">
+      {{ publication.author }} &middot; {% if publication.date %}{{ publication.date }} &middot; {% endif %}Markdown is the source
+    </p>
   </div>
 
 </article>

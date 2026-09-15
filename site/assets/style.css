@@ -671,6 +671,13 @@ h1, h2, h3, h4 {
   padding-right: calc(var(--rail) + var(--space-5));
 }
 
+/* With a margin in play the article already fills the frame, so the header
+   needs no escape. */
+.publication.publication-spread .publication-header > *,
+.publication.publication-annotated .publication-header > * {
+  max-width: none;
+}
+
 .col-rail {
   float: right;
   clear: right;
@@ -735,8 +742,29 @@ h1, h2, h3, h4 {
 /* The article is the main event: a centred reading column, not a block
    shoved against the left edge of a wide shell. */
 .publication {
+  max-width: none;
+  margin-inline: 0;
+}
+
+.publication .body-copy,
+.publication .publication-close {
   max-width: var(--measure-article);
-  margin-inline: auto;
+}
+
+/* The header's rule spans the frame; its content hangs left, wider than the
+   prose off the same edge, so entering the body is a deliberate step in rather
+   than a misalignment. */
+.publication-header {
+  max-width: none;
+}
+
+.publication-header > * {
+  max-width: 46rem;
+}
+
+.publication-header .lede,
+.publication-header .subtitle {
+  max-width: 40rem;
 }
 
 .publication-header {
@@ -750,7 +778,21 @@ h1, h2, h3, h4 {
 
 .publication-header .meta {
   margin-top: var(--space-3);
-  font-size: 0.86rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--paper-dim);
+}
+
+.publication-close {
+  margin: var(--space-6) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+  color: var(--paper-faint);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .publication-header .lede {
@@ -799,10 +841,10 @@ h1, h2, h3, h4 {
   margin-block: var(--space-5);
 }
 
-/* Inside an article the column is already set by .publication, so prose fills
-   it edge to edge rather than being re-centred into a narrower strip. */
+/* The article spans the frame; the prose keeps its own measure and hangs off
+   the same left edge as everything else. */
 .publication .body-copy {
-  max-width: none;
+  max-width: var(--measure-article);
   margin-inline: 0;
 }
 
@@ -817,8 +859,26 @@ h1, h2, h3, h4 {
 
 .body-copy h2,
 .body-copy h3 {
+  position: relative;
   margin: var(--space-6) 0 var(--space-3);
   font-size: var(--type-section);
+}
+
+.body-copy h2::before,
+.body-copy h3::before {
+  content: "";
+  position: absolute;
+  top: -0.85rem;
+  left: 0;
+  width: 2.25rem;
+  height: 2px;
+  background: var(--emerald);
+  opacity: 0.75;
+}
+
+.body-copy h2:first-child::before,
+.body-copy h3:first-child::before {
+  top: -0.75rem;
 }
 
 .body-copy h4 {
