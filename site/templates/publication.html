@@ -1,116 +1,63 @@
 {% extends "base.html" %}
 
-{% block body_class %}temp-{{ publication.temperature }}{% endblock %}
+{% block body_class %}temp-{{ publication.temperature }}{% if publication.kind != "book" %} layout-essay{% endif %}{% endblock %}
 
 {% block title %}{{ publication.title }} · {{ site.site_title }}{% endblock %}
 {% block description %}{{ publication.description }}{% endblock %}
 
+{# Five width systems, not one shell:
+     entry wide and asymmetric -> reading narrow and offset -> exit wide again.
+   A book keeps the older geometry: it should behave like a book, not like an
+   essay and not like a fragment. #}
 {% block content %}
-{# A book is given more weight than an essay: a cover object, and room for
-   editions. Nothing here names any particular book -- the hero appears for
-   any publication of kind "book", with or without cover artwork. #}
-{# The rail exists only when there is real context or an authored note to put
-   in it. With nothing to say, the article renders as a single centred column
-   rather than leaving a dead margin. #}
-<article class="publication{% if publication.kind == 'book' %} publication-book{% endif %}{% if publication.has_rail %} publication-spread{% endif %}{% if publication.margin_notes %} publication-annotated{% endif %}">
-  {% if publication.has_rail %}
-  <aside class="col-rail" aria-label="Context">
-    {% for note in publication.margin_notes %}
-    <p class="rail-note" id="{{ note.id }}">{{ note.html | safe }}</p>
-    {% endfor %}
-    {% if publication.reading_paths %}
-    <p class="rail-fact">
-      <b>Reading path</b>
-      {%- for reading_path in publication.reading_paths %}
-      {% if reading_path.position %}{{ reading_path.position }} of {{ reading_path.path_total }} in {% endif %}<a href="{{ reading_path.href }}">{{ reading_path.title }}</a>{% if not loop.last %}<br>{% endif %}
-      {%- endfor %}
-    </p>
-    {% endif %}
-    {% if publication.concepts %}
-    <p class="rail-fact">
-      <b>Concepts</b>
-      {%- for concept in publication.concepts %}
-      <a href="{{ concept.href }}">{{ concept.title }}</a>{% if not loop.last %} · {% endif %}
-      {%- endfor %}
-    </p>
-    {% endif %}
-    {% for group in publication.relationship_groups %}
-    <p class="rail-fact">
-      <b>{{ group.label }}</b>
-      {%- for item in group.publications %}
-      <a href="{{ item.href }}">{{ item.title }}</a>{% if not loop.last %} · {% endif %}
-      {%- endfor %}
-    </p>
-    {% endfor %}
-    {% for group in publication.inverse_relationship_groups %}
-    <p class="rail-fact">
-      <b>{{ group.label }}</b>
-      {%- for item in group.publications %}
-      <a href="{{ item.href }}">{{ item.title }}</a>{% if not loop.last %} · {% endif %}
-      {%- endfor %}
-    </p>
-    {% endfor %}
-  </aside>
-  {% endif %}
+<article class="publication{% if publication.kind == 'book' %} publication-book publication-spread{% endif %}{% if publication.margin_notes %} publication-annotated{% endif %}">
 
-  <div class="col-text">
-  <header class="publication-header{% if publication.kind == 'book' %} book-hero{% if not publication.cover_href %} book-hero-coverless{% endif %}{% endif %}">
+  {# --- ENTRY: the title belongs to the viewport ------------------------ #}
+  <header class="publication-header{% if publication.kind != 'book' %} essay-entry{% else %} book-hero{% if not publication.cover_href %} book-hero-coverless{% endif %}{% endif %}">
     {% if publication.kind == "book" and publication.cover_href %}
     <div class="book-cover">
       <img src="{{ publication.cover_href }}" alt="Cover of {{ publication.title }}" />
     </div>
     {% endif %}
     <div class="publication-identity">
-    <p class="kicker">
-      {{ publication.kind|title }}
-      {% if publication.status != "published" %}
-      <span class="status-badge">{{ publication.status_label }}</span>
-      {% endif %}
-    </p>
-    <h2>{{ publication.title }}</h2>
-    {% if publication.subtitle %}
-    <p class="subtitle">{{ publication.subtitle }}</p>
-    {% endif %}
-    <p class="meta">
-      {%- if publication.date %}{{ publication.date }}{% endif -%}
-      {%- if publication.updated and publication.updated != publication.date %} · rev {{ publication.updated }}{% endif -%}
-      {{ " · " }}{{ "{:,}".format(publication.word_count) }} words
-    </p>
-    <p class="lede">{{ publication.description }}</p>
-    {% if publication.status in ["archived", "superseded"] %}
-    <div class="lifecycle-notice">
-      {% if publication.status == "archived" %}
-      This publication is archived. It remains available for reference but is not part of the current public sequence.
-      {% else %}
-      This publication has been superseded. It remains available for reference, but a newer version or argument may exist.
-      {% endif %}
-    </div>
-    {% endif %}
-    {% if publication.tags %}
-    <ul class="tag-list">
-      {% for tag in publication.tags %}
-      <li>{{ tag }}</li>
-      {% endfor %}
-    </ul>
-    {% endif %}
-    {% if publication.series_memberships or publication.collection_memberships %}
-    <div class="relationship-panel">
-      {% if publication.series_memberships %}
-      <p><strong>Series:</strong>
-        {% for parent in publication.series_memberships %}
-        <a href="{{ parent.href }}">{{ parent.title }}</a>{% if not loop.last %}, {% endif %}
-        {% endfor %}
+      <p class="essay-orient">
+        <span class="kind">{{ publication.kind|title }}</span>
+        {%- if publication.status != "published" %} <span class="status-badge">{{ publication.status_label }}</span>{% endif %}<br>
+        {%- if publication.date %}{{ publication.date }}{% endif -%}
+        {{ " · " }}{{ "{:,}".format(publication.word_count) }} words
+        {%- for reading_path in publication.reading_paths %}{% if loop.first %} · {% if reading_path.position %}part {{ reading_path.position }} of {{ reading_path.path_total }} in {% endif %}<a href="{{ reading_path.href }}">{{ reading_path.title }}</a>{% endif %}{% endfor -%}
       </p>
+      <h2>{{ publication.title }}</h2>
+      {% if publication.subtitle %}
+      <p class="subtitle">{{ publication.subtitle }}</p>
       {% endif %}
-      {% if publication.collection_memberships %}
-      <p><strong>Collections:</strong>
-        {% for parent in publication.collection_memberships %}
-        <a href="{{ parent.href }}">{{ parent.title }}</a>{% if not loop.last %}, {% endif %}
-        {% endfor %}
-      </p>
+      <p class="lede">{{ publication.description }}</p>
+      {% if publication.status in ["archived", "superseded"] %}
+      <div class="lifecycle-notice">
+        {% if publication.status == "archived" %}
+        This publication is archived. It remains available for reference but is not part of the current public sequence.
+        {% else %}
+        This publication has been superseded. It remains available for reference, but a newer version or argument may exist.
+        {% endif %}
+      </div>
       {% endif %}
-    </div>
-    {% endif %}
+      {% if publication.tags %}
+      <ul class="tag-list">
+        {% for tag in publication.tags %}<li>{{ tag }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% if publication.series_memberships or publication.collection_memberships %}
+      <div class="relationship-panel">
+        {% if publication.series_memberships %}
+        <p><strong>Series:</strong>
+          {% for parent in publication.series_memberships %}<a href="{{ parent.href }}">{{ parent.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+        {% endif %}
+        {% if publication.collection_memberships %}
+        <p><strong>Collections:</strong>
+          {% for parent in publication.collection_memberships %}<a href="{{ parent.href }}">{{ parent.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+        {% endif %}
+      </div>
+      {% endif %}
     </div>
   </header>
 
@@ -163,66 +110,82 @@
   </section>
   {% endif %}
 
-  <section class="body-copy">
-    {% if publication.multi_file %}
-      {% for section in publication.sections %}
-      <section class="content-section" id="{{ section.anchor }}">
-        <header class="content-section-header">
-          <h3>{{ section.title }}</h3>
-          <p class="section-jump-link"><a href="{{ section.standalone_href }}">Read this section on its own page</a></p>
-        </header>
-        {{ section.html | safe }}
-        <nav class="section-nav" aria-label="Section navigation">
-          {% if section.previous_section %}
-          <a class="section-nav-link" href="{{ section.previous_section.href }}">Previous: {{ section.previous_section.title }}</a>
-          {% endif %}
-          {% if section.next_section %}
-          <a class="section-nav-link" href="{{ section.next_section.href }}">Next: {{ section.next_section.title }}</a>
-          {% endif %}
-        </nav>
-      </section>
+  {# --- READING: narrow, offset, calm. The field beside it stays open when
+         there is no real context; nothing is invented to fill it. --------- #}
+  <div class="essay-read{% if not publication.has_rail %} is-solo{% endif %}">
+    <section class="body-copy">
+      {% if publication.multi_file %}
+        {% for section in publication.sections %}
+        <section class="content-section" id="{{ section.anchor }}">
+          <header class="content-section-header">
+            <h3>{{ section.title }}</h3>
+            <p class="section-jump-link"><a href="{{ section.standalone_href }}">Read this section on its own page</a></p>
+          </header>
+          {{ section.html | safe }}
+          <nav class="section-nav" aria-label="Section navigation">
+            {% if section.previous_section %}
+            <a class="section-nav-link" href="{{ section.previous_section.href }}">Previous: {{ section.previous_section.title }}</a>
+            {% endif %}
+            {% if section.next_section %}
+            <a class="section-nav-link" href="{{ section.next_section.href }}">Next: {{ section.next_section.title }}</a>
+            {% endif %}
+          </nav>
+        </section>
+        {% endfor %}
+      {% else %}
+        {{ publication.body_html | safe }}
+      {% endif %}
+    </section>
+
+    {% if publication.has_rail %}
+    <aside class="essay-context" aria-label="Context">
+      {% if publication.concepts %}
+      <p>This argument also touches
+        {%- for concept in publication.concepts %} <a href="{{ concept.href }}">{{ concept.title|lower }}</a>{% if loop.revindex == 2 %} and{% elif not loop.last %},{% endif %}{% endfor %}.
+      </p>
+      {% endif %}
+      {% for group in publication.relationship_groups %}
+      <p>{{ group.label }}
+        {%- for item in group.publications %} <a href="{{ item.href }}">{{ item.title }}</a>{% if not loop.last %},{% endif %}{% endfor %}.</p>
       {% endfor %}
-    {% else %}
-      {{ publication.body_html | safe }}
+      {% for group in publication.inverse_relationship_groups %}
+      <p>{{ group.label }}
+        {%- for item in group.publications %} <a href="{{ item.href }}">{{ item.title }}</a>{% if not loop.last %},{% endif %}{% endfor %}.</p>
+      {% endfor %}
+    </aside>
     {% endif %}
-  </section>
-
-  {% if publication.downloads %}
-  <section class="download-panel" aria-labelledby="downloads-heading">
-    <div>
-      <p class="kicker">Copies</p>
-      <h3 id="downloads-heading">Download</h3>
-    </div>
-    <ul class="download-list">
-      {% for item in publication.downloads %}
-      <li><a href="{{ item.href }}">{{ item.label }}</a></li>
-      {% endfor %}
-    </ul>
-    {% if publication.download_warnings %}
-    <p class="download-note">Some requested formats were skipped during the current build.</p>
-    {% endif %}
-  </section>
-  {% endif %}
-
-  {% if publication.member_publications %}
-  <section class="member-panel">
-    <h3>{% if publication.kind == "series" %}Series Members{% else %}Collection Members{% endif %}</h3>
-    <ul class="publication-list">
-      {% for member in publication.member_publications %}
-      <li>
-        <a href="{{ member.href }}">{{ member.title }}</a>
-        <span>{{ member.kind|title }}{% if member.subtitle %} · {{ member.subtitle }}{% endif %}</span>
-      </li>
-      {% endfor %}
-    </ul>
-  </section>
-  {% endif %}
-
-
-    <p class="publication-close">
-      {{ publication.author }} &middot; {% if publication.date %}{{ publication.date }} &middot; {% endif %}Markdown is the source
-    </p>
   </div>
 
+  {# --- EXIT: the argument lands, then silence, then the corpus ---------- #}
+  <div class="essay-close">
+    <div class="rule"></div>
+    <p>{{ publication.author }} &middot; {% if publication.date %}{{ publication.date }} &middot; {% endif %}Markdown is the source</p>
+  </div>
+
+  {% if publication.downloads or publication.member_publications or publication.neighbours %}
+  <section class="essay-after">
+    <h3>Elsewhere in the work</h3>
+    <div class="essay-after-grid">
+      {% for member in publication.member_publications %}
+      <div class="essay-after-item">
+        <a class="t" href="{{ member.href }}">{{ member.title }}</a>
+        <p>{{ member.kind|title }}{% if member.subtitle %} · {{ member.subtitle }}{% endif %}</p>
+      </div>
+      {% endfor %}
+      {% for other in publication.neighbours %}
+      <div class="essay-after-item">
+        <a class="t" href="{{ other.href }}">{{ other.title }}</a>
+        <p>{{ other.kind|title }} · shares an idea with this one</p>
+      </div>
+      {% endfor %}
+      {% if publication.downloads %}
+      <div class="essay-after-item">
+        <span class="t">Take it with you</span>
+        <p>{% for item in publication.downloads %}<a href="{{ item.href }}">{{ item.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
 </article>
 {% endblock %}
