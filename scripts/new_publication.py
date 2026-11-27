@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -15,13 +14,12 @@ from publication_lib import (
     SINGLE_FILE_KINDS,
     SUPPORTED_KINDS,
     SUPPORTED_STATUSES,
+    create_publication_files,
     default_downloadable,
-    load_publications,
     load_site_config,
     parse_csv,
     slugify,
     validate_output_formats,
-    validate_publications,
 )
 
 
@@ -102,19 +100,13 @@ def build_manifest(args: argparse.Namespace, source: str, sources: list[str] | N
         "output_formats": formats,
         "downloadable": default_downloadable(args.kind, formats),
         "order": 0,
-        "date": today,
-        "updated": today,
+        "created": today,
     }
     if args.subtitle:
         manifest["subtitle"] = args.subtitle
     if sources:
         manifest["sources"] = sources
     return manifest
-
-
-def write_manifest(path: Path, manifest: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
 
 def main() -> int:
@@ -129,6 +121,9 @@ def main() -> int:
     if args.status not in SUPPORTED_STATUSES:
         expected_statuses = ", ".join(SUPPORTED_STATUSES)
         print(f"Unsupported status '{args.status}' (expected one of: {expected_statuses})", file=sys.stderr)
+        return 1
+    if args.status == "published":
+        print("Review the new draft before setting its status to published in the manifest.", file=sys.stderr)
         return 1
     formats = parse_csv(args.formats) if args.formats else DEFAULT_OUTPUT_FORMATS[args.kind]
     format_errors = validate_output_formats(formats)
@@ -149,14 +144,11 @@ def main() -> int:
 
     manifest = build_manifest(args, source, sources)
 
-    content_path.parent.mkdir(parents=True, exist_ok=True)
-    content_path.write_text(starter_markdown(args.title, args.kind), encoding="utf-8")
-    write_manifest(new_manifest_path, manifest)
-
-    publications = load_publications()
-    validation_errors = validate_publications(publications, load_site_config())
+    validation_errors = create_publication_files(
+        new_manifest_path, manifest, {content_path: starter_markdown(args.title, args.kind).encode("utf-8")},
+    )
     if validation_errors:
-        print("Created files, but validation failed:", file=sys.stderr)
+        print("Could not create publication:", file=sys.stderr)
         for error in validation_errors:
             print(f"- {error}", file=sys.stderr)
         return 1

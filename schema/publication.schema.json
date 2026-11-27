@@ -31,6 +31,18 @@
       "type": "string",
       "minLength": 1
     },
+    "author_ids": {
+      "description": "Ordered references to author profiles in site/site.json.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"}
+    },
+    "form": {
+      "description": "Optional literary label within the structural kind.",
+      "type": "string",
+      "minLength": 1
+    },
     "kind": {
       "type": "string",
       "enum": ["book", "series", "essay", "fragment", "poem", "post", "pamphlet", "collection"]
@@ -137,6 +149,8 @@
     "cover": {
       "type": "string"
     },
+    "artwork": {"$ref": "#/$defs/artwork"},
+    "social_image": {"$ref": "#/$defs/socialImage"},
     "temperature": {
       "description": "Optional presentation temperature. A publication mode, not a user theme. Defaults to neutral.",
       "type": "string",
@@ -246,8 +260,50 @@
     "date": {
       "type": "string"
     },
+    "created": {
+      "description": "Date the local publication record was created.",
+      "type": "string"
+    },
     "updated": {
       "type": "string"
+    }
+  },
+  "$defs": {
+    "artwork": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src", "alt", "width", "height"],
+      "properties": {
+        "src": {"type": "string"},
+        "alt": {"type": "string", "minLength": 1},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "caption": {"type": "string", "minLength": 1},
+        "credit": {"type": "string", "minLength": 1},
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["src", "width"],
+            "properties": {
+              "src": {"type": "string"},
+              "width": {"type": "integer", "minimum": 1}
+            }
+          }
+        }
+      }
+    },
+    "socialImage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src", "alt", "width", "height"],
+      "properties": {
+        "src": {"type": "string"},
+        "alt": {"type": "string", "minLength": 1},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1}
+      }
     }
   },
   "additionalProperties": true,

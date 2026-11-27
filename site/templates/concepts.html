@@ -6,7 +6,7 @@
 {% block content %}
 <section class="hero hero-compact">
   <p class="kicker">Ideas</p>
-  <h2>Defined ideas that recur across the work.</h2>
+  <h1>Defined ideas that recur across the work.</h1>
   <p class="lede">Recurring pressure points, named so the writing can keep returning to them.</p>
 </section>
 
@@ -20,7 +20,7 @@
       · {{ concept.status_label }}
       {% endif %}
     </p>
-    <h3><a href="{{ concept.href }}">{{ concept.title }}</a></h3>
+    <h2><a href="{{ concept.href }}">{{ concept.title }}</a></h2>
     <p>{{ concept.short_definition }}</p>
     {% if concept.tags %}
     <p class="relationship-line">Tags: {{ concept.tags|join(", ") }}</p>

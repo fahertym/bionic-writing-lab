@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from publication_lib import (
-    DIST_SITE_DIR,
+    site_output_dir,
     build_visibility_metadata,
     clear_directory,
     export_publication_downloads,
@@ -29,12 +29,13 @@ def main() -> int:
 
     included_publications = sort_publications(filter_publications_for_build(publications))
     visibility = build_visibility_metadata(publications, included_publications)
-    clear_directory(DIST_SITE_DIR / "downloads")
+    site_root = site_output_dir()
+    clear_directory(site_root / "downloads")
 
     generated_count = 0
     warnings: list[str] = []
     for publication in included_publications:
-        links, link_warnings = export_publication_downloads(publication, DIST_SITE_DIR, site_config)
+        links, link_warnings = export_publication_downloads(publication, site_root, site_config)
         generated_count += len(links)
         warnings.extend(link_warnings)
         if links:

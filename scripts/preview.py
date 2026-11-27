@@ -32,14 +32,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from publication_lib import (  # noqa: E402
     CONCEPTS_DIR,
-    DIST_SITE_DIR,
+    CONTENT_DIR,
     PATHS_DIR,
     PUBLICATIONS_DIR,
     ROOT,
     SITE_DIR,
+    filter_publications_for_build,
+    load_publications,
+    site_output_dir,
 )
 
-CONTENT_DIR = ROOT / "content"
 WATCH_DIRS = [CONTENT_DIR, PUBLICATIONS_DIR, PATHS_DIR, CONCEPTS_DIR, SITE_DIR]
 POLL_SECONDS = 1.0
 
@@ -60,7 +62,7 @@ def source_signature() -> tuple[int, float]:
     return count, newest
 
 
-def run_build() -> bool:
+def run_build(*, include_downloads: bool) -> bool:
     """Rebuild the site in-process. Returns True on success."""
     # Import lazily so a syntax error in build_site doesn't kill the watcher.
     import importlib
@@ -69,33 +71,31 @@ def run_build() -> bool:
 
     importlib.reload(build_site)
     try:
-        return build_site.render_site() == 0
+        return build_site.render_site(include_downloads=include_downloads) == 0
     except Exception as exc:  # pragma: no cover - defensive: keep server alive
         print(f"[preview] build error: {exc}", file=sys.stderr)
         return False
 
 
-def watch_loop(stop: threading.Event) -> None:
-    last = None
+def watch_loop(stop: threading.Event, last: tuple[int, float], include_downloads: bool) -> None:
     while not stop.is_set():
         current = source_signature()
         if current != last:
-            if last is not None:
-                print("[preview] change detected -- rebuilding...")
-            ok = run_build()
+            print("[preview] change detected -- rebuilding...")
+            ok = run_build(include_downloads=include_downloads)
             if ok:
                 print("[preview] build OK")
             last = current
         stop.wait(POLL_SECONDS)
 
 
-def serve(port: int) -> socketserver.TCPServer:
+def serve(port: int, output: Path) -> socketserver.TCPServer:
     handler = functools.partial(
         http.server.SimpleHTTPRequestHandler,
-        directory=str(DIST_SITE_DIR),
+        directory=str(output),
     )
     socketserver.TCPServer.allow_reuse_address = True
-    httpd = socketserver.TCPServer(("", port), handler)
+    httpd = socketserver.TCPServer(("127.0.0.1", port), handler)
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
     return httpd
@@ -110,20 +110,32 @@ def main() -> int:
         help="Build exactly what ships publicly (exclude drafts)",
     )
     parser.add_argument("--no-browser", action="store_true", help="Do not open a browser tab")
+    parser.add_argument("--publication", help="Open a publication by its manifest ID")
+    parser.add_argument("--with-downloads", action="store_true", help="Also regenerate document exports")
     args = parser.parse_args()
 
     # Drafts visible locally unless --public is requested.
     os.environ["INCLUDE_DRAFTS"] = "" if args.public else "1"
+    route = "/"
+    if args.publication:
+        visible = filter_publications_for_build(load_publications())
+        target = next((work for work in visible if work.get("id") == args.publication), None)
+        if target is None:
+            parser.error(f"publication '{args.publication}' is unavailable in this build mode")
+        route = target["_route"]
 
     print(f"[preview] root: {ROOT}")
     print(f"[preview] drafts: {'excluded (public mode)' if args.public else 'included'}")
-    if not run_build():
+    include_downloads = args.public or args.with_downloads
+    initial_signature = source_signature()
+    if not run_build(include_downloads=include_downloads):
         print("[preview] initial build failed -- fix the errors above, then save to retry.")
-    DIST_SITE_DIR.mkdir(parents=True, exist_ok=True)
+    output = site_output_dir()
+    output.mkdir(parents=True, exist_ok=True)
 
-    httpd = serve(args.port)
-    url = f"http://localhost:{args.port}/"
-    print(f"[preview] serving {DIST_SITE_DIR} at {url}")
+    httpd = serve(args.port, output)
+    url = f"http://127.0.0.1:{httpd.server_address[1]}{route}"
+    print(f"[preview] serving {output} at {url}")
     print("[preview] watching for changes -- press Ctrl+C to stop")
     if not args.no_browser:
         try:
@@ -132,7 +144,7 @@ def main() -> int:
             pass
 
     stop = threading.Event()
-    watcher = threading.Thread(target=watch_loop, args=(stop,), daemon=True)
+    watcher = threading.Thread(target=watch_loop, args=(stop, initial_signature, include_downloads), daemon=True)
     watcher.start()
     try:
         while True:
@@ -142,6 +154,7 @@ def main() -> int:
     finally:
         stop.set()
         httpd.shutdown()
+        httpd.server_close()
     return 0
 
 

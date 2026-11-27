@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% from "editorial.html" import artwork, byline, work_date, revision %}
 
-{% block body_class %}temp-{{ publication.temperature }}{% if publication.kind != "book" %} layout-essay{% endif %}{% endblock %}
+{% block body_class %}temp-{{ publication.temperature }}{% if publication.kind != "book" %} layout-essay{% endif %}{% if publication.kind == "poem" %} layout-poem{% endif %}{% endblock %}
 
 {% block title %}{{ publication.title }} · {{ site.site_title }}{% endblock %}
 {% block description %}{{ publication.description }}{% endblock %}
@@ -13,24 +14,28 @@
 <article class="publication{% if publication.kind == 'book' %} publication-book publication-spread{% endif %}{% if publication.margin_notes %} publication-annotated{% endif %}">
 
   {# --- ENTRY: the title belongs to the viewport ------------------------ #}
-  <header class="publication-header{% if publication.kind != 'book' %} essay-entry{% else %} book-hero{% if not publication.cover_href %} book-hero-coverless{% endif %}{% endif %}">
-    {% if publication.kind == "book" and publication.cover_href %}
+  <header class="publication-header{% if publication.kind != 'book' %} essay-entry{% else %} book-hero{% if not (publication.artwork or publication.cover_href) %} book-hero-coverless{% endif %}{% endif %}">
+    {% if publication.kind == "book" and publication.artwork %}
+    {{ artwork(publication.artwork, cover=true) }}
+    {% elif publication.kind == "book" and publication.cover_href %}
     <div class="book-cover">
       <img src="{{ publication.cover_href }}" alt="Cover of {{ publication.title }}" />
     </div>
     {% endif %}
     <div class="publication-identity">
       <p class="essay-orient">
-        <span class="kind">{{ publication.kind|title }}</span>
-        {%- if publication.status != "published" %} <span class="status-badge">{{ publication.status_label }}</span>{% endif %}<br>
-        {%- if publication.date %}{{ publication.date }}{% endif -%}
-        {{ " · " }}{{ "{:,}".format(publication.word_count) }} words
-        {%- for reading_path in publication.reading_paths %}{% if loop.first %} · {% if reading_path.position %}part {{ reading_path.position }} of {{ reading_path.path_total }} in {% endif %}<a href="{{ reading_path.href }}">{{ reading_path.title }}</a>{% endif %}{% endfor -%}
+        <span class="kind">{{ publication.form or publication.kind|title }}</span>
+        {%- if publication.status != "published" %} <span class="status-badge">{{ publication.status_label }}</span>{% endif %}
       </p>
-      <h2>{{ publication.title }}</h2>
+      <h1>{{ publication.title }}</h1>
       {% if publication.subtitle %}
       <p class="subtitle">{{ publication.subtitle }}</p>
       {% endif %}
+      <p class="work-credit">
+        <span>{{ byline(publication, current_route) }}</span>
+        {{ work_date(publication) }}
+        {{ revision(publication) }}
+      </p>
       <p class="lede">{{ publication.description }}</p>
       {% if publication.status in ["archived", "superseded"] %}
       <div class="lifecycle-notice">
@@ -41,10 +46,12 @@
         {% endif %}
       </div>
       {% endif %}
-      {% if publication.tags %}
-      <ul class="tag-list">
-        {% for tag in publication.tags %}<li>{{ tag }}</li>{% endfor %}
-      </ul>
+      {% if publication.reading_paths %}
+      <p class="work-paths">
+        {% for path in publication.reading_paths %}
+        {% if path.position %}Part {{ path.position }} of {{ path.path_total }} in {% endif %}<a href="{{ path.href }}">{{ path.title }}</a>{% if not loop.last %} · {% endif %}
+        {% endfor %}
+      </p>
       {% endif %}
       {% if publication.series_memberships or publication.collection_memberships %}
       <div class="relationship-panel">
@@ -61,11 +68,15 @@
     </div>
   </header>
 
+  {% if publication.artwork and publication.kind != "book" %}
+  {{ artwork(publication.artwork) }}
+  {% endif %}
+
   {% if publication.editions %}
   <section class="edition-panel" aria-labelledby="editions-heading">
     <div>
       <p class="kicker">Editions</p>
-      <h3 id="editions-heading">How to get this</h3>
+      <h2 id="editions-heading">How to get this</h2>
     </div>
     <ul class="edition-list">
       {% for edition in publication.editions %}
@@ -98,7 +109,7 @@
 
   {% if publication.multi_file %}
   <section class="toc-panel">
-    <h3>Contents</h3>
+    <h2>Contents</h2>
     <ol class="toc-list">
       {% for item in publication.toc %}
       <li>
@@ -108,6 +119,13 @@
       {% endfor %}
     </ol>
   </section>
+  {% elif publication.headings|length >= 4 %}
+  <details class="essay-contents">
+    <summary>In this piece</summary>
+    <ol>
+      {% for heading in publication.headings %}<li><a href="#{{ heading.anchor }}">{{ heading.title }}</a></li>{% endfor %}
+    </ol>
+  </details>
   {% endif %}
 
   {# --- READING: narrow, offset, calm. The field beside it stays open when
@@ -118,10 +136,10 @@
         {% for section in publication.sections %}
         <section class="content-section" id="{{ section.anchor }}">
           <header class="content-section-header">
-            <h3>{{ section.title }}</h3>
+            <h2>{{ section.title }}</h2>
             <p class="section-jump-link"><a href="{{ section.standalone_href }}">Read this section on its own page</a></p>
           </header>
-          {{ section.html | safe }}
+          {{ section.canonical_html | safe }}
           <nav class="section-nav" aria-label="Section navigation">
             {% if section.previous_section %}
             <a class="section-nav-link" href="{{ section.previous_section.href }}">Previous: {{ section.previous_section.title }}</a>
@@ -157,14 +175,13 @@
   </div>
 
   {# --- EXIT: the argument lands, then silence, then the corpus ---------- #}
-  <div class="essay-close">
+  <div class="essay-close" aria-hidden="true">
     <div class="rule"></div>
-    <p>{{ publication.author }} &middot; {% if publication.date %}{{ publication.date }} &middot; {% endif %}Markdown is the source</p>
   </div>
 
   {% if publication.downloads or publication.member_publications or publication.neighbours %}
   <section class="essay-after">
-    <h3>Elsewhere in the work</h3>
+    <h2>{% if publication.member_publications %}In this {{ publication.kind }}{% elif publication.neighbours %}Related writing{% else %}Downloads{% endif %}</h2>
     <div class="essay-after-grid">
       {% for member in publication.member_publications %}
       <div class="essay-after-item">
@@ -180,7 +197,7 @@
       {% endfor %}
       {% if publication.downloads %}
       <div class="essay-after-item">
-        <span class="t">Take it with you</span>
+        {% if publication.member_publications or publication.neighbours %}<span class="t">Downloads</span>{% endif %}
         <p>{% for item in publication.downloads %}<a href="{{ item.href }}">{{ item.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
       </div>
       {% endif %}

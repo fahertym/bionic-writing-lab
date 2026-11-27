@@ -47,7 +47,7 @@ class FragmentStateTests(unittest.TestCase):
     def render(self, name: str) -> str:
         result = run_script(self.repo, "build_site.py", env={"INCLUDE_DRAFTS": "1"})
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        return (self.repo / "dist" / "site" / "fragments" / name / "index.html").read_text(encoding="utf-8")
+        return (self.repo / "dist" / "preview" / "fragments" / name / "index.html").read_text(encoding="utf-8")
 
     def test_minimal_fragment_has_no_ghosts_and_no_empty_field(self) -> None:
         # The hard case: nothing in the corpus touches it. The composition has

@@ -1,11 +1,19 @@
 from __future__ import annotations
 
+from datetime import date, datetime, time, timezone
+from email.utils import format_datetime
+from hashlib import sha256
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+from editorial_metadata import artwork_route, copy_publication_artwork, resolve_byline
 from publication_lib import (
-    DIST_SITE_DIR,
     KIND_TO_SECTION,
     PUBLICATION_INVERSE_RELATIONSHIP_LABELS,
     PUBLICATION_RELATIONSHIP_KEYS,
     PUBLICATION_RELATIONSHIP_LABELS,
+    SITE_ARTWORK_DIR,
+    SITE_ASSETS_DIR,
     build_visibility_metadata,
     build_publication_contexts,
     clear_directory,
@@ -27,27 +35,15 @@ from publication_lib import (
     relative_route,
     route_to_output_path,
     sort_publications,
+    site_output_dir,
+    include_drafts_enabled,
     validate_publications,
     write_json,
     write_text,
 )
 
-ASSET_VERSION = "20260525"
+ASSET_VERSION = sha256((SITE_ASSETS_DIR / "style.css").read_bytes()).hexdigest()[:12]
 DEFAULT_SOCIAL_IMAGE = "/assets/social-preview.jpg"
-
-
-def prune_relationships(publications: list[dict]) -> None:
-    included_ids = {publication["id"] for publication in publications}
-    for publication in publications:
-        publication["member_publications"] = [
-            item for item in publication["member_publications"] if item["id"] in included_ids
-        ]
-        publication["series_memberships"] = [
-            item for item in publication["series_memberships"] if item["id"] in included_ids
-        ]
-        publication["collection_memberships"] = [
-            item for item in publication["collection_memberships"] if item["id"] in included_ids
-        ]
 
 
 def build_navigation(site_config: dict, current_route: str) -> list[dict[str, str | bool]]:
@@ -60,7 +56,7 @@ def build_navigation(site_config: dict, current_route: str) -> list[dict[str, st
     }
     navigation = [home_item]
     for link in site_config["nav_links"]:
-        route = link["route"]
+        route = link.get("route", "")
         href = link.get("href") or relative_route(current_route, route)
         normalized_route = "/" + route.strip("/") + "/"
         navigation.append(
@@ -107,10 +103,11 @@ def build_page_meta(
     description: str,
     og_type: str,
     canonical_route: str | None = None,
+    image: dict | None = None,
 ) -> dict[str, str]:
     resolved_canonical_route = canonical_route or route
     canonical_url = join_url(site_config["base_url"], resolved_canonical_route)
-    social_image = configured_social_image(site_config)
+    social_image = artwork_route(image["src"]) if image else configured_social_image(site_config)
     resolved_social_image_url = social_image_url(site_config, social_image)
     return {
         "title": title,
@@ -121,9 +118,9 @@ def build_page_meta(
         "og_type": og_type,
         "og_url": canonical_url,
         "og_image": resolved_social_image_url,
-        "og_image_width": social_image_dimension(site_config, "social_image_width"),
-        "og_image_height": social_image_dimension(site_config, "social_image_height"),
-        "og_image_alt": site_config.get("social_image_alt", site_config["site_title"]),
+        "og_image_width": str(image["width"]) if image else social_image_dimension(site_config, "social_image_width"),
+        "og_image_height": str(image["height"]) if image else social_image_dimension(site_config, "social_image_height"),
+        "og_image_alt": image["alt"] if image else site_config.get("social_image_alt", site_config["site_title"]),
     }
 
 
@@ -299,8 +296,8 @@ def build_publication_relationship_groups(publications: list[dict]) -> None:
         publication["inverse_relationship_groups"] = merged_inverse_groups
 
 
-def render_downloads(site_config: dict, publication: dict, current_route: str) -> list[dict]:
-    downloads, warnings = export_publication_downloads(publication, DIST_SITE_DIR, site_config)
+def render_downloads(site_config: dict, publication: dict, current_route: str, site_root: Path) -> list[dict]:
+    downloads, warnings = export_publication_downloads(publication, site_root, site_config)
     publication["download_warnings"] = warnings
     rendered: list[dict] = []
     for link in downloads:
@@ -321,7 +318,7 @@ KIND_SHELF_BLURBS = {
     "essay": "Arguments that needed more room than a post.",
     "pamphlet": "Short, direct, meant to be handed to someone.",
     "poem": "Verse and compressed forms.",
-    "fragment": "Seeds: shards of argument, notes, and stubs that may grow.",
+    "fragment": "Short arguments, observations, and questions.",
     "collection": "Pieces gathered under one roof.",
     "series": "Work that runs in sequence.",
     "post": "Shorter notes and occasional writing.",
@@ -382,6 +379,18 @@ def render_cover(publication: dict, current_route: str) -> str | None:
     return relative_file(current_route, cover.lstrip("/"))
 
 
+def render_artwork(image: dict, current_route: str) -> dict:
+    candidates = sorted([image, *image.get("variants", [])], key=lambda item: item["width"])
+    return {
+        **image,
+        "href": relative_file(current_route, artwork_route(image["src"])),
+        "srcset": ", ".join(
+            f'{relative_file(current_route, artwork_route(item["src"]))} {item["width"]}w'
+            for item in candidates
+        ) if len(candidates) > 1 else "",
+    }
+
+
 def render_editions(site_config: dict, publication: dict, current_route: str) -> list[dict]:
     """Resolve each visible edition to something a reader can actually click.
 
@@ -431,6 +440,8 @@ def publication_index_entry(site_config: dict, publication: dict) -> dict:
         "title": publication["title"],
         "subtitle": publication.get("subtitle"),
         "author": publication["author"],
+        "authors": publication["byline"],
+        "form": publication.get("form"),
         "kind": publication["kind"],
         "slug": publication["slug"],
         "description": publication["description"],
@@ -515,6 +526,7 @@ def search_index_entry(site_config: dict, publication: dict) -> dict:
         publication.get("subtitle") or "",
         publication["description"],
         publication["kind"],
+        publication.get("form") or "",
         kind_label(publication["kind"]),
         " ".join(publication.get("tags", [])),
         publication["status"],
@@ -544,6 +556,8 @@ def search_index_entry(site_config: dict, publication: dict) -> dict:
         "description": publication["description"],
         "excerpt": publication["excerpt"],
         "author": publication["author"],
+        "authors": publication["byline"],
+        "form": publication.get("form"),
         "kind": publication["kind"],
         "kind_label": kind_label(publication["kind"]),
         "status": publication["status"],
@@ -573,20 +587,20 @@ def search_index_entry(site_config: dict, publication: dict) -> dict:
 def build_feed(site_config: dict, publications: list[dict]) -> dict:
     items: list[dict] = []
     for publication in publications:
-        if not publication.get("date") and not publication.get("updated"):
-            continue
-        items.append(
-            {
-                "id": join_url(site_config["base_url"], publication["_route"]),
-                "url": join_url(site_config["base_url"], publication["_route"]),
-                "title": publication["title"],
-                "summary": publication["description"],
-                "content_text": publication["excerpt"],
-                "date_published": publication.get("date"),
-                "date_modified": publication.get("updated") or publication.get("date"),
-                "tags": publication.get("tags", []),
-            }
-        )
+        url = join_url(site_config["base_url"], publication["_route"])
+        item = {
+            "id": url,
+            "url": url,
+            "title": publication["title"],
+            "summary": publication["description"],
+            "content_text": publication["excerpt"] or publication["description"],
+            "tags": publication.get("tags", []),
+            "authors": feed_authors(site_config, publication),
+        }
+        for field, key in (("date", "date_published"), ("updated", "date_modified")):
+            if publication.get(field):
+                item[key] = publication[field] + "T00:00:00Z"
+        items.append(item)
     return {
         "version": "https://jsonfeed.org/version/1.1",
         "title": site_config["site_title"],
@@ -594,9 +608,74 @@ def build_feed(site_config: dict, publications: list[dict]) -> dict:
         "feed_url": join_url(site_config["base_url"], "/feed.json"),
         "description": site_config["description"],
         "language": site_config["language"],
-        "authors": [{"name": site_config["author"]}],
-        "publications": items,
+        "items": items,
     }
+
+
+def feed_authors(site_config: dict, publication: dict) -> list[dict]:
+    authors = []
+    for person in publication["byline"]:
+        author = {"name": person["name"]}
+        if person.get("route"):
+            author["url"] = join_url(site_config["base_url"], person["route"])
+        authors.append(author)
+    return authors
+
+
+def publication_structured_data(site_config: dict, publication: dict) -> dict:
+    types = {"book": "Book", "essay": "Article", "post": "Article"}
+    url = join_url(site_config["base_url"], publication["_route"])
+    data = {
+        "@context": "https://schema.org",
+        "@type": types.get(publication["kind"], "CreativeWork"),
+        "name": publication["title"],
+        "description": publication["description"],
+        "url": url,
+        "inLanguage": site_config["language"],
+        "author": [{"@type": "Person", **author} for author in feed_authors(site_config, publication)],
+        "publisher": {"@type": "Organization", "name": site_config["site_title"]},
+    }
+    for field, key in (("date", "datePublished"), ("updated", "dateModified")):
+        if publication.get(field):
+            data[key] = publication[field]
+    if publication.get("social_image"):
+        data["image"] = join_url(site_config["base_url"], artwork_route(publication["social_image"]["src"]))
+    return data
+
+
+def write_discovery_files(site_root: Path, site_config: dict, publications: list[dict], routes: list[str]) -> None:
+    feed = build_feed(site_config, publications)
+    write_json(site_root / "feed.json", feed)
+    rss = ET.Element("rss", {"version": "2.0", "xmlns:dc": "http://purl.org/dc/elements/1.1/"})
+    channel = ET.SubElement(rss, "channel")
+    for field, key in (("title", "title"), ("home_page_url", "link"),
+                       ("description", "description"), ("language", "language")):
+        ET.SubElement(channel, key).text = feed[field]
+    for entry in feed["items"]:
+        item = ET.SubElement(channel, "item")
+        for field, key in (("title", "title"), ("url", "link"), ("id", "guid"), ("summary", "description")):
+            ET.SubElement(item, key).text = entry[field]
+        for author in entry["authors"]:
+            ET.SubElement(item, "dc:creator").text = author["name"]
+        if entry.get("date_published"):
+            day = date.fromisoformat(entry["date_published"][:10])
+            ET.SubElement(item, "pubDate").text = format_datetime(datetime.combine(day, time(), timezone.utc), usegmt=True)
+    ET.indent(rss, space="  ")
+    ET.ElementTree(rss).write(site_root / "rss.xml", encoding="utf-8", xml_declaration=True)
+
+    sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    by_route = {publication["_route"]: publication for publication in publications}
+    for route in sorted(set(routes) | by_route.keys()):
+        item = ET.SubElement(sitemap, "url")
+        ET.SubElement(item, "loc").text = join_url(site_config["base_url"], route)
+        publication = by_route.get(route, {})
+        last_modified = publication.get("updated") or publication.get("date")
+        if last_modified:
+            ET.SubElement(item, "lastmod").text = last_modified
+    ET.indent(sitemap, space="  ")
+    ET.ElementTree(sitemap).write(site_root / "sitemap.xml", encoding="utf-8", xml_declaration=True)
+    sitemap_url = join_url(site_config["base_url"], "/sitemap.xml")
+    write_text(site_root / "robots.txt", f"User-agent: *\nSitemap: {sitemap_url}\n")
 
 
 def render_publication_sections(publication: dict, current_route: str) -> list[dict]:
@@ -664,7 +743,7 @@ def build_section_page_title(publication: dict, section: dict, site_title: str) 
     return f"{section['title']} · {publication['title']} · {site_title}"
 
 
-def render_site() -> int:
+def render_site(*, include_downloads: bool = True) -> int:
     site_config = load_site_config()
     publications = load_publications()
     reading_paths = load_reading_paths()
@@ -676,16 +755,19 @@ def render_site() -> int:
             print(f"- {error}")
         return 1
 
-    clear_directory(DIST_SITE_DIR)
-    copy_site_assets(DIST_SITE_DIR)
-    write_text(DIST_SITE_DIR / "CNAME", custom_domain_from_base_url(site_config["base_url"]) + "\n")
+    site_root = site_output_dir()
+    is_preview = include_drafts_enabled()
+    clear_directory(site_root)
+    copy_site_assets(site_root)
+    if not is_preview:
+        write_text(site_root / "CNAME", custom_domain_from_base_url(site_config["base_url"]) + "\n")
     env = load_site_environment()
+    env.globals["is_preview"] = is_preview
 
-    all_publication_contexts = sort_publications(build_publication_contexts(publications))
-    publication_contexts = filter_publications_for_build(all_publication_contexts)
-    prune_relationships(publication_contexts)
+    visible_publications = filter_publications_for_build(publications)
+    publication_contexts = sort_publications(build_publication_contexts(visible_publications))
     build_publication_relationship_groups(publication_contexts)
-    visibility = build_visibility_metadata(all_publication_contexts, publication_contexts)
+    visibility = build_visibility_metadata(publication_contexts, publication_contexts)
     reading_path_contexts = build_reading_path_contexts(
         filter_reading_paths_for_build(reading_paths),
         publication_contexts,
@@ -698,8 +780,19 @@ def render_site() -> int:
     attach_concept_backlinks(publication_contexts, concept_contexts)
     attach_neighbours(publication_contexts)
 
+    authors = site_config.get("authors", {})
+    authored_works: dict[str, list[dict]] = {}
     for publication in publication_contexts:
-        publication["downloads"] = render_downloads(site_config, publication, publication["_route"])
+        publication["byline"] = resolve_byline(publication, authors)
+        publication["author"] = ", ".join(person["name"] for person in publication["byline"])
+        for person in publication["byline"]:
+            if "id" in person:
+                authored_works.setdefault(person["id"], []).append(publication)
+        copy_publication_artwork(publication, SITE_ARTWORK_DIR, site_root)
+        if include_downloads:
+            publication["downloads"] = render_downloads(site_config, publication, publication["_route"], site_root)
+            for warning in publication["download_warnings"]:
+                print(f"WARNING: {warning}")
         publication["editions"] = render_editions(site_config, publication, publication["_route"])
         publication["cover_href"] = render_cover(publication, publication["_route"])
         publication["has_rail"] = bool(
@@ -721,10 +814,22 @@ def render_site() -> int:
         if not featured_publication or item["id"] != featured_publication["id"]
     ][:4]
     kind_labels = {kind: kind_label(kind) for kind in KIND_TO_SECTION}
-    kind_routes = {
-        kind: relative_route("/", f"/{section}/")
+    shelves = {
+        f"/{section}/": kind_labels[kind]
         for kind, section in KIND_TO_SECTION.items()
+        if grouped_publications[kind]
     }
+    discovery_links = {
+        **shelves,
+        **({"/concepts/": "Ideas"} if concept_contexts else {}),
+        **({"/paths/": "Reading paths"} if any(path["item_publications"] for path in reading_path_contexts) else {}),
+    }
+    catalogue_routes = {"/concepts/", "/paths/", *(f"/{section}/" for section in KIND_TO_SECTION.values())}
+    site_config["nav_links"] = [
+        item for item in site_config["nav_links"]
+        if item.get("route") not in catalogue_routes or item["route"] in discovery_links
+    ]
+    sitemap_routes = ["/", "/about/", "/writing/", "/contribute/", *discovery_links]
 
     index_template = env.get_template("index.html")
     about_template = env.get_template("about.html")
@@ -737,9 +842,11 @@ def render_site() -> int:
     fragment_template = env.get_template("fragment.html")
     search_template = env.get_template("search.html")
     section_template = env.get_template("section.html")
+    contributor_template = env.get_template("contribute.html")
+    author_template = env.get_template("author.html")
 
     write_text(
-        route_to_output_path(DIST_SITE_DIR, "/"),
+        route_to_output_path(site_root, "/"),
         index_template.render(
             site=site_config,
             meta=build_page_meta(
@@ -758,22 +865,14 @@ def render_site() -> int:
                 else None
             ),
             secondary_publications=linkify_publications(secondary_publications, "/"),
-            recent_publications=linkify_publications(publication_contexts[:6], "/"),
-            grouped_publications={
-                kind: linkify_publications(items, "/")
-                for kind, items in grouped_publications.items()
-            },
-            kind_labels=kind_labels,
-            kind_routes=kind_routes,
             writing_href=relative_route("/", "/writing/"),
-            about_href=relative_route("/", "/about/"),
             asset_href=versioned_asset_href("/", "assets/style.css"),
         ),
     )
 
     about_route = "/about/"
     write_text(
-        route_to_output_path(DIST_SITE_DIR, about_route),
+        route_to_output_path(site_root, about_route),
         about_template.render(
             site=site_config,
             meta=build_page_meta(
@@ -785,14 +884,53 @@ def render_site() -> int:
             ),
             current_route=about_route,
             nav_items=build_navigation(site_config, about_route),
+            founding_author=next(
+                (f"/authors/{key}/" for key in authored_works if authors[key]["name"] == site_config["author"]),
+                None,
+            ),
             visibility=visibility,
             asset_href=versioned_asset_href(about_route, "assets/style.css"),
         ),
     )
 
+    contribute_route = "/contribute/"
+    write_text(
+        route_to_output_path(site_root, contribute_route),
+        contributor_template.render(
+            site=site_config,
+            meta=build_page_meta(
+                site_config, route=contribute_route, title=f"Contribute · {site_config['site_title']}",
+                description="Editorial principles and how to propose work for Bionic Writing Lab.", og_type="website",
+            ),
+            current_route=contribute_route,
+            nav_items=build_navigation(site_config, contribute_route),
+            asset_href=versioned_asset_href(contribute_route, "assets/style.css"),
+        ),
+    )
+
+    for author_id, works in authored_works.items():
+        profile = authors[author_id]
+        route = f"/authors/{author_id}/"
+        sitemap_routes.append(route)
+        write_text(
+            route_to_output_path(site_root, route),
+            author_template.render(
+                site=site_config,
+                meta=build_page_meta(
+                    site_config, route=route, title=f"{profile['name']} · {site_config['site_title']}",
+                    description=profile.get("bio", f"Writing by {profile['name']}."), og_type="website",
+                ),
+                current_route=route,
+                nav_items=build_navigation(site_config, route),
+                asset_href=versioned_asset_href(route, "assets/style.css"),
+                profile=profile,
+                publications=linkify_publications(works, route),
+            ),
+        )
+
     writing_route = "/writing/"
     write_text(
-        route_to_output_path(DIST_SITE_DIR, writing_route),
+        route_to_output_path(site_root, writing_route),
         listing_template.render(
             site=site_config,
             meta=build_page_meta(
@@ -805,10 +943,13 @@ def render_site() -> int:
             current_route=writing_route,
             nav_items=build_navigation(site_config, writing_route),
             visibility=visibility,
-            listing_kicker="Index",
             listing_title="Writing",
-            listing_description="Everything finished and public, newest first. Essays, pamphlets, fragments, and longer work in one place.",
             listing_empty_note="Nothing published yet.",
+            discovery_links=[
+                {"label": label, "href": relative_route(writing_route, route)}
+                for route, label in discovery_links.items()
+                if route not in shelves or len(shelves) > 1
+            ],
             publications=linkify_publications(publication_contexts, writing_route),
             asset_href=versioned_asset_href(writing_route, "assets/style.css"),
         ),
@@ -816,7 +957,7 @@ def render_site() -> int:
 
     paths_route = "/paths/"
     write_text(
-        route_to_output_path(DIST_SITE_DIR, paths_route),
+        route_to_output_path(site_root, paths_route),
         paths_template.render(
             site=site_config,
             meta=build_page_meta(
@@ -836,13 +977,15 @@ def render_site() -> int:
 
     for reading_path in reading_path_contexts:
         current_route = reading_path["_route"]
+        if reading_path["item_publications"]:
+            sitemap_routes.append(current_route)
         render_path = dict(reading_path)
         render_path["item_publications"] = linkify_publications(
             reading_path["item_publications"],
             current_route,
         )
         write_text(
-            route_to_output_path(DIST_SITE_DIR, current_route),
+            route_to_output_path(site_root, current_route),
             path_template.render(
                 site=site_config,
                 meta=build_page_meta(
@@ -862,7 +1005,7 @@ def render_site() -> int:
 
     concepts_route = "/concepts/"
     write_text(
-        route_to_output_path(DIST_SITE_DIR, concepts_route),
+        route_to_output_path(site_root, concepts_route),
         concepts_template.render(
             site=site_config,
             meta=build_page_meta(
@@ -882,6 +1025,7 @@ def render_site() -> int:
 
     for concept in concept_contexts:
         current_route = concept["_route"]
+        sitemap_routes.append(current_route)
         render_concept = dict(concept)
         render_concept["concept_publications"] = linkify_publications(
             concept["concept_publications"],
@@ -892,7 +1036,7 @@ def render_site() -> int:
             current_route,
         )
         write_text(
-            route_to_output_path(DIST_SITE_DIR, current_route),
+            route_to_output_path(site_root, current_route),
             concept_template.render(
                 site=site_config,
                 meta=build_page_meta(
@@ -914,7 +1058,7 @@ def render_site() -> int:
         route = f"/{section}/"
         items = grouped_publications[kind]
         write_text(
-            route_to_output_path(DIST_SITE_DIR, route),
+            route_to_output_path(site_root, route),
             listing_template.render(
                 site=site_config,
                 meta=build_page_meta(
@@ -927,18 +1071,18 @@ def render_site() -> int:
                 current_route=route,
                 nav_items=build_navigation(site_config, route),
                 visibility=visibility,
-                listing_kicker="Shelf",
                 listing_title=kind_labels[kind],
                 listing_description=KIND_SHELF_BLURBS.get(kind, ""),
                 listing_empty_note=KIND_EMPTY_NOTES.get(kind, "Nothing here yet."),
                 publications=linkify_publications(items, route),
+                noindex=not items,
                 asset_href=versioned_asset_href(route, "assets/style.css"),
             ),
         )
 
     search_route = "/search/"
     write_text(
-        route_to_output_path(DIST_SITE_DIR, search_route),
+        route_to_output_path(site_root, search_route),
         search_template.render(
             site=site_config,
             meta=build_page_meta(
@@ -953,11 +1097,14 @@ def render_site() -> int:
             visibility=visibility,
             asset_href=versioned_asset_href(search_route, "assets/style.css"),
             search_index_href=relative_file(search_route, "search-index.json"),
+            noindex=True,
         ),
     )
 
     for publication in publication_contexts:
         render_publication = dict(publication)
+        if publication.get("artwork"):
+            render_publication["artwork"] = render_artwork(publication["artwork"], publication["_route"])
         render_publication["member_publications"] = linkify_publications(
             publication["member_publications"], publication["_route"]
         )
@@ -1006,7 +1153,7 @@ def render_site() -> int:
         render_publication["sections"] = render_publication_sections(publication, publication["_route"])
         render_publication["toc"] = render_publication_toc(publication, publication["_route"])
         write_text(
-            route_to_output_path(DIST_SITE_DIR, publication["_route"]),
+            route_to_output_path(site_root, publication["_route"]),
             (fragment_template if publication["kind"] == "fragment" else publication_template).render(
                 site=site_config,
                 meta=build_page_meta(
@@ -1015,11 +1162,13 @@ def render_site() -> int:
                     title=f"{publication['title']} · {site_config['site_title']}",
                     description=publication["description"],
                     og_type="article",
+                    image=publication.get("social_image"),
                 ),
                 current_route=publication["_route"],
                 nav_items=build_navigation(site_config, publication["_route"]),
                 visibility=visibility,
                 publication=render_publication,
+                structured_data=publication_structured_data(site_config, publication),
                 asset_href=versioned_asset_href(publication["_route"], "assets/style.css"),
             ),
         )
@@ -1028,7 +1177,7 @@ def render_site() -> int:
             for section in publication["sections"]:
                 section_route = section["route"]
                 write_text(
-                    route_to_output_path(DIST_SITE_DIR, section_route),
+                    route_to_output_path(site_root, section_route),
                     section_template.render(
                         site=site_config,
                         meta=build_page_meta(
@@ -1042,6 +1191,7 @@ def render_site() -> int:
                             description=publication["description"],
                             og_type="article",
                             canonical_route=publication["_route"],
+                            image=publication.get("social_image"),
                         ),
                         current_route=section_route,
                         nav_items=build_navigation(site_config, section_route),
@@ -1053,7 +1203,7 @@ def render_site() -> int:
                 )
 
     write_json(
-        DIST_SITE_DIR / "publications.json",
+        site_root / "publications.json",
         {
             "site": {
                 "title": site_config["site_title"],
@@ -1064,9 +1214,10 @@ def render_site() -> int:
             "publications": [publication_index_entry(site_config, item) for item in publication_contexts],
         },
     )
-    write_json(DIST_SITE_DIR / "feed.json", build_feed(site_config, publication_contexts))
+    if not is_preview:
+        write_discovery_files(site_root, site_config, publication_contexts, sitemap_routes)
     write_json(
-        DIST_SITE_DIR / "search-index.json",
+        site_root / "search-index.json",
         {
             "site": {
                 "title": site_config["site_title"],
@@ -1081,7 +1232,7 @@ def render_site() -> int:
 
     print(
         f"Built {visibility['mode']} static site for {len(publication_contexts)} of "
-        f"{len(all_publication_contexts)} publication(s) into {DIST_SITE_DIR}"
+        f"{len(publications)} publication(s) into {site_root}"
     )
     return 0
 

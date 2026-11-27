@@ -23,3 +23,6 @@
 - Never fabricate an ISBN, price, publication date, retailer URL, or distributor.
 - A generic PDF is not a print-ready interior. Do not claim otherwise or regenerate a specialised print build through the generic renderer.
 - Corpus research in `docs/library-reconstruction/` is evidence, not a publishing slate. Do not promote its working titles into manifests.
+- Keep `dist/site/` deployable and `dist/preview/` local. Serve previews on loopback.
+- Keep draft-specific art under `site/artwork/` and reference it from its manifest. Treat everything in `site/assets/` as a shared public asset.
+- Preserve local `author_ids`, `form`, `artwork`, and `social_image` on re-ingest, including explicitly empty catalogue values.

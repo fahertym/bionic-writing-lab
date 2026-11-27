@@ -2,19 +2,11 @@
 
 Fragments are first-class publication kinds.
 
-A fragment is a small durable seed of writing. It can be an argument shard, reply draft, debate skeleton, concept stub, opening line, closing line, paragraph, AI-assisted note, rough observation, excerpt waiting for structure, or compressed version of a larger idea.
+A fragment can be a self-contained distinction, an observation, a question, an aphorism, a reflection, or a compressed argument. Publication status describes editorial approval. Literary completeness belongs to the work.
 
-A fragment is not a failed essay. It is raw ore.
+A fragment can grow into another work through the normal editorial process. Use relationships such as `expands`, `responds_to`, and `excerpt_of` to record actual connections. Keep a published fragment’s own title and permanent URL when developing a later piece.
 
-## Pipeline
-
-Fragments preserve the early form of work that may later mature:
-
-```text
-fragment -> post -> essay -> pamphlet -> chapter/book
-```
-
-That movement is not automatic. Relationship metadata records the evolution when it happens. For example, an essay can `expand` a fragment, a pamphlet can be `adapted_from` several fragments, or a fragment can `responds_to` another publication.
+The fragment page adjusts the size of the thought to its length. Related ideas appear from visible concepts and publications. The open field, tension, and extracted compositions remain in the design proofs. The live design takes its typographic lead and contextual lettering from those proofs.
 
 ## Authoring
 

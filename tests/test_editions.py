@@ -323,7 +323,8 @@ class EditionTemplateTests(unittest.TestCase):
         env = {"INCLUDE_DRAFTS": "1"} if include_drafts else None
         result = self.run_script(self.repo, "build_site.py", env=env)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        return (self.repo / "dist" / "site" / "books" / "a-book" / "index.html").read_text(encoding="utf-8")
+        output = "preview" if include_drafts else "site"
+        return (self.repo / "dist" / output / "books" / "a-book" / "index.html").read_text(encoding="utf-8")
 
     def test_available_edition_renders_as_a_link(self) -> None:
         page = self.page()

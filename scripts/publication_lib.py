@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+from datetime import date
+from html import unescape
 import os
 import posixpath
 import re
@@ -13,11 +15,14 @@ from typing import Any, Dict, Iterable, List, Tuple
 from urllib.parse import urlparse
 
 import markdown
+import nh3
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+from editorial_metadata import resolve_byline, text_value, validate_author_registry, validate_byline, validate_image
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLICATIONS_DIR = ROOT / "publications"
+CONTENT_DIR = ROOT / "content"
 PATHS_DIR = ROOT / "paths"
 CONCEPTS_DIR = ROOT / "concepts"
 SCHEMA_PATH = ROOT / "schema" / "publication.schema.json"
@@ -25,10 +30,12 @@ SITE_DIR = ROOT / "site"
 SITE_CONFIG_PATH = SITE_DIR / "site.json"
 SITE_TEMPLATES_DIR = SITE_DIR / "templates"
 SITE_ASSETS_DIR = SITE_DIR / "assets"
+SITE_ARTWORK_DIR = SITE_DIR / "artwork"
 SITE_PANDOC_DIR = SITE_DIR / "pandoc"
 SITE_PANDOC_DEFAULTS_DIR = SITE_PANDOC_DIR / "defaults"
 DIST_DIR = ROOT / "dist"
 DIST_SITE_DIR = DIST_DIR / "site"
+DIST_PREVIEW_DIR = DIST_DIR / "preview"
 
 SUPPORTED_KINDS = (
     "book",
@@ -236,6 +243,45 @@ def write_json(path: Path, payload: Any) -> None:
     write_text(path, json.dumps(payload, indent=2) + "\n")
 
 
+def create_publication_files(manifest_path: Path, manifest: dict, sources: dict[Path, bytes]) -> list[str]:
+    """Write a new local work exclusively and undo our writes if validation fails."""
+    manifest_bytes = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+    files = [*sources.items(), (manifest_path, manifest_bytes)]
+    created_files: list[Path] = []
+    created_dirs: list[Path] = []
+    try:
+        for path, payload in files:
+            root = PUBLICATIONS_DIR if path == manifest_path else CONTENT_DIR
+            if not path.resolve().is_relative_to(root):
+                raise ValueError(f"output path must remain within {root.name}/")
+            missing = []
+            parent = path.parent
+            while not parent.exists():
+                missing.append(parent)
+                parent = parent.parent
+            for directory in reversed(missing):
+                try:
+                    directory.mkdir()
+                    created_dirs.append(directory)
+                except FileExistsError:
+                    pass
+            with path.open("xb") as handle:
+                created_files.append(path)
+                handle.write(payload)
+        errors = validate_publications(load_publications(), load_site_config(), load_reading_paths(), load_concepts())
+    except (OSError, ValueError) as exc:
+        errors = [str(exc)]
+    if errors:
+        for path in reversed(created_files):
+            path.unlink(missing_ok=True)
+        for directory in reversed(created_dirs):
+            try:
+                directory.rmdir()
+            except OSError:
+                pass
+    return errors
+
+
 def list_manifest_paths() -> List[Path]:
     return sorted(PUBLICATIONS_DIR.glob("*.json"))
 
@@ -318,16 +364,25 @@ def custom_domain_from_base_url(base_url: str) -> str:
 
 
 def resolve_manifest_path(publication: Dict[str, Any], reference: str) -> Path:
+    if not isinstance(reference, str) or Path(reference).is_absolute():
+        raise ValueError("source path must be relative to the checkout")
     candidate = (ROOT / reference).resolve()
-    if candidate.exists():
-        return candidate
-    return (publication["_manifest_path"].parent / reference).resolve()
+    if not candidate.is_relative_to(ROOT):
+        raise ValueError("source path resolves outside the checkout")
+    if not candidate.is_relative_to(CONTENT_DIR) and not candidate.exists():
+        candidate = (publication["_manifest_path"].parent / reference).resolve()
+    if not candidate.is_relative_to(CONTENT_DIR):
+        raise ValueError("source path must resolve within content/")
+    return candidate
 
 
 def expand_markdown_paths(path: Path) -> List[Path]:
     if path.is_file():
         return [path]
-    return sorted(child for child in path.rglob("*.md") if child.is_file())
+    children = sorted(child.resolve() for child in path.rglob("*.md") if child.is_file())
+    if any(not child.is_relative_to(path) for child in children):
+        raise ValueError("source path resolves outside its declared directory")
+    return children
 
 
 def dedupe_paths(paths: Iterable[Path]) -> List[Path]:
@@ -346,14 +401,23 @@ def resolve_source_paths(publication: Dict[str, Any]) -> List[Path]:
 
     if publication.get("source"):
         source_root = resolve_manifest_path(publication, publication["source"])
+        if not source_root.exists():
+            raise ValueError("declared source path does not exist")
 
     if publication.get("sources"):
+        if not isinstance(publication["sources"], list):
+            raise ValueError("sources must be a list of relative source paths")
         for entry in publication["sources"]:
-            entry_path = Path(entry)
-            if source_root and source_root.is_dir() and not entry_path.is_absolute():
-                candidate = (source_root / entry_path).resolve()
+            if not isinstance(entry, str) or Path(entry).is_absolute():
+                raise ValueError("sources must contain only relative source paths")
+            if source_root and source_root.is_dir():
+                candidate = (source_root / entry).resolve()
+                if not candidate.is_relative_to(source_root):
+                    raise ValueError("source path resolves outside its declared directory")
             else:
                 candidate = resolve_manifest_path(publication, entry)
+            if not candidate.exists():
+                raise ValueError("referenced source path does not exist")
             resolved.extend(expand_markdown_paths(candidate))
         return dedupe_paths(resolved)
 
@@ -393,6 +457,10 @@ def status_label(status: str) -> str:
 
 def include_drafts_enabled() -> bool:
     return os.environ.get("INCLUDE_DRAFTS", "").lower() in {"1", "true", "yes", "on"}
+
+
+def site_output_dir() -> Path:
+    return DIST_PREVIEW_DIR if include_drafts_enabled() else DIST_SITE_DIR
 
 
 def publication_is_public(publication: Dict[str, Any]) -> bool:
@@ -487,12 +555,20 @@ def relative_file(current_route: str, target_file: str) -> str:
 
 
 def load_site_environment() -> Environment:
-    return Environment(
+    environment = Environment(
         loader=FileSystemLoader(str(SITE_TEMPLATES_DIR)),
         autoescape=select_autoescape(["html", "xml"]),
         trim_blocks=True,
         lstrip_blocks=True,
     )
+    environment.filters["relative_route"] = relative_route
+    environment.filters["display_date"] = display_date
+    return environment
+
+
+def display_date(value: str) -> str:
+    day = date.fromisoformat(value)
+    return f"{day:%B} {day.day}, {day.year}"
 
 
 def strip_markdown(text: str) -> str:
@@ -609,29 +685,66 @@ def apply_margin_notes(text: str) -> Tuple[str, List[Dict[str, str]]]:
         return remaining, []
 
     placed: List[Dict[str, str]] = []
+    linked: set[str] = set()
 
     def replace(match: "re.Match[str]") -> str:
         note_id = match.group("id")
         body = notes.get(note_id)
         if body is None:
             return match.group(0)
+        marker = (
+            f'<a class="mn-ref" href="#{note_id}" aria-label="Margin note" '
+            f'aria-describedby="{note_id}">{MARGIN_NOTE_MARKER}</a>'
+        )
+        if note_id in linked:
+            return marker
+        linked.add(note_id)
         placed.append({"id": note_id, "markdown": body})
         note_html = _render_inline_markdown(body)
-        return (
-            f'<a class="mn-ref" href="#{note_id}" '
-            f'aria-describedby="{note_id}">{MARGIN_NOTE_MARKER}</a>'
-            f'<span class="mn" id="{note_id}" role="note">{note_html}</span>'
-        )
+        return marker + f'<span class="mn" id="{note_id}" role="note">{note_html}</span>'
 
     return MARGIN_NOTE_REFERENCE_RE.sub(replace, remaining), placed
 
 
-def markdown_to_html(text: str) -> str:
-    return markdown.markdown(
-        text,
-        extensions=["extra", "fenced_code", "tables", "toc", "sane_lists"],
-        output_format="html5",
-    )
+MANUSCRIPT_HTML = nh3.Cleaner(
+    tags=nh3.ALLOWED_TAGS | {"figure", "figcaption", "kbd", "mark", "time"},
+    attributes={
+        "*": {"id", "lang", "dir", "title"},
+        "a": {"href", "aria-describedby", "aria-label"},
+        "img": {"src", "alt", "width", "height", "loading"},
+        "ol": {"start"},
+        "span": {"role"},
+        "td": {"colspan", "rowspan", "style"},
+        "th": {"colspan", "rowspan", "scope", "style"},
+        "time": {"datetime"},
+    },
+    allowed_classes={
+        "a": {"mn-ref", "footnote-ref", "footnote-backref"},
+        "div": {"footnote", "toc"},
+        "span": {"mn"},
+    },
+    filter_style_properties={"text-align"},
+    url_schemes={"https", "http", "mailto"},
+    link_rel=None,
+)
+
+
+def render_manuscript(text: str, *, verse: bool = False) -> tuple[str, list[dict]]:
+    extensions = ["extra", "toc", "sane_lists"]
+    if verse:
+        extensions.append("nl2br")
+    renderer = markdown.Markdown(extensions=extensions, output_format="html5")
+    rendered = MANUSCRIPT_HTML.clean(renderer.convert(text))
+    headings = [
+        {"title": unescape(heading["name"]), "anchor": heading["id"]}
+        for heading in renderer.toc_tokens
+        if heading["level"] == 2
+    ]
+    return rendered, headings
+
+
+def markdown_to_html(text: str, *, verse: bool = False) -> str:
+    return render_manuscript(text, verse=verse)[0]
 
 
 def humanize_filename(path: Path) -> str:
@@ -655,7 +768,28 @@ def extract_heading(content: str) -> str | None:
 
 
 def remove_first_h1(content: str) -> str:
-    return re.sub(r"^\s*#\s+.+?\n+", "", content, count=1, flags=re.MULTILINE).strip()
+    return re.sub(r"\A\s*#[ \t]+[^\n]+(?:\n+|\Z)", "", content).strip()
+
+
+def scope_section_html(html: str, anchor: str) -> str:
+    """Give a section's local anchors distinct IDs on the assembled page."""
+    opening_tags = re.compile(r"<[a-z][^>]*>")
+    ids = {
+        match.group(1)
+        for tag in opening_tags.findall(html)
+        if (match := re.search(r'\sid="([^"]+)"', tag))
+    }
+
+    def scope(match: re.Match[str]) -> str:
+        attr, fragment, target = match.groups()
+        if attr == "href" and fragment != "#":
+            return match[0]
+        return f' {attr}="{fragment}{anchor}--{target}"' if target in ids else match[0]
+
+    def scope_tag(match: re.Match[str]) -> str:
+        return re.sub(r' (id|href|aria-describedby)="(#?)([^"]+)"', scope, match[0])
+
+    return opening_tags.sub(scope_tag, html)
 
 
 def source_root(publication: Dict[str, Any]) -> Path | None:
@@ -683,8 +817,7 @@ def resolve_sections(publication: Dict[str, Any]) -> List[Dict[str, Any]]:
         anchor = slugify(display_path.with_suffix("").as_posix().replace("/", "-")) or f"section-{index}"
         route_segment = section_route_segment(display_path)
         section_markdown = remove_first_h1(raw) if multi_file and extract_heading(raw) else raw
-        if not section_markdown.strip():
-            section_markdown = raw
+        rendered = markdown_to_html(apply_margin_notes(section_markdown)[0], verse=publication["kind"] == "poem")
         sections.append(
             {
                 "index": index,
@@ -694,7 +827,8 @@ def resolve_sections(publication: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "route_segment": route_segment,
                 "route": extend_route(publication["_route"], route_segment),
                 "markdown": section_markdown,
-                "html": markdown_to_html(apply_margin_notes(section_markdown)[0]),
+                "html": rendered,
+                "canonical_html": scope_section_html(rendered, anchor) if multi_file else rendered,
                 "excerpt": render_excerpt(raw),
                 "word_count": len(strip_markdown(raw).split()),
             }
@@ -793,6 +927,13 @@ def validate_site_config(site_config: Dict[str, Any]) -> List[str]:
 
     if site_config.get("base_url") and not isinstance(site_config["base_url"], str):
         errors.append(f"{config_label}: base_url must be a string")
+    errors.extend(validate_author_registry(site_config.get("authors", {}), config_label))
+    if SITE_ASSETS_DIR.is_symlink() or any(path.is_symlink() for path in SITE_ASSETS_DIR.rglob("*")):
+        errors.append(f"{config_label}: shared site/assets must not contain symlinks")
+    if "contribution_url" in site_config:
+        url = site_config["contribution_url"]
+        if not isinstance(url, str) or not re.fullmatch(r"https?://[^/\s]+(?:/[^\s]*)?", url):
+            errors.append(f"{config_label}: contribution_url must be an HTTP or HTTPS URL")
 
     nav_links = site_config.get("nav_links")
     if "nav_links" in site_config:
@@ -982,6 +1123,16 @@ def validate_concepts(concepts: List[Dict[str, Any]], publications: List[Dict[st
 
 
 ISO_DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def valid_calendar_date(value: object) -> bool:
+    if not isinstance(value, str) or not ISO_DATE_PATTERN.fullmatch(value):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
 
 
 def isbn_is_valid(value: str) -> bool:
@@ -1309,8 +1460,23 @@ def validate_publications(
 
     id_to_publication: Dict[str, Dict[str, Any]] = {}
     id_to_manifest: Dict[str, str] = {}
-    route_to_id: Dict[str, str] = {}
+    route_owners = {
+        route: "the site"
+        for route in {
+            "/", "/about/", "/search/", "/writing/", "/paths/", "/concepts/", "/contribute/",
+            *(f"/{section}/" for section in KIND_TO_SECTION.values()),
+        }
+    }
     slug_to_id: Dict[str, str] = {}
+
+    def claim_route(route: str, owner: str) -> None:
+        if route in route_owners:
+            errors.append(f"{owner}: web route '{route}' already used by {route_owners[route]}")
+        else:
+            route_owners[route] = owner
+
+    for entry in [*(reading_paths or []), *(concepts or [])]:
+        claim_route(entry["_route"], str(entry["_manifest_path"].relative_to(ROOT)))
 
     for publication in publications:
         manifest_label = str(publication["_manifest_path"].relative_to(ROOT))
@@ -1325,6 +1491,16 @@ def validate_publications(
             errors.append(
                 f"{manifest_label}: invalid kind '{kind}' (expected one of: {', '.join(SUPPORTED_KINDS)})"
             )
+        errors.extend(validate_byline(publication, site_config.get("authors", {}), manifest_label))
+        if "form" in publication and not text_value(publication["form"]):
+            errors.append(f"{manifest_label}: form must be nonempty text")
+        for field in ("artwork", "social_image"):
+            if field in publication:
+                errors.extend(validate_image(publication[field], SITE_ARTWORK_DIR, f"{manifest_label}: {field}", social=field == "social_image"))
+        for field in ("created", "date", "updated"):
+            value = publication.get(field)
+            if value is not None and not valid_calendar_date(value):
+                errors.append(f"{manifest_label}: {field} must be a calendar date in YYYY-MM-DD format")
 
         slug = publication.get("slug")
         if slug and slugify(slug) != slug:
@@ -1347,12 +1523,11 @@ def validate_publications(
             slug_to_id[slug] = publication_id
 
         route = publication["_route"]
-        other_route_owner = route_to_id.get(route)
-        if other_route_owner and other_route_owner != publication_id:
-            errors.append(f"{manifest_label}: web route '{route}' already used by {other_route_owner}")
-        route_to_id[route] = publication_id
-
-        if publication.get("web_route") and publication["_route"] != publication["web_route"]:
+        if not re.fullmatch(r"/(?:[a-z0-9-]+/)+", route) or route.startswith(("/assets/", "/downloads/", "/authors/")):
+            errors.append(f"{manifest_label}: invalid or reserved web route '{route}'")
+        else:
+            claim_route(route, manifest_label)
+        if publication.get("web_route") and route != publication["web_route"]:
             errors.append(f"{manifest_label}: web_route should begin and end with '/'")
 
         output_formats = publication.get("output_formats", [])
@@ -1389,14 +1564,6 @@ def validate_publications(
 
         errors.extend(validate_editions(publication, manifest_label))
 
-        try:
-            for source_path in resolve_source_paths(publication):
-                errors.extend(
-                    validate_margin_notes(source_path.read_text(encoding="utf-8"), manifest_label)
-                )
-        except OSError:
-            pass
-
         temperature = publication.get("temperature")
         if temperature is not None and temperature not in TEMPERATURES:
             errors.append(
@@ -1419,30 +1586,9 @@ def validate_publications(
         if not publication.get("source") and not publication.get("sources"):
             errors.append(f"{manifest_label}: at least one of 'source' or 'sources' is required")
 
-        if publication.get("source"):
-            source_path = resolve_manifest_path(publication, publication["source"])
-            if not source_path.exists():
-                errors.append(f"{manifest_label}: source path does not exist: {publication['source']}")
-
-        if publication.get("sources") and not isinstance(publication["sources"], list):
-            errors.append(f"{manifest_label}: sources must be a list when provided")
-        elif publication.get("sources"):
-            for entry in publication["sources"]:
-                if not isinstance(entry, str):
-                    errors.append(f"{manifest_label}: each entry in sources must be a string")
-                    continue
-                entry_path = Path(entry)
-                current_source_root = source_root(publication)
-                if current_source_root and current_source_root.exists() and current_source_root.is_dir() and not entry_path.is_absolute():
-                    candidate = (current_source_root / entry_path).resolve()
-                else:
-                    candidate = resolve_manifest_path(publication, entry)
-                if not candidate.exists():
-                    errors.append(f"{manifest_label}: referenced source path does not exist: {entry}")
-
         try:
             resolved_sources = resolve_source_paths(publication)
-        except Exception as exc:  # pragma: no cover
+        except (ValueError, OSError, RuntimeError) as exc:
             errors.append(f"{manifest_label}: could not resolve sources ({exc})")
             resolved_sources = []
 
@@ -1450,6 +1596,17 @@ def validate_publications(
             errors.append(f"{manifest_label}: no Markdown source files were resolved")
         elif not all(path.suffix.lower() == ".md" for path in resolved_sources):
             errors.append(f"{manifest_label}: all resolved sources must be Markdown files")
+        else:
+            for source_path in resolved_sources:
+                try:
+                    markdown_source = source_path.read_text(encoding="utf-8")
+                except (OSError, UnicodeError):
+                    errors.append(f"{manifest_label}: cannot read Markdown source '{source_path.relative_to(ROOT)}'")
+                    continue
+                errors.extend(validate_margin_notes(markdown_source, manifest_label))
+                if len(resolved_sources) > 1:
+                    section = section_route_segment(source_display_path(publication, source_path))
+                    claim_route(extend_route(route, section), f"{manifest_label} section {section}")
 
         members = publication.get("members")
         if members is not None:
@@ -1542,8 +1699,8 @@ def sort_publications(publications: List[Dict[str, Any]]) -> List[Dict[str, Any]
     return sorted(
         publications,
         key=lambda item: (
-            str(item.get("date", "")),
-            str(item.get("updated", "")),
+            item.get("date") or "",
+            item.get("updated") or "",
             -float(item.get("order", 0)),
             item.get("title", ""),
         ),
@@ -1553,16 +1710,19 @@ def sort_publications(publications: List[Dict[str, Any]]) -> List[Dict[str, Any]
 
 def build_publication_context(publication: Dict[str, Any]) -> Dict[str, Any]:
     markdown_body = assemble_markdown(publication)
-    _, margin_notes = apply_margin_notes(markdown_body)
     sections = resolve_sections(publication)
     multi_file = len(sections) > 1
     single_file_body = remove_first_h1(markdown_body) if extract_heading(markdown_body) else markdown_body
+    narrative, margin_notes = apply_margin_notes(single_file_body)
+    body_html, headings = render_manuscript(narrative, verse=publication["kind"] == "poem") if not multi_file else ("", [])
+    word_count = len(strip_markdown(markdown_body).split())
     return {
         **publication,
         "body_markdown": markdown_body,
-        "body_html": markdown_to_html(apply_margin_notes(single_file_body)[0]),
+        "body_html": body_html,
+        "headings": headings,
         "excerpt": render_excerpt(markdown_body),
-        "word_count": publication_word_count(publication),
+        "word_count": word_count,
         "status_label": status_label(publication.get("status", "")),
         "is_public": publication_is_public(publication),
         "sections": sections,
@@ -1575,8 +1735,8 @@ def build_publication_context(publication: Dict[str, Any]) -> Dict[str, Any]:
         "relation_lines": [],
         "ghosts": [],
         "thought_scale": (
-            "short" if publication_word_count(publication) < 30
-            else "medium" if publication_word_count(publication) < 90
+            "short" if word_count < 30
+            else "medium" if word_count < 90
             else "long"
         ),
         "editions": build_edition_contexts(publication),
@@ -1658,17 +1818,16 @@ def pandoc_defaults_path(kind: str) -> Path | None:
 
 
 def pandoc_metadata_args(publication: Dict[str, Any], site_config: Dict[str, Any] | None) -> List[str]:
+    byline = resolve_byline(publication, (site_config or load_site_config()).get("authors", {}))
     metadata: Dict[str, str] = {
         "title": publication["title"],
-        "author": publication["author"],
+        "author": ", ".join(author["name"] for author in byline),
         "description": publication.get("description", ""),
     }
     if publication.get("subtitle"):
         metadata["subtitle"] = publication["subtitle"]
     if publication.get("date"):
         metadata["date"] = publication["date"]
-    elif publication.get("created"):
-        metadata["date"] = publication["created"]
     if publication.get("updated"):
         metadata["updated"] = publication["updated"]
     if publication.get("tags"):
@@ -1756,6 +1915,8 @@ def export_publication_downloads(
             ]
         )
         command.extend(pandoc_metadata_args(publication, site_config))
+        if fmt == "pdf":
+            command.extend(["--pdf-engine=xelatex", "-V", "mainfont=DejaVu Serif"])
         try:
             result = subprocess.run(command, capture_output=True, text=True, check=False)
         except OSError as exc:

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "editorial.html" import work_card %}
+
+{% block content %}
+<header class="hero hero-compact">
+  <h1>{{ profile.name }}</h1>
+  {% if profile.bio %}<p class="lede">{{ profile.bio }}</p>{% endif %}
+</header>
+<div class="card-grid">
+  {% for publication in publications %}{{ work_card(publication, current_route) }}{% endfor %}
+</div>
+{% endblock %}

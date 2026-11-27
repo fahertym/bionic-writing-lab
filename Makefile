@@ -1,7 +1,7 @@
 PYTHON ?= $(shell if [ -x .venv/bin/python ]; then printf .venv/bin/python; else printf python3; fi)
 PORT ?= 8000
 
-.PHONY: validate site downloads build smoke test clean serve new import ingest-release site-drafts downloads-drafts build-drafts
+.PHONY: validate site downloads build smoke test clean serve preview new import ingest-release site-drafts downloads-drafts build-drafts
 
 new:
 	@if [ -z "$(kind)" ] || [ -z "$(title)" ]; then \
@@ -39,9 +39,9 @@ downloads:
 downloads-drafts:
 	INCLUDE_DRAFTS=1 $(PYTHON) scripts/export_downloads.py
 
-build: validate site downloads
+build: validate site
 
-build-drafts: validate site-drafts downloads-drafts
+build-drafts: validate site-drafts
 
 smoke:
 	$(PYTHON) scripts/smoke_check.py
@@ -50,9 +50,12 @@ test:
 	$(PYTHON) -m unittest discover --start-directory tests --top-level-directory . --verbose
 
 clean:
-	rm -rf dist/site dist/build
+	rm -rf dist/site dist/preview dist/build
 	mkdir -p dist
 	touch dist/.gitkeep
 
 serve:
-	$(PYTHON) -m http.server $(PORT) --directory dist/site
+	$(PYTHON) -m http.server $(PORT) --bind 127.0.0.1 --directory dist/site
+
+preview:
+	$(PYTHON) scripts/preview.py --port "$(PORT)" $(if $(id),--publication "$(id)") $(if $(filter 1 true yes,$(with_downloads)),--with-downloads) $(if $(filter 1 true yes,$(no_browser)),--no-browser)

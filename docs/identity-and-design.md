@@ -80,28 +80,8 @@ Do not turn every page into an ICN ad. Do not hard-code ICN as the center of the
 
 ## Visual Foundation
 
-The design direction is dark reading room.
+The dark reading room is the public foundation. Neutral warm graphite, ivory, sage, and amber carry the institution’s identity across the homepage, writing index, reading pages, and quieter discovery interfaces. Newsreader carries the display and reading typography. The interface uses system sans. Mono serves compact metadata where it earns its space.
 
-The visual language should feel dark-mode first, serious, archival, writerly, and calm. It should suggest a room built around durable work: enough structure to hold long arguments, enough restraint that the prose remains the center.
+The page composition follows the work. A title and deck can open into a generous field before the column narrows for an essay. A fragment can occupy the field directly. Authored annotations enter the rhythm of the page where the words call for them. A book can carry its own cover and temperature. A poem can sit on its line breaks and stanza spacing.
 
-Avoid generic AI robot imagery, SaaS gradients, influencer-brand gloss, Matrix cosplay, fake futuristic clutter, terminal cosplay, and neon decoration for its own sake.
-
-Suggested palette:
-
-- void black: `#030604`
-- deep black: `#070D0A`
-- dark panel: `#0D1712`
-- soft panel: `#12211A`
-- emerald: `#00E676`
-- neo green: `#39FF14`
-- jade: `#18D88F`
-- mint text: `#B9FBC0`
-- main text: `#EAF7EF`
-- muted text: `#8BA99A`
-- line: `#1F3A2D`
-- amber: `#F5C542` for annotations, warnings, and provenance markers
-- violet: `#8B5CF6` for AI, recursive, or speculative accents
-- cyan: `#45E6FF` for active links
-- red: `#FF4D6D` only for warning and danger states
-
-Use color as structure, not spectacle. The site should remain readable on phones, fast to load, and calm enough for long reading. Metadata, downloads, tags, concepts, paths, and relationships should help readers continue; they should not compete with the body of a piece.
+See [Public Site](public-site.md) for what the runtime supports. The [design proofs](design/identity-exploration.md) record the exploratory directions and the reasoning behind the shared grammar.

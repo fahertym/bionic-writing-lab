@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "editorial.html" import artwork, byline, work_date, revision %}
 
 {% block title %}{{ publication.title }} · {{ site.site_title }}{% endblock %}
 {% block description %}{{ publication.description }}{% endblock %}
@@ -17,16 +18,19 @@
   {% endif %}
 
   <p class="frag-state">
-    Fragment{% if publication.date %} <span class="sep">·</span> caught {{ publication.date }}{% endif %}
+    {{ publication.form or "Fragment" }}
     {%- if publication.status != "published" %} <span class="sep">·</span> {{ publication.status_label|lower }}{% endif %}
   </p>
 
-  <h1 class="visually-hidden">{{ publication.title }}</h1>
+  <h1 class="frag-title">{{ publication.title }}</h1>
+  {% if publication.subtitle %}<p class="frag-subtitle">{{ publication.subtitle }}</p>{% endif %}
 
   <div class="frag-thought">
     {{ publication.body_html | safe }}
   </div>
+  {% if publication.artwork %}{{ artwork(publication.artwork) }}{% endif %}
 
+  {% if publication.relation_lines or publication.concepts or publication.neighbours or publication.relationship_groups or publication.inverse_relationship_groups %}
   <div class="frag-field">
     {% if publication.relation_lines %}
     <div class="frag-relation">
@@ -65,13 +69,21 @@
     </p>
     {% endfor %}
   </div>
+  {% endif %}
 
   {% if publication.ghosts|length > 1 %}
   <p class="frag-ghost frag-ghost-bottom" aria-hidden="true">{{ publication.ghosts | reverse | join(" · ") }}</p>
   {% endif %}
 
-  <p class="frag-close">
-    {{ publication.author }} <span class="sep">·</span> {{ publication.word_count }} words <span class="sep">·</span> Markdown is the source
-  </p>
+  <footer class="frag-close">
+    <p class="work-credit">
+      <span>{{ byline(publication, current_route) }}</span>
+      {{ work_date(publication) }}
+      {{ revision(publication) }}
+    </p>
+    {% if publication.downloads %}
+    <p>Download {% for item in publication.downloads %}<a href="{{ item.href }}">{{ item.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+    {% endif %}
+  </footer>
 </article>
 {% endblock %}

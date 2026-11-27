@@ -66,7 +66,7 @@ make import source=/path/to/file.md kind=essay \
   slug=property-is-command
 ```
 
-The default status is `imported`.
+The default status is `imported`. A single file’s first Markdown H1 supplies the title when there is no explicit title. The source bytes are preserved. The importer records the local creation date and leaves publication and revision dates for editorial review.
 
 Use `imported` for writing brought in from another source before it has been reviewed. Use `draft` for new writing actively authored inside this repo.
 
@@ -75,8 +75,10 @@ Use `imported` for writing brought in from another source before it has been rev
 - Existing content files are never overwritten.
 - Existing manifests are never overwritten.
 - Slug collisions fail clearly.
-- Non-Markdown files are skipped and reported.
+- Non-Markdown files are skipped and reported. Generated import reports are ignored by Git.
+- The importer rejects input from another Git checkout. Use the release-bundle command for repository handoffs.
+- Imported writing starts in a non-public status. Preserve the private original outside this public repository.
 - Imported publications are excluded from normal public builds because only `published` appears publicly.
 - Imported publications appear in local preview builds with `INCLUDE_DRAFTS=1`, `make site-drafts`, or `make build-drafts`.
 
-After a real import, the script runs the existing publication validation logic.
+A real import validates the new catalogue state. Failed validation rolls back the files created by the import.

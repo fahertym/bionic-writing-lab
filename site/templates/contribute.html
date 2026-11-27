@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<article class="publication">
+  <header class="publication-header">
+    <h1>Contribute</h1>
+  </header>
+  <div class="body-copy">
+    <p>Bionic Writing Lab makes room for independent thought and literary experiment. A short argument, a poem, a dialogue, or a longer essay can all belong here.</p>
+
+    <h2>Editorial review</h2>
+    <p>Review starts with the work and the writer’s intent. The editor and contributor agree on revisions, attribution, rights, and any disclosure about how the work was made before it is published.</p>
+
+    {% if site.contribution_url %}
+    <p><a href="{{ site.contribution_url }}">Contact the editor to propose a piece</a>. A short introduction and a description of the work are enough to start.</p>
+    {% else %}
+    <p>Submissions are currently closed.</p>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

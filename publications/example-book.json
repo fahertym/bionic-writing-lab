@@ -53,6 +53,11 @@
       "note": "Shape only. Price, ISBN, publisher and distributor are real decisions and stay empty until they are made."
     }
   ],
-  "cover": "/assets/example-cover.svg",
+  "artwork": {
+    "src": "example-cover.webp",
+    "alt": "Example Book on a dark green cover",
+    "width": 400,
+    "height": 600
+  },
   "temperature": "warm"
 }

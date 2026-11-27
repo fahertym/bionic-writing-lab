@@ -235,7 +235,7 @@ class IngestTests(unittest.TestCase):
 
         preview = run_script(self.repo, "build_site.py", env={"INCLUDE_DRAFTS": "1"})
         self.assertEqual(preview.returncode, 0, preview.stdout + preview.stderr)
-        page = self.repo / "dist" / "site" / "books" / "sample-book" / "index.html"
+        page = self.repo / "dist" / "preview" / "books" / "sample-book" / "index.html"
         self.assertTrue(page.is_file(), "draft preview should render the book")
         self.assertIn("A Sample Book", page.read_text(encoding="utf-8"))
 

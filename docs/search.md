@@ -8,21 +8,21 @@ The site build writes `dist/site/search-index.json`, and `/search/` loads that J
 
 Search index entries are generated only for publications visible in the current build.
 
-Each publication entry includes title, subtitle, description, author, kind, status, tags, route, URL, date, year, excerpt, section titles, visible concept IDs/titles, visible reading path IDs/titles, visible series and collection metadata, and visible relationship IDs.
+Each publication entry includes title, subtitle, description, author, structural kind, literary form, status, tags, route, URL, date, year, excerpt, section titles, visible concept IDs/titles, visible reading path IDs/titles, visible series and collection metadata, and visible relationship IDs.
 
 Public builds include only public metadata. If a public publication references a draft/private concept, path, or relationship target, that hidden target is omitted from the public search index.
 
 ## Facets
 
-The search page currently exposes these filters:
+Search offers these filters when they help distinguish available works:
 
-- kind
-- tag
+- format
+- subject
 - year
 - concept
 - reading path
 
-Text search still searches titles, descriptions, tags, concepts, reading paths, relationship IDs, body excerpts, dates, routes, and author metadata.
+Multiword search matches each term across titles, descriptions, tags, concepts, reading paths, relationship IDs, body excerpts, dates, routes, and author metadata.
 
 Filters combine with simple predictable rules:
 

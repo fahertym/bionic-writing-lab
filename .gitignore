@@ -1,5 +1,8 @@
 dist/site/
+dist/preview/
 dist/build/
+reports/imports/
+reports/releases/
 __pycache__/
 *.py[cod]
 .pytest_cache/

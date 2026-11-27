@@ -36,7 +36,7 @@ The build scripts use manifests to:
 - preserve section-level structure for multi-file publications
 - add standalone section pages and previous/next reading links for multi-file publications
 - export Markdown and optional pandoc-based downloads into `dist/site/downloads/`
-- generate machine-readable indexes in `dist/site/publications.json` and `dist/site/feed.json`
+- generate a catalogue, static search data, RSS, JSON Feed, and a sitemap
 - add canonical, Open Graph, and social preview metadata from site and publication config
 
 The publication schema lives at `schema/publication.schema.json`.
@@ -112,13 +112,11 @@ make site-drafts
 make build-drafts
 ```
 
-Preview mode includes all statuses, including `private`, and marks non-published pages with status badges. See [docs/publication-lifecycle.md](/home/matt/docs/bionic-writing-lab/docs/publication-lifecycle.md) for the recommended `draft/imported -> review -> published -> archived/superseded/private` workflow.
+Preview mode writes to `dist/preview/` and includes all statuses, including `private`. It marks the entire preview and labels individual non-published works. Source committed to this public Git repository is world-readable at every status. See [docs/publication-lifecycle.md](/home/matt/docs/bionic-writing-lab/docs/publication-lifecycle.md) for the recommended `draft/imported -> review -> published -> archived/superseded/private` workflow.
 
 ## Public Site Identity
 
-The public site is framed as Matt Faherty's writing home: a reading-first place for essays, fragments, pamphlets, fiction, and longer work. Site-level identity lives in `site/site.json`, with homepage and About page templates under `site/templates/`.
-
-The lab should not adopt any external publishing model wholesale. It is not a Substack clone, WordPress blog, Medium publication, GitBook/doc site, portfolio, startup page, or generic feed. See [docs/identity-and-design.md](/home/matt/docs/bionic-writing-lab/docs/identity-and-design.md) for the durable identity and design doctrine, and [docs/public-site.md](/home/matt/docs/bionic-writing-lab/docs/public-site.md) for the small public-site surface area.
+Bionic Writing Lab is an independent literary and intellectual publication founded by Matt Faherty. The homepage leads with the work and the Writing catalogue adds routes into forms and ideas as material becomes public. See [Public Site](docs/public-site.md) for bylines, artwork, presentation, and contribution policy.
 
 ## Reading Paths
 
@@ -148,7 +146,7 @@ Relationships are distinct from other organization layers: `kind` is form, `tag`
 
 ## Import Existing Markdown
 
-Use the import pipeline as a safe loading dock for existing Markdown files and folders. Imports copy Markdown into `content/`, create a manifest in `publications/`, mark the publication as `imported` by default, and write a report under `reports/imports/`.
+Use the import pipeline for a selected, cleared Markdown file or folder. Work from another Git checkout uses release-bundle ingestion. Imports copy Markdown into `content/`, create a manifest in `publications/`, mark the publication as `imported` by default, and write a report under `reports/imports/`.
 
 Preview first:
 
@@ -289,6 +287,8 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
+Pandoc, XeLaTeX, and DejaVu Serif are required to verify requested document exports. The release workflow installs them.
+
 Run the full local build:
 
 ```bash
@@ -312,8 +312,7 @@ make test
 ```
 
 Tests use Python's standard-library `unittest`, so there is no extra dependency.
-They cover the release-bundle contract, ingestion and reconciliation, and the
-edition model, against synthetic fixtures in a throwaway repository.
+They exercise release bundles, publishing boundaries, bylines, artwork, footnotes, poetry, and the edition model against synthetic fixtures. For browser and visual review, see [Editorial Renaissance](docs/editorial-renaissance.md).
 
 ## Serve Locally
 
@@ -321,7 +320,13 @@ edition model, against synthetic fixtures in a throwaway repository.
 make serve
 ```
 
-This serves `dist/site/` with Python's built-in HTTP server. Open `http://localhost:8000/`.
+This serves the built public output on loopback at `http://127.0.0.1:8000/`. Use the local preview for editorial work.
+
+```bash
+make preview id=your-publication-slug
+```
+
+The preview rebuilds `dist/preview/` when Markdown or metadata changes. Add `with_downloads=1` to regenerate downloads from reviewed sources.
 
 ## Publish A Piece
 
@@ -345,39 +350,17 @@ make build
 make smoke
 ```
 
-## Cloudflare Pages Deployment
+## Release to GitHub Pages
 
-Bionic Writing Lab v1 is designed to deploy as a static Cloudflare Pages site from the Git repository.
+`.github/workflows/publish-site.yml` builds and deploys on `main`. Its build job also requires the `main` ref for manual runs. It verifies the public artifact before uploading `dist/site/`. `.github/workflows/quality.yml` runs pull request checks without deploying.
 
-Expected Pages settings:
-
-- Framework preset: none or static site
-- Build command: `make build`
-- Build output directory: `dist/site`
-- Production branch: `main`
-- Canonical custom domain: `bionicwritinglab.com`
-- Optional `www.bionicwritinglab.com`: redirect or alias to the canonical domain
-
-The generated `dist/site/` directory is intentionally ignored by git. Cloudflare Pages should build it during deployment from the committed Markdown, manifests, templates, scripts, and static assets.
-
-## GitHub Pages Workflow
-
-`.github/workflows/publish-site.yml` is the single authoritative production
-deployment. On a push to `main` it installs dependencies, runs the tests,
-validates every manifest, builds the full public artifact including downloads,
-smoke-checks it, and only then uploads and deploys. Nothing that fails an earlier
-step reaches Pages.
-
-`.github/workflows/quality.yml` runs the same tests, validation, build, and smoke
-check on pull requests, and deploys nothing.
-
-Only one workflow uses the `pages` concurrency group, so deploys do not race.
+Before an approved release, run `make test build smoke` on the proposed revision and review its public output and publication statuses. Merging to `main` triggers production. After release, check the Pages run, canonical routes, feeds, and downloads at the configured domain. GitHub Pages is the configured host. Earlier Cloudflare documentation describes a historical option.
 
 ## How Downloads Work
 
 Every downloadable publication gets a Markdown download in `dist/site/downloads/`.
 
-If `pandoc` is available and the manifest requests `pdf`, `epub`, or `docx`, those formats are generated too. If `pandoc` is missing, the downloads step prints a clear warning and continues instead of failing the whole build.
+The full build generates requested PDF, EPUB, and DOCX files. Missing tools or failures are reported during generation. The release smoke check requires every requested public download. The generic PDF uses XeLaTeX and DejaVu Serif for Unicode text.
 
 Pandoc exports use small kind-aware defaults in `site/pandoc/defaults/` for books, collections, essays, pamphlets, poems, and series. See [docs/downloads.md](/home/matt/docs/bionic-writing-lab/docs/downloads.md).
 
@@ -386,7 +369,8 @@ Pandoc exports use small kind-aware defaults in `site/pandoc/defaults/` for book
 The site build also writes:
 
 - `dist/site/publications.json` for later search/index work
-- `dist/site/feed.json` as a JSON feed of recent publications
+- `dist/site/feed.json` as JSON Feed 1.1 and `dist/site/rss.xml` as RSS 2.0
+- `dist/site/sitemap.xml` and `dist/site/robots.txt` for public discovery
 - `dist/site/search-index.json` for the static client-side search page at `/search/`
 
 The `/search/` page uses plain browser-side JavaScript to load and filter `search-index.json`. If JavaScript is unavailable, the page still points readers directly at the raw index file.

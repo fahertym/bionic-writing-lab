@@ -1,37 +1,16 @@
 # Bionic Writing Lab as the Writing Forge
 
-This repo is now the single place to **write, publish, and deploy** — one forge for
-every kind of writing. This note explains the model, how the Villain book moves in,
-and the day-to-day commands.
+Bionic Writing Lab holds cleared publishing masters in Markdown. The catalogue in `publications/` controls editorial presentation, status, and routes. Manuscript projects can keep their own writing and print workflows and deliver a release bundle when ready.
 
-Run everything below from the repo root with the virtualenv active:
+## Editorial workflow
 
-```bash
-source .venv/bin/activate    # uses the Jinja2 + Markdown deps already installed
-```
+1. Capture the conversation or research in its original workspace. Keep raw dialogue, private notes, and sensitive source information outside this public repository.
+2. Extract a standalone piece. Keep its natural length and form. Ask which facts need verification, who supplied the words, and whether quoted material or artwork is cleared.
+3. Start with `make new kind=fragment title="A title"`, or use `make import source=/path/to/cleared.md kind=fragment dry_run=1` for a loose Markdown extract. A work from another checkout comes through `make ingest-release`.
+4. Review the title, description, byline, and any concepts or relationships in the manifest. Preview by ID with `make preview id=a-title`. Work explicitly with `review` when the draft is ready for an editorial decision.
+5. After approval, set `status` to `published` and record the real release date where known. Run `make test build smoke` and inspect the public page. A release of the site still requires the owner’s approval.
 
----
-
-## The model
-
-- **Bionic = the forge.** Markdown in `content/` is canonical. Each piece has a
-  manifest in `publications/*.json`. `build_site.py` renders the whole site to
-  `dist/site`, and GitHub Pages publishes it on push.
-- **Villain repo = left untouched for now.** Its `villain_cli`/Makefile build is
-  *not* adopted — Bionic's `build_site.py` is the canonical publisher, and pulling a
-  book-only build in would duplicate a weaker one. The book's *content* moves here;
-  the old repo stays as origin/history until you decide its fate.
-- **What we did adopt** from Villain are the authoring ergonomics Bionic lacked:
-  a live preview server and a word-count/progress tool (below).
-
-### Drafts vs. published
-
-`status: "draft"` keeps a publication **out of the public build** but visible in
-local preview. When the book is finished, change its manifest to
-`"status": "published"` and the next deploy puts it live. Nothing unfinished ships
-by accident.
-
----
+The live preview updates the rendered web page after source changes. Full preview exports are available with `make build-drafts`. Keep `dist/preview/` local. Although only published work appears in `dist/site/`, all committed files remain readable from the repository.
 
 ## Moving the Villain book in
 
@@ -68,7 +47,7 @@ it is a deliberate step afterwards.
 
 | Task | Command |
 | --- | --- |
-| Live preview while writing (drafts visible) | `python scripts/preview.py` |
+| Live preview while writing (drafts visible) | `make preview id=publication-slug` |
 | Preview exactly what ships publicly | `python scripts/preview.py --public` |
 | Word counts + progress to target for everything | `python scripts/stats.py` |
 | Progress on just the book | `python scripts/stats.py --publication villain-in-the-verse` |
@@ -84,18 +63,4 @@ turns it into a `47k of 80k` progress bar.
 
 ## Deploying (GitHub Pages)
 
-A workflow at `.github/workflows/publish-site.yml` validates the manifests, runs
-`make build`, smoke-checks the artifact, and publishes `dist/site` to Pages on
-every push to `main`. One-time setup:
-
-1. GitHub repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-2. `site/site.json` `base_url` is `https://bionicwritinglab.com`, so the build emits
-   a `CNAME`. Point that domain's DNS at GitHub Pages and set it as the custom domain
-   under Settings → Pages.
-3. Push to `main`. The Actions run builds and deploys.
-
-**Switching to Cloudflare Pages later:** the deployable artifact is always
-`dist/site/`. In Cloudflare Pages, set build command `make build` and output
-directory `dist/site`. No code changes needed. Use `make build` rather than
-`build_site.py` alone, so downloads are generated and manifests are validated
-before anything ships.
+GitHub Pages serves the generated `dist/site/` artifact. The publish workflow runs on `main` and verifies the public build before uploading it. Use the [release procedure](../README.md#release-to-github-pages) for an approved deployment. Earlier Cloudflare settings describe a hosting option from the project’s prior development.
