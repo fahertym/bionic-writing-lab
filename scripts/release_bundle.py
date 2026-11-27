@@ -80,6 +80,10 @@ PUBLISHER_OWNED_FIELDS = (
     "updated",
     "relationships",
     "cover",
+    "artwork",
+    "social_image",
+    "author_ids",
+    "form",
     "collection",
     "series",
     "members",
@@ -137,6 +141,8 @@ def _check_relative(entry: str, label: str) -> Path:
 
 
 def _load_json_object(path: Path) -> Dict[str, Any]:
+    if path.is_symlink():
+        raise BundleError(f"{path.name}: symlinks are not allowed")
     try:
         loaded = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
@@ -164,6 +170,10 @@ def read_bundle(source: Path) -> Dict[str, Any]:
         raise BundleError(
             f"{provenance_path}: missing required provenance field(s): {', '.join(missing_provenance)}"
         )
+    lifecycle = provenance.get("lifecycle")
+    if not isinstance(lifecycle, dict) or type(lifecycle.get("releaseable")) is not bool:
+        raise BundleError(f"{provenance_path.name}: lifecycle.releaseable must be true or false")
+    releaseable = lifecycle["releaseable"]
 
     notes: List[str] = []
 
@@ -190,6 +200,8 @@ def read_bundle(source: Path) -> Dict[str, Any]:
         raise BundleError(
             f"{manifest_path}: status '{status}' is not one of: {', '.join(SUPPORTED_STATUSES)}"
         )
+    if status in PUBLIC_STATUSES and not releaseable:
+        raise BundleError("a published bundle must declare lifecycle.releaseable: true")
 
     formats = manifest.get("output_formats") or []
     if not isinstance(formats, list) or not formats:
@@ -202,12 +214,17 @@ def read_bundle(source: Path) -> Dict[str, Any]:
             )
 
     content_root = root / BUNDLE_CONTENT_DIR
+    if content_root.is_symlink():
+        raise BundleError(f"{BUNDLE_CONTENT_DIR}/ must not be a symlink")
     if not content_root.is_dir():
         raise BundleError(f"{root}: bundle has no {BUNDLE_CONTENT_DIR}/ directory")
 
+    entries = list(content_root.rglob("*"))
+    if any(path.is_symlink() for path in entries):
+        raise BundleError(f"{BUNDLE_CONTENT_DIR}/ must not contain symlinks")
     present = sorted(
         path.relative_to(content_root).as_posix()
-        for path in content_root.rglob("*")
+        for path in entries
         if path.is_file()
     )
     markdown_present = [name for name in present if name.lower().endswith(".md")]
@@ -267,7 +284,7 @@ def read_bundle(source: Path) -> Dict[str, Any]:
         "skipped": skipped,
         "notes": notes,
         "content_sha256": content_digest(content_root, ordered),
-        "releaseable": bool((provenance.get("lifecycle") or {}).get("releaseable", False)),
+        "releaseable": releaseable,
     }
 
 
@@ -363,7 +380,7 @@ def reconcile(
         merged[field] = incoming[field]
 
     for field in PUBLISHER_OWNED_FIELDS:
-        if field in current and current[field] not in (None, "", [], {}):
+        if field in current:
             if field in incoming and incoming[field] != current[field]:
                 preserved.append(field)
             continue
@@ -374,7 +391,7 @@ def reconcile(
     for control_field in ("rights", "provenance"):
         merged.pop(control_field, None)
 
-    status, clamp_note = clamp_status(incoming["status"], allow_publish)
+    status, clamp_note = clamp_status(incoming["status"], allow_publish and bundle["releaseable"])
     if current.get("status") not in (None, status):
         replaced.append("status")
     merged["status"] = status
@@ -389,7 +406,7 @@ def reconcile(
         merged["sources"] = list(bundle["sources"])
 
     merged.setdefault("web_route", f"/{section}/{slug}/")
-    if not merged.get("description"):
+    if "description" not in merged:
         merged["description"] = incoming.get("description") or incoming.get("subtitle") or incoming["title"]
 
     notes = [f"{field}: replaced from the bundle" for field in replaced]
@@ -439,6 +456,8 @@ def plan_content_sync(bundle: Dict[str, Any], kind: str, slug: str) -> Dict[str,
     to Markdown only. Nothing outside that directory is ever considered.
     """
     destination = content_target(kind, slug)
+    if destination.resolve() != destination:
+        raise BundleError("the local content destination must not use symlinks")
     content_root = bundle["content_root"]
     copies: List[Tuple[Path, Path]] = []
 
@@ -455,6 +474,8 @@ def plan_content_sync(bundle: Dict[str, Any], kind: str, slug: str) -> Dict[str,
         )
 
     incoming_targets = {target for _, target in copies}
+    if any(path.resolve() != path for path in incoming_targets | set(existing_files)):
+        raise BundleError("local content paths must not use symlinks")
     added = [target for _, target in copies if not target.exists()]
     replaced = [target for _, target in copies if target.exists()]
     stale = [path for path in existing_files if path not in incoming_targets]

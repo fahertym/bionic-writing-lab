@@ -66,6 +66,16 @@ class BundlePreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(BundleError, "may not traverse upward"):
             read_bundle(package)
 
+    def test_bundle_source_symlink_fails(self) -> None:
+        package = make_bundle(self.tmp)
+        outside = self.tmp / "external.md"
+        outside.write_text("A file outside the bundle.", encoding="utf-8")
+        chapter = package / "content/00-open.md"
+        chapter.unlink()
+        chapter.symlink_to(outside)
+        with self.assertRaisesRegex(BundleError, "must not contain symlinks"):
+            read_bundle(package)
+
     def test_absolute_source_path_fails(self) -> None:
         package = make_bundle(self.tmp, sources=["/etc/passwd"])
         with self.assertRaisesRegex(BundleError, "absolute paths are not allowed"):
@@ -149,6 +159,16 @@ class ReconcileTests(unittest.TestCase):
         self.assertIn("description", preserved)
         self.assertIn("tags", preserved)
 
+    def test_deliberately_empty_catalogue_fields_survive_reingest(self) -> None:
+        bundle = read_bundle(make_bundle(
+            self.tmp, slug="new-cover",
+            manifest_overrides={"cover": "/assets/new.jpg", "relationships": {"related": ["elsewhere"]}},
+        ))
+        catalogue = {"tags": [], "cover": "", "relationships": {}}
+        merged, _, preserved = reconcile(bundle, catalogue)
+        self.assertEqual({field: merged[field] for field in catalogue}, catalogue)
+        self.assertEqual(set(preserved), set(catalogue))
+
     def test_writing_workspace_fields_are_replaced(self) -> None:
         catalogue = {"title": "An Old Title", "sources": ["stale.md"], "subtitle": "Old sub"}
         merged, notes, _ = reconcile(self.bundle, catalogue)
@@ -175,6 +195,11 @@ class ReconcileTests(unittest.TestCase):
         merged, _, _ = reconcile(bundle, {}, allow_publish=True)
         self.assertEqual(merged["status"], "draft")
         self.assertNotIn(merged["status"], release_bundle.PUBLIC_STATUSES)
+
+    def test_conflicting_published_status_and_release_gate_is_rejected(self) -> None:
+        package = make_bundle(self.tmp, slug="blocked", status="published", releaseable=False)
+        with self.assertRaisesRegex(BundleError, "published bundle must declare"):
+            read_bundle(package)
 
 
 if __name__ == "__main__":

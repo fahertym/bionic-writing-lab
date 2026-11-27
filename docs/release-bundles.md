@@ -72,7 +72,7 @@ catalogue work destroyed by a command that reports success.
 | Owner | Fields | On re-ingest |
 |---|---|---|
 | Writing workspace | `id`, `kind`, `slug`, `title`, `subtitle`, `author`, `source`, `sources`, `output_formats`, `downloadable` | replaced |
-| Publishing layer | `description`, `tags`, `order`, `date`, `updated`, `relationships`, `cover`, `collection`, `series`, `members`, `editions`, `target_words`, `web_route` | preserved |
+| Publishing layer | `description`, `tags`, `order`, `date`, `updated`, `relationships`, `cover`, `artwork`, `social_image`, `author_ids`, `form`, `collection`, `series`, `members`, `editions`, `target_words`, `web_route` | preserved |
 | Negotiated | `status` | see the gates below |
 
 A bundle may name a `description`; it is used only when the catalogue has none.
@@ -171,3 +171,5 @@ manifest from command-line flags. That is the right tool for a file with no
 publishing history. It is the wrong tool here: a bundle brings its own manifest,
 and a flag-derived one would overwrite catalogue work with generated
 placeholders. The two paths stay separate on purpose.
+
+Catalogue field ownership follows key presence, including explicitly empty fields. A bundle declaring a published status must report a boolean `lifecycle.releaseable: true`. Bundle content paths are relative and symlink-free.
