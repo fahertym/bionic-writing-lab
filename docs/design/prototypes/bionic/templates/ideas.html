@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Ideas{% endblock %}
+{% block body_class %}ideas-page state-{{ state }}{% endblock %}
+{% block main %}
+<section class="cat-head">
+  <div class="shell">
+    <h1 class="h-page">Ideas</h1>
+    <p class="page-intro">{% if state == "sparse" %}The ideas the first published essay is built on. Each will gather more writing as it is published.{% else %}Concepts that connect the writing. Every link on this page is a real relationship recorded in a publication's manifest.{% endif %}</p>
+  </div>
+</section>
+<section class="ideas-body">
+  <div class="shell ideas-layout">
+    {# The index is the primary interface: complete, linear, works without
+       script or sight of the map. #}
+    <div class="idx">
+      <h2 class="sec-h">Index <span class="body-s">{{ concepts|length }} concepts</span></h2>
+      <dl class="idx-list">
+        {% for c in concepts %}
+        <div class="idx-item" id="{{ c.slug }}" data-concept="{{ c.slug }}">
+          <dt>{{ c.name }}{% if c.fixture %} <span class="fx">Fixture</span>{% endif %}</dt>
+          {% if c.definition %}<dd class="idx-def">{{ c.definition }}</dd>{% endif %}
+          <dd class="idx-works">
+            {% for wid in c.works %}{% set w = works[wid] %}<a href="{{ m.href(w) }}" data-work="{{ wid }}">{{ w.title }}</a><span class="body-s"> {{ w.kind|lower }}</span>{% if not loop.last %}<br>{% endif %}{% endfor %}
+          </dd>
+        </div>
+        {% endfor %}
+      </dl>
+    </div>
+    {% if state == "populated" %}
+    <p class="map-narrow">The map of connections needs a wider screen. Everything it shows is in the index.</p>
+    {# The map is optional and secondary: drawn only from the same edges as the
+       index, focusable, and it highlights a concept's links on hover or focus. #}
+    <figure class="map" aria-labelledby="map-cap">
+      <svg viewBox="0 0 {{ cmap.w }} {{ cmap.h }}" role="group" aria-label="Map of concepts and the works they connect. The same links are listed in the index.">
+        <g class="edges" aria-hidden="true">
+          {% for e in cmap.edges %}{% set a = cmap.nodes[e.from] %}{% set b = cmap.nodes[e.to] %}
+          <line x1="{{ a.x|round(1) }}" y1="{{ a.y|round(1) }}" x2="{{ b.x|round(1) }}" y2="{{ b.y|round(1) }}" data-concept="{{ e.from }}" data-work="{{ e.to }}"/>
+          {% endfor %}
+        </g>
+        {% for wid, n in cmap.nodes.items() if n.kind == "work" %}{% set w = works[wid] %}
+        <a href="{{ m.href(w) }}" class="node node-work{% if w.real %} is-real{% endif %}" data-work="{{ wid }}">
+          <circle cx="{{ n.x|round(1) }}" cy="{{ n.y|round(1) }}" r="{{ 11 if w.real else 7 }}"/>
+          <text x="{{ n.x|round(1) }}" y="{{ (n.y + (28 if n.below else -18))|round(1) }}" text-anchor="middle">{{ w.title|truncate(24, True, "…") }}</text>
+        </a>
+        {% endfor %}
+        {% for c in concepts %}{% set n = cmap.nodes[c.slug] %}
+        <a href="#{{ c.slug }}" class="node node-concept" data-concept="{{ c.slug }}">
+          <rect x="{{ (n.x - 6)|round(1) }}" y="{{ (n.y - 6)|round(1) }}" width="12" height="12"/>
+          <text x="{{ n.x|round(1) }}" y="{{ (n.y + (30 if n.y >= cmap.h/2 else -18))|round(1) }}" text-anchor="middle">{{ c.name }}</text>
+        </a>
+        {% endfor %}
+      </svg>
+      <figcaption id="map-cap">Squares are concepts, circles are works. The large circle is published. Hover or focus a concept to trace its links.</figcaption>
+    </figure>
+    {% else %}
+    <aside class="map-empty">
+      <p class="kicker">Map</p>
+      <p>A map of connections appears here once several published works share ideas. With one essay, the index says everything a map could.</p>
+    </aside>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

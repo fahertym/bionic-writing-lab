@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}{{ work.title }}{% endblock %}
+{% block body_class %}reading fragment-page treat-{{ work.treatment }}{% endblock %}
+{% block main %}
+{# The treatment is authored per work (fixtures.json: treatment). Quiet gives
+   one thought a room of its own; analytic is typography-led argument. Any
+   emphasis is authored (fixtures.json: emphasis) and matched as an exact
+   phrase, never inferred from paragraph position. #}
+<article class="frag shell">
+  <header class="frag-head">
+    <p class="kicker"><a href="writing.html">Fragment</a>{{ m.fx(work) }}</p>
+    <h1 class="frag-title">{{ work.title }}</h1>
+  </header>
+  <div class="frag-text">
+    {% for p in work.paragraphs %}<p>{{ p | safe }}</p>{% endfor %}
+  </div>
+  {% if work.concepts %}
+  <footer class="frag-rel">
+    <p>Part of {% for c in work.concepts %}<a href="ideas.html#{{ c|replace(' ', '-') }}">{{ c }}</a>{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}.</p>
+  </footer>
+  {% endif %}
+  {% if work.treatment == "analytic" %}
+  <p class="authored-note">Prototype note: the bold phrase is authored emphasis set in fixture data, not chosen by its position.</p>
+  {% endif %}
+</article>
+{% endblock %}

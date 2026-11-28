@@ -1,0 +1,56 @@
+{% extends "layout.html" %}{% set title = c.site.title %}
+{% import "proto.html" as p %}{% import "art.html" as art %}
+{% block main %}
+<section class="hero" aria-labelledby="lead-t">
+  <div class="hero-num" aria-hidden="true">01</div>
+  <div class="hero-copy">
+    <p class="label">Lead essay <span>{{ c.lead.reading }}</span> <span>{{ c.lead.date }}</span></p>
+    <h1 id="lead-t"><a href="essay.html">You are not tired because you are <span class="hit">weak</span></a></h1>
+    <p class="dek">{{ c.lead.subtitle }}.</p>
+    <a class="cta" href="essay.html">Read it →</a>
+  </div>
+  {{ art.never_up() }}
+</section>
+
+<section class="slab" aria-label="Quote">
+  <blockquote>
+    <p>{{ c.quotes[0].text }}</p>
+    <footer class="mono">From <a href="essay.html">{{ c.quotes[0].from }}</a></footer>
+  </blockquote>
+</section>
+
+<section class="broadsheet" aria-label="Short works">
+  <article class="col col-type">
+    <p class="label">Note <span>{{ c.second.reading }}</span> <span>type only</span></p>
+    <h2><a href="#">Start Here</a></h2>
+    <p class="col-big">Bionic does not mean artificial. It means assisted.</p>
+    <p class="col-small">The work is still human. The machinery is just better.</p>
+  </article>
+  <a class="col col-frag" href="fragment.html">
+    <p class="label">Fragment {{ p.fixture() }}</p>
+    <p class="col-big">{{ c.fixtures[0].dek }}</p>
+    <p class="col-small">Example Dense Fragment →</p>
+  </a>
+  <a class="col col-frag2" href="#">
+    <p class="label">Fragment {{ p.fixture() }}</p>
+    <p class="col-mid">{{ c.fixtures[1].dek }}</p>
+  </a>
+</section>
+
+<div class="band" aria-label="Quote"><p>{{ c.quotes[1].text }}</p></div>
+
+<section class="index" aria-labelledby="idx-t">
+  <h2 id="idx-t" class="index-h">Contents</h2>
+  <ol>
+    <li><span class="n">01</span><span class="k">Essay</span><a href="essay.html">{{ c.lead.title }}</a></li>
+    <li><span class="n">02</span><span class="k">Note</span><a href="#">{{ c.second.title }}</a></li>
+    {% for f in c.fixtures[2:] %}
+    <li><span class="n">0{{ loop.index + 2 }}</span><span class="k">{{ f.kind }}</span><a href="#">{{ f.title }} {{ p.fixture() }}</a></li>
+    {% endfor %}
+  </ol>
+  <div class="index-ideas">
+    <p class="label">Ideas</p>
+    <ul>{% for k in c.lead.concepts %}<li><a href="#">{{ k }}</a></li>{% endfor %}</ul>
+  </div>
+</section>
+{% endblock %}

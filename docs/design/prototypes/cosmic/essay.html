@@ -1,0 +1,23 @@
+{% extends "layout.html" %}{% set title = c.lead.title %}
+{% block main %}
+<article class="essay">
+  <header class="essay-head">
+    <p class="eyebrow">{{ c.lead.kind }} · {{ c.lead.reading }} read · {{ c.lead.date }}</p>
+    <h1>You Are Not Tired Because You Are <em>Weak</em></h1>
+    <p class="dek">{{ c.lead.subtitle }}</p>
+    <p class="byline">by <a href="#">{{ c.lead.author }}</a></p>
+    <ul class="concept-pills" aria-label="Concepts">
+      {% for k in c.lead.concepts %}<li><a href="#">{{ k }}</a></li>{% endfor %}
+    </ul>
+  </header>
+  <div class="essay-body">
+    {% for s in c.lead.sections %}
+    <section{% if loop.first %} class="first"{% endif %}>
+      <h2>{{ s.heading }}</h2>
+      {{ s.html | safe }}
+    </section>
+    {% endfor %}
+    <p class="cont mono">Excerpt · the first two sections, shown for the prototype</p>
+  </div>
+</article>
+{% endblock %}

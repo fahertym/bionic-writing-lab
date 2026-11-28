@@ -1,0 +1,142 @@
+{
+ "_note": "Authored presentation fields for the Bionic Editorial prototype. Real works are read from their published sources; every other work is an existing repo fixture (publications/example-*.json or tests/fixtures) and is labelled on every page. treatment, accent, emphasis and artwork are what an editor would author in a manifest. Nothing is emphasised by paragraph position.",
+ "real": [
+  {
+   "id": "you-are-not-tired-because-you-are-weak",
+   "manifest": "publications/you-are-not-tired-because-you-are-weak.json",
+   "kind": "Essay",
+   "reading": "32 min",
+   "date": "24 May 2026",
+   "accent": "signal"
+  },
+  {
+   "id": "bionic-writing-lab-start-here",
+   "manifest": "publications/bionic-writing-lab-start-here.json",
+   "kind": "Essay",
+   "reading": "1 min",
+   "date": "2026",
+   "accent": "signal",
+   "statement": "Bionic does not mean artificial. It means assisted."
+  }
+ ],
+ "quotes": [
+  {
+   "text": "A lie that keeps you blaming yourself is not a mistake. It is infrastructure.",
+   "work": "you-are-not-tired-because-you-are-weak"
+  },
+  {
+   "text": "They need you looking down and sideways, never up.",
+   "work": "you-are-not-tired-because-you-are-weak"
+  }
+ ],
+ "fixtures": [
+  {
+   "id": "example-collection",
+   "manifest": "publications/example-collection.json",
+   "kind": "Collection",
+   "accent": "amber",
+   "artwork": {
+    "src": "art/sea-door.svg",
+    "title": "The Door in the Sea",
+    "credit": "Prototype artwork for this design study",
+    "shape": "landscape",
+    "alt": "an open door stands alone in a shallow sea at dawn; through it, a different, brighter sky."
+   }
+  },
+  {
+   "id": "example-poem",
+   "manifest": "publications/example-poem.json",
+   "source": "content/poems/example-poem.md",
+   "kind": "Poem",
+   "accent": "violet",
+   "treatment": "speculative",
+   "artwork": {
+    "src": "art/weather.svg",
+    "title": "Weather Over Source",
+    "credit": "Prototype artwork for this design study",
+    "shape": "portrait",
+    "alt": "an abstract painting of drifting violet, cyan and coral weather over a dark field, with a thin bright horizon."
+   }
+  },
+  {
+   "id": "example-pamphlet",
+   "manifest": "publications/example-pamphlet.json",
+   "kind": "Pamphlet",
+   "accent": "coral",
+   "artwork": {
+    "src": "art/ladders.svg",
+    "title": "Ladders to the Moon",
+    "credit": "Prototype artwork for this design study",
+    "shape": "portrait",
+    "alt": "cut-paper collage of many small ladders lashed together into one tower that reaches a coral moon."
+   }
+  },
+  {
+   "id": "example-book",
+   "manifest": "publications/example-book.json",
+   "source": "content/books/example-book",
+   "kind": "Book",
+   "accent": "signal"
+  },
+  {
+   "id": "example-dense-fragment",
+   "source": "tests/fixtures/fragments/example-dense-fragment.md",
+   "kind": "Fragment",
+   "title": "Example Dense Fragment",
+   "treatment": "analytic",
+   "emphasis": "who benefits from the injustice being boring",
+   "concepts": [
+    "coercion",
+    "systems",
+    "procedure"
+   ],
+   "excerpt": 2
+  },
+  {
+   "id": "example-minimal-fragment",
+   "source": "tests/fixtures/fragments/example-minimal-fragment.md",
+   "kind": "Fragment",
+   "title": "Example Minimal Fragment",
+   "treatment": "quiet",
+   "concepts": [
+    "institutions"
+   ]
+  },
+  {
+   "id": "example-essay",
+   "manifest": "publications/example-essay.json",
+   "kind": "Essay",
+   "concepts": [
+    "source and surface"
+   ]
+  },
+  {
+   "id": "example-fragment",
+   "manifest": "publications/example-fragment.json",
+   "kind": "Fragment",
+   "treatment": "quiet",
+   "concepts": [
+    "source and surface"
+   ]
+  },
+  {
+   "id": "example-series",
+   "manifest": "publications/example-series.json",
+   "kind": "Series"
+  },
+  {
+   "id": "example-post",
+   "manifest": "publications/example-post.json",
+   "kind": "Post"
+  }
+ ],
+ "fixture_concepts": {
+  "procedure": "Fixture definition. Rules that look like nobody's decision.",
+  "institutions": "Fixture definition. Bodies that outlive the people who built them.",
+  "source and surface": "Fixture definition. The difference between the writing and what is built from it."
+ },
+ "annotation_fixture": {
+  "anchor": "infrastructure",
+  "text": "Margin note (fixture). Shows where an authored note sits; not an editorial note on the essay."
+ }
+}

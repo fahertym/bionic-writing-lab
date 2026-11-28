@@ -1,0 +1,18 @@
+{% extends "layout.html" %}{% set title = c.fragment_page.title %}
+{% import "proto.html" as p %}
+{% block main %}
+<article class="fragment">
+  <p class="frag-side" aria-hidden="true">Fragment</p>
+  <div class="frag-main">
+    <p class="label">Fragment {{ p.fixture() }}</p>
+    <h1 class="frag-title">{{ c.fragment_page.title }}</h1>
+    <div class="frag-body">{{ c.fragment_page.html | safe }}</div>
+    <div class="frag-field">
+      <p class="label">Connects to</p>
+      <ul>{% for k in c.fragment_page.concepts %}<li><a href="#">{{ k }}</a></li>{% endfor %}</ul>
+      <p class="label">Near</p>
+      <ul>{% for n in c.fragment_page.near %}<li><a href="#">{{ n }}</a></li>{% endfor %}</ul>
+    </div>
+  </div>
+</article>
+{% endblock %}

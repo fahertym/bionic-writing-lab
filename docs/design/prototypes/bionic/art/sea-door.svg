@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="Prototype artwork: an open door stands alone in a shallow sea at dawn; through it, a different, brighter sky.">
+  <title>The Door in the Sea (prototype artwork)</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c1a3a"/>
+      <stop offset=".45" stop-color="#6b3f8f"/>
+      <stop offset=".72" stop-color="#e2667a"/>
+      <stop offset=".9" stop-color="#ffb35c"/>
+    </linearGradient>
+    <linearGradient id="through" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bff7ff"/>
+      <stop offset=".6" stop-color="#7fe8d0"/>
+      <stop offset="1" stop-color="#f4fff9"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff9b6b"/>
+      <stop offset=".25" stop-color="#7a3f78"/>
+      <stop offset="1" stop-color="#14122a"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff1c9"/>
+      <stop offset=".4" stop-color="#ffcf7a" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#ffb35c" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="paint" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .05" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0"/>
+    </filter>
+    <clipPath id="door"><rect x="742" y="318" width="150" height="300"/></clipPath>
+  </defs>
+  <g filter="url(#paint)">
+    <rect width="1600" height="640" fill="url(#sky)"/>
+    <circle cx="430" cy="600" r="260" fill="url(#sun)"/>
+    <g fill="#f4d3e6" opacity=".35">
+      <ellipse cx="1180" cy="210" rx="260" ry="26"/><ellipse cx="1060" cy="260" rx="180" ry="16"/><ellipse cx="300" cy="170" rx="220" ry="20"/>
+    </g>
+    <rect y="610" width="1600" height="390" fill="url(#sea)"/>
+    <g stroke="#ffd7a8" stroke-opacity=".45" stroke-width="3">
+      <path d="M120 660h260M520 700h340M980 672h220M300 760h420M900 790h380M80 860h300M640 900h500"/>
+    </g>
+  </g>
+  <rect x="742" y="318" width="150" height="300" fill="url(#through)"/>
+  <g clip-path="url(#door)" fill="#ffffff" opacity=".8">
+    <ellipse cx="800" cy="380" rx="70" ry="9"/><ellipse cx="850" cy="420" rx="40" ry="6"/>
+  </g>
+  <path d="M742 618 L700 648 V300 L742 318 Z" fill="#2a1838"/>
+  <rect x="728" y="304" width="178" height="16" fill="#1a1228"/>
+  <rect x="728" y="304" width="16" height="316" fill="#1a1228"/>
+  <rect x="890" y="304" width="16" height="316" fill="#1a1228"/>
+  <path d="M742 618 h150 l60 330 h-270z" fill="#bff7ff" opacity=".22"/>
+  <path d="M760 640 h110 l30 220 h-170z" fill="#e9fffb" opacity=".25"/>
+  <g fill="#120d1f"><circle cx="560" cy="600" r="9"/><path d="M553 610h14l3 40h-6l-1-14h-6l-1 14h-6z"/></g>
+  <rect width="1600" height="1000" filter="url(#grain)"/>
+</svg>

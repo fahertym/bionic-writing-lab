@@ -1,0 +1,35 @@
+{# Artwork study: "Horizon". A small human figure stands at the edge of an
+   eclipse whose corona is still widening: human scale held against something
+   vast and unfinished. Possibility, not nostalgia. #}
+{% macro horizon(cls="") -%}
+<svg class="horizon {{ cls }}" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="hz-t">
+  <title id="hz-t">A lone human figure stands on a dark horizon before a vast eclipse; violet and cyan light spills from behind the disc and rises into the sky.</title>
+  <defs>
+    <radialGradient id="corona" cx=".5" cy=".5" r=".5">
+      <stop offset=".42" stop-color="#22D3EE" stop-opacity=".9"/>
+      <stop offset=".5" stop-color="#8B5CF6" stop-opacity=".75"/>
+      <stop offset=".72" stop-color="#8B5CF6" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#08090D" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sky" cx=".5" cy=".95" r=".9">
+      <stop offset="0" stop-color="#2a1d5c"/>
+      <stop offset=".55" stop-color="#0f0e1c"/>
+      <stop offset="1" stop-color="#08090D"/>
+    </radialGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151821"/><stop offset="1" stop-color="#08090D"/></linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <g fill="#F4F5F7">
+    {% for i in range(70) %}<circle cx="{{ (i * 263) % 1600 }}" cy="{{ (i * 137) % 560 }}" r="{{ 0.6 + (i % 4) * 0.45 }}" opacity="{{ 0.25 + (i % 5) * 0.12 }}"/>{% endfor %}
+  </g>
+  <circle cx="1060" cy="520" r="520" fill="url(#corona)"/>
+  <circle cx="1060" cy="520" r="232" fill="#08090D"/>
+  <circle cx="1060" cy="520" r="232" fill="none" stroke="#22D3EE" stroke-opacity=".7" stroke-width="2"/>
+  <ellipse cx="1060" cy="520" rx="420" ry="70" fill="none" stroke="#B79CFF" stroke-opacity=".35" transform="rotate(-12 1060 520)"/>
+  <path d="M0 735 Q 800 690 1600 745 V900 H0Z" fill="url(#ground)"/>
+  <g fill="#08090D" stroke="#B79CFF" stroke-opacity=".5">
+    <circle cx="760" cy="652" r="9"/>
+    <path d="M752 664 h16 l4 46 h-6 l-2 -20 h-8 l-2 20 h-6z"/>
+  </g>
+</svg>
+{%- endmacro %}

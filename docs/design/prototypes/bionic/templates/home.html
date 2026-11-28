@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block body_class %}home state-{{ state }}{% endblock %}
+{% block main %}
+{% set W = works %}
+
+{# 1. The publication introduces itself through the writing: the lead essay,
+   set at poster scale in mixed case, with its actual opening lines. #}
+<section class="lead" aria-labelledby="lead-title">
+  <div class="shell lead-grid">
+    <p class="kicker"><a href="writing.html">{{ lead.kind }}</a> · {{ lead.reading }} · {{ lead.date }}</p>
+    <h1 id="lead-title" class="lead-title"><a href="essay-dark.html">{{ lead.title }}</a></h1>
+    <p class="lead-dek">{{ lead.subtitle }}</p>
+    <div class="lead-open">
+      {% for p in lead.opening %}<p>{{ p }}</p>{% endfor %}
+      <p class="more"><a href="essay-dark.html">Keep reading <span class="sr">{{ lead.title }}</span></a></p>
+    </div>
+  </div>
+</section>
+
+{% if state == "populated" %}
+{% set col = W["example-collection"] %}
+<section class="feature accent-{{ col.accent }}" aria-labelledby="col-title">
+  <div class="shell feature-grid">
+    {{ m.artwork(col.artwork, "feature-art") }}
+    <div class="feature-copy">
+      <p class="kicker">{{ col.kind }}{{ m.fx(col) }}</p>
+      <h2 id="col-title" class="h-display"><a href="{{ m.href(col) }}">{{ col.title }}</a></h2>
+      <p class="dek">{{ col.subtitle }}.</p>
+      <p class="body-s">{{ col.description }}</p>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# Typography-only work gets the same weight as illustrated work. #}
+{% set start = W["bionic-writing-lab-start-here"] %}
+<section class="statement" aria-labelledby="start-title">
+  <div class="shell statement-grid">
+    <p class="kicker"><a id="start-title" href="#{{ start.id }}">{{ start.title }}</a></p>
+    <p class="statement-text">{{ start.statement }}</p>
+    <div class="statement-body">
+      {% for p in start.paragraphs[:2] %}<p>{{ p | safe }}</p>{% endfor %}
+      <p class="more"><a href="#{{ start.id }}">Read the note <span class="sr">{{ start.title }}</span></a></p>
+    </div>
+  </div>
+</section>
+
+{% if state == "populated" %}
+<section class="fragments" aria-labelledby="frag-h">
+  <div class="shell">
+    <div class="sec-head"><h2 id="frag-h">Fragments</h2><p>Short works, finished on purpose.</p></div>
+    <div class="frag-grid">
+      {% set q = W["example-minimal-fragment"] %}
+      <a class="frag-card frag-quiet" href="{{ m.href(q) }}">
+        <span class="kicker">Fragment{{ m.fx(q) }}</span>
+        <span class="frag-line">{{ q.paragraphs[0] | striptags }}</span>
+      </a>
+      {% set a = W["example-dense-fragment"] %}
+      <a class="frag-card frag-analytic" href="{{ m.href(a) }}">
+        <span class="kicker">Fragment{{ m.fx(a) }}</span>
+        <span class="frag-arg">{{ a.paragraphs[1] | striptags | truncate(190) }}</span>
+        <span class="frag-end">{{ a.paragraphs[2] | safe }}</span>
+      </a>
+      {% set f = W["example-fragment"] %}
+      <a class="frag-card frag-plain" href="{{ m.href(f) }}">
+        <span class="kicker">Fragment{{ m.fx(f) }}</span>
+        <span class="frag-line-s">{{ f.paragraphs[0] | striptags }}</span>
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# Graphic register, borrowed from Radical Modernism: a real line, at scale,
+   on white. Chosen editorially; not derived from position in the essay. #}
+{% set qt = quotes[0] if state == "populated" else quotes[1] %}
+<section class="slab" aria-label="From {{ lead.title }}">
+  <div class="shell">
+    <blockquote>
+      <p>{{ qt.text }}</p>
+      <footer>From <a href="essay-dark.html">{{ lead.title }}</a></footer>
+    </blockquote>
+  </div>
+</section>
+
+{% if state == "populated" %}
+{% set poem = W["example-poem"] %}
+<section class="spec accent-{{ poem.accent }}" aria-labelledby="poem-h">
+  <div class="shell spec-grid">
+    {{ m.artwork(poem.artwork, "spec-art") }}
+    <div class="spec-copy">
+      <p class="kicker">{{ poem.kind }}{{ m.fx(poem) }}</p>
+      <h2 id="poem-h" class="h-quiet"><a href="poem.html">{{ poem.title }}</a></h2>
+      <div class="verse">{% for st in poem.stanzas %}<p>{% for l in st %}{{ l | safe }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>{% endfor %}</div>
+    </div>
+  </div>
+</section>
+
+<section class="shelf" aria-labelledby="shelf-h">
+  <div class="shell">
+    <div class="sec-head"><h2 id="shelf-h">Longer works</h2><p>Books, pamphlets and series, made to be read in more than one sitting.</p></div>
+    <div class="shelf-grid">
+      {% set b = W["example-book"] %}
+      <a class="shelf-item" href="book.html">{{ m.book_cover(b, marks.compact) }}<span class="kicker">{{ b.kind }}{{ m.fx(b) }}</span><span class="shelf-title">{{ b.title }}</span><span class="body-s">{{ b.subtitle }}</span></a>
+      {% set pm = W["example-pamphlet"] %}
+      <a class="shelf-item accent-{{ pm.accent }}" href="{{ m.href(pm) }}"><span class="shelf-art"><img src="{{ pm.artwork.src }}" alt="{{ pm.artwork.alt[0]|upper }}{{ pm.artwork.alt[1:] }}"></span><span class="kicker">{{ pm.kind }}{{ m.fx(pm) }}</span><span class="shelf-title">{{ pm.title }}</span><span class="body-s">{{ pm.subtitle }}</span></a>
+      {% set sr = W["example-series"] %}
+      <a class="shelf-item" href="{{ m.href(sr) }}"><span class="cover cover-type" aria-hidden="true"><span class="cover-title">{{ sr.title }}</span></span><span class="kicker">{{ sr.kind }}{{ m.fx(sr) }}</span><span class="shelf-title">{{ sr.title }}</span><span class="body-s">{{ sr.subtitle }}</span></a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="ideas-teaser" aria-labelledby="ideas-h">
+  <div class="shell ideas-grid">
+    <div class="sec-head"><h2 id="ideas-h">Ideas</h2><p>{% if state == "sparse" %}The ideas the first essay is built on. Each one will gather more work as it is published.{% else %}Concepts that run through more than one piece. Follow one to see where it leads.{% endif %}</p></div>
+    <ul class="idea-list">
+      {% for c in concepts %}
+      <li><a href="ideas.html#{{ c.slug }}">{{ c.name }}</a> <span class="count">{{ c.works|length }} {{ "work" if c.works|length == 1 else "works" }}</span>{% if c.fixture %}<span class="fx">Fixture</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

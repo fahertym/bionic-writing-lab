@@ -1,0 +1,28 @@
+{% macro fx(w) -%}{% if w.fixture %} <span class="fx">Fixture</span>{% endif %}{%- endmacro %}
+
+{% macro href(w) -%}
+{%- if w.id == "you-are-not-tired-because-you-are-weak" %}essay-dark.html
+{%- elif w.id == "example-minimal-fragment" %}fragment-quiet.html
+{%- elif w.id == "example-dense-fragment" %}fragment-analytic.html
+{%- elif w.id == "example-poem" %}poem.html
+{%- elif w.id == "example-book" %}book.html
+{%- else %}#{{ w.id }}{% endif -%}
+{%- endmacro %}
+
+{# The frame credits the work and stays out of its way: no border treatment,
+   no tint, no crop that the artwork did not ask for. #}
+{% macro artwork(a, cls="") -%}
+<figure class="art art-{{ a.shape }} {{ cls }}">
+  <img src="{{ a.src }}" alt="{{ a.alt }}" loading="lazy">
+  <figcaption><cite>{{ a.title }}</cite> {{ a.credit }}.</figcaption>
+</figure>
+{%- endmacro %}
+
+{% macro book_cover(w, mk, size="") -%}
+<div class="cover {{ size }}" aria-hidden="true">
+  <span class="cover-title">{{ w.title }}</span>
+  {% if w.subtitle %}<span class="cover-sub">{{ w.subtitle }}</span>{% endif %}
+  <span class="cover-author">Matt Faherty</span>
+  <span class="cover-mark">{{ mk | safe }}</span>
+</div>
+{%- endmacro %}

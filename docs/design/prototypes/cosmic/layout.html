@@ -1,0 +1,27 @@
+{% import "proto.html" as p %}{{ p.head(title, "2 Cosmic Humanism") }}
+<body class="pg-{{ page }}">
+<a class="skip" href="#main">Skip to content</a>
+{{ p.banner("Direction 2 · Cosmic Humanism") }}
+<header class="mast {% if page != 'home' %}mast-slim{% endif %}">
+  <a class="mark" href="home.html" aria-label="{{ c.site.title }}, home">
+    <svg class="orbit" viewBox="0 0 600 200" aria-hidden="true" focusable="false">
+      <defs><linearGradient id="og" x1="0" x2="1"><stop offset="0" stop-color="#8B5CF6" stop-opacity="0"/><stop offset=".45" stop-color="#8B5CF6"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs>
+      <ellipse cx="300" cy="104" rx="286" ry="58" fill="none" stroke="url(#og)" stroke-width="1.6" transform="rotate(-8 300 104)"/>
+      <circle cx="560" cy="66" r="6" fill="#22D3EE"/>
+    </svg>
+    <span class="mark-word">Bionic</span>
+    <span class="mark-sub">Writing Lab</span>
+  </a>
+  <nav aria-label="Primary"><ul>
+    {% for item in c.site.nav %}<li><a href="#">{{ item }}</a></li>{% endfor %}
+  </ul></nav>
+</header>
+<main id="main" tabindex="-1">
+{% block main %}{% endblock %}
+</main>
+<footer class="foot">
+  <p class="foot-line">{{ c.site.description }}</p>
+  <p class="mono">{{ c.site.issue }} · {{ c.site.season }} · © 2026 Matt Faherty</p>
+</footer>
+</body>
+</html>

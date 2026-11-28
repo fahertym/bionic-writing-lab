@@ -1,0 +1,57 @@
+{% extends "layout.html" %}{% set title = c.site.title %}
+{% import "proto.html" as p %}{% import "art.html" as art %}
+{% block main %}
+<section class="hero" aria-labelledby="lead-t">
+  <div class="hero-copy">
+    <p class="kicker"><span class="dot" aria-hidden="true"></span>Lead essay · {{ c.lead.reading }} · {{ c.lead.date }}</p>
+    <h1 id="lead-t" class="display"><a href="essay.html">You Are Not Tired Because You Are <em>Weak</em></a></h1>
+    <p class="dek">{{ c.lead.subtitle }}.</p>
+    <p class="opening">{{ c.lead.opening }}</p>
+    <a class="cta" href="essay.html">Read the essay <span aria-hidden="true">→</span></a>
+  </div>
+  {{ art.machine() }}
+</section>
+
+<div class="ticker" aria-label="Ideas in this issue">
+  <span class="mono">Ideas running through this issue</span>
+  {% for concept in c.lead.concepts %}<a href="#">{{ concept }}</a>{% endfor %}
+</div>
+
+<section class="duo">
+  <blockquote class="pull">
+    <p>{{ c.quotes[0].text }}</p>
+    <footer class="mono">— from <a href="essay.html">{{ c.quotes[0].from }}</a></footer>
+  </blockquote>
+  <article class="note">
+    <p class="kicker">{{ c.second.kind }} · {{ c.second.reading }}</p>
+    <h2><a href="#">{{ c.second.title }}</a></h2>
+    <p class="note-dek">{{ c.second.dek }}</p>
+    <p>The work is still human. <strong>The machinery is just better.</strong></p>
+    <p class="mono note-tag">Typography-only piece. No artwork needed.</p>
+  </article>
+</section>
+
+<section class="frags" aria-labelledby="frag-t">
+  <h2 id="frag-t" class="rail-label">Fragments</h2>
+  <a class="frag-big" href="fragment.html">
+    <span class="kicker">{{ c.fixtures[0].kind }} {{ p.fixture() }}</span>
+    <span class="frag-text">{{ c.fixtures[0].dek }}</span>
+  </a>
+  <a class="frag-small" href="#">
+    <span class="kicker">{{ c.fixtures[1].kind }} {{ p.fixture() }}</span>
+    <span class="frag-text">{{ c.fixtures[1].dek }}</span>
+  </a>
+  <p class="frag-quote">“{{ c.quotes[1].text }}” <span class="mono">— {{ c.quotes[1].from }}</span></p>
+</section>
+
+<section class="index" aria-labelledby="idx-t">
+  <h2 id="idx-t" class="rail-label">Index</h2>
+  <ol>
+    <li><span class="n mono">01</span><span class="k mono">Essay</span><a href="essay.html">{{ c.lead.title }}</a><span class="d">{{ c.lead.reading }}</span></li>
+    <li><span class="n mono">02</span><span class="k mono">Note</span><a href="#">{{ c.second.title }}</a><span class="d">{{ c.second.reading }}</span></li>
+    {% for f in c.fixtures[2:] %}
+    <li><span class="n mono">0{{ loop.index + 2 }}</span><span class="k mono">{{ f.kind }}</span><a href="#">{{ f.title }} {{ p.fixture() }}</a><span class="d">{{ f.dek }}</span></li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

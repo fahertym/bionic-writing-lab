@@ -22,3 +22,4 @@ Thumbs.db
 
 # Library-reconstruction derived intermediates (uncleared excerpts)
 .research-work/
+dist/prototypes/

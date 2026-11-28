@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" role="img" aria-label="Prototype artwork: cut-paper collage of many small ladders lashed together into one tower that reaches a coral moon.">
+  <title>Ladders to the Moon (prototype artwork)</title>
+  <defs>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.2" fill="#F4F5F7"/></pattern>
+    <filter id="cut"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  </defs>
+  <rect width="1200" height="1500" fill="#F4F5F7"/>
+  <rect y="0" width="1200" height="1500" fill="#08090D"/>
+  <rect y="980" width="1200" height="520" fill="url(#dots)" opacity=".18"/>
+  <g filter="url(#cut)">
+    <circle cx="820" cy="300" r="190" fill="#FF477E"/>
+    <circle cx="760" cy="250" r="40" fill="#e83a6e"/>
+    <circle cx="880" cy="360" r="24" fill="#e83a6e"/>
+    <path d="M0 1240 Q 300 1180 600 1230 T 1200 1210 V1500 H0Z" fill="#F4F5F7"/>
+    <g fill="none" stroke="#F4F5F7" stroke-width="10" stroke-linecap="square">
+      <path d="M499 1218 L539 1107 M541 1232 L581 1121 M507 1195 L549 1210 M515 1173 L557 1188 M523 1151 L565 1166 M531 1129 L573 1144"/>
+      <path d="M535 1118 L573 1006 M577 1132 L615 1021 M543 1096 L584 1110 M550 1074 L592 1088 M558 1051 L599 1065 M565 1029 L607 1043"/>
+      <path d="M569 1019 L601 905 M611 1031 L643 917 M575 996 L618 1008 M582 973 L624 985 M588 951 L630 963 M594 928 L637 940"/>
+      <path d="M599 913 L652 808 M638 933 L692 828 M610 892 L649 912 M620 871 L660 891 M631 850 L670 870 M642 829 L681 849"/>
+      <path d="M645 823 L673 708 M688 833 L716 719 M651 800 L694 811 M656 777 L699 788 M662 754 L705 765 M667 731 L710 742"/>
+      <path d="M671 717 L718 608 M712 734 L758 625 M681 695 L721 712 M690 673 L730 690 M699 652 L740 669 M708 630 L749 647"/>
+      <path d="M714 617 L770 514 M752 638 L809 534 M725 597 L764 617 M736 576 L775 597 M747 555 L786 576 M759 534 L797 555"/>
+      <path d="M762 531 L779 415 M805 538 L823 421 M765 508 L809 514 M769 485 L812 491 M772 461 L816 468 M776 438 L819 444"/>
+    </g>
+    <g>
+      <circle cx="560" cy="1114" r="9" fill="#FF477E" stroke="none"/>
+      <circle cx="594" cy="1014" r="9" fill="#FF477E" stroke="none"/>
+      <circle cx="622" cy="911" r="9" fill="#FF477E" stroke="none"/>
+      <circle cx="672" cy="818" r="9" fill="#FF477E" stroke="none"/>
+      <circle cx="694" cy="714" r="9" fill="#FF477E" stroke="none"/>
+      <circle cx="738" cy="617" r="9" fill="#FF477E" stroke="none"/>
+      <circle cx="789" cy="524" r="9" fill="#FF477E" stroke="none"/>
+      <circle cx="801" cy="418" r="9" fill="#FF477E" stroke="none"/>
+    </g>
+    <g fill="#08090D">
+      <circle cx="330" cy="1196" r="13"/><path d="M320 1208h20l5 54h-8l-3-22h-8l-3 22h-8z"/>
+      <circle cx="400" cy="1204" r="13"/><path d="M390 1216h20l5 54h-8l-3-22h-8l-3 22h-8z"/>
+      <circle cx="470" cy="1198" r="13"/><path d="M460 1210h20l5 54h-8l-3-22h-8l-3 22h-8z"/>
+    </g>
+  </g>
+</svg>

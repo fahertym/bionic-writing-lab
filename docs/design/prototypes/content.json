@@ -1,0 +1,54 @@
+{
+  "_note": "Shared representative content for the three visual prototypes. Real entries point at published sources and are read from them at build time. Everything marked fixture is a design fixture: it exists only here and in tests/fixtures, is visibly labelled on every page, and is never a production publication.",
+  "site": {
+    "title": "Bionic Writing Lab",
+    "tagline": "An independent literary and intellectual publication.",
+    "description": "Essays, fragments, pamphlets, fiction, and longer works about power, systems, bodies, memory, technology, coercion, dignity, and the structures people are taught to mistake for fate.",
+    "nav": ["Writing", "Ideas", "Collections", "Books", "About", "Search"],
+    "issue": "Field Notes 01",
+    "season": "Winter 2026"
+  },
+  "lead": {
+    "real": true,
+    "kind": "Essay",
+    "title": "You Are Not Tired Because You Are Weak",
+    "subtitle": "On the machinery of your exhaustion, and the right to build something worthy of human life",
+    "author": "Matt Faherty",
+    "date": "24 May 2026",
+    "reading": "32 min",
+    "source": "content/essays/you-are-not-tired-because-you-are-weak.md",
+    "concepts": ["political economy", "human sovereignty", "capitalism", "coercion", "systems"],
+    "sections_for_essay_page": 2
+  },
+  "second": {
+    "real": true,
+    "kind": "Note",
+    "title": "Bionic Writing Lab: Start Here",
+    "dek": "Bionic does not mean artificial. It means assisted.",
+    "author": "Matt Faherty",
+    "reading": "1 min",
+    "source": "content/essays/bionic-writing-lab-start-here.md"
+  },
+  "quotes": [
+    {"real": true, "text": "A lie that keeps you blaming yourself is not a mistake. It is infrastructure.", "from": "You Are Not Tired Because You Are Weak"},
+    {"real": true, "text": "They need you looking down and sideways, never up.", "from": "You Are Not Tired Because You Are Weak"},
+    {"real": true, "text": "The work is still human. The machinery is just better.", "from": "Bionic Writing Lab: Start Here"}
+  ],
+  "fixtures": [
+    {"kind": "Fragment", "title": "Example Dense Fragment", "dek": "Who benefits from the injustice being boring.", "source": "tests/fixtures/fragments/example-dense-fragment.md"},
+    {"kind": "Fragment", "title": "Example Minimal Fragment", "dek": "Every institution that survives long enough starts mistaking its own comfort for the public good.", "source": "tests/fixtures/fragments/example-minimal-fragment.md"},
+    {"kind": "Pamphlet", "title": "Example Pamphlet", "dek": "A compact publication between essay and book."},
+    {"kind": "Book", "title": "Example Book", "dek": "A sample long-form publication."},
+    {"kind": "Poem", "title": "Example Poem", "dek": "A short form, set as verse."}
+  ],
+  "annotation_fixture": {
+    "anchor": "infrastructure",
+    "label": "Margin note",
+    "text": "Design fixture. Shows where the annotation system places a note; not an editorial note on the essay."
+  },
+  "fragment_page": {
+    "source": "tests/fixtures/fragments/example-dense-fragment.md",
+    "concepts": ["coercion", "systems", "procedure"],
+    "near": ["Example Minimal Fragment", "Example Pamphlet"]
+  }
+}

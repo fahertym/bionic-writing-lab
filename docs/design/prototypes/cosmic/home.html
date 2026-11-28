@@ -1,0 +1,58 @@
+{% extends "layout.html" %}{% set title = c.site.title %}
+{% import "proto.html" as p %}{% import "art.html" as art %}
+{% block main %}
+<section class="hero" aria-labelledby="lead-t">
+  {{ art.horizon("hero-art") }}
+  <div class="hero-copy">
+    <p class="eyebrow">Lead essay · {{ c.lead.reading }} read</p>
+    <h1 id="lead-t"><a href="essay.html">You Are Not Tired<br> Because You Are <em>Weak</em></a></h1>
+    <p class="dek">{{ c.lead.subtitle }}</p>
+    <a class="cta" href="essay.html">Begin reading</a>
+  </div>
+  <p class="art-cap mono">Artwork study · “Horizon” · original prototype artwork, not production art</p>
+</section>
+
+<section class="assisted" aria-label="{{ c.second.title }}">
+  <p class="eyebrow">From <a href="#">{{ c.second.title }}</a> · typography only</p>
+  <p class="big-line">Bionic does not mean <span class="strike">artificial</span>.<br>It means <em>assisted</em>.</p>
+</section>
+
+<section class="constellation" aria-labelledby="ideas-t">
+  <div class="const-head">
+    <h2 id="ideas-t">A map of the ideas</h2>
+    <p>Concepts are stars here, not tags. Each line joins a concept to the writing that carries it.</p>
+  </div>
+  <div class="sky">
+    <svg class="sky-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <g stroke="#8B5CF6" stroke-opacity=".55" stroke-width=".25" fill="none" vector-effect="non-scaling-stroke">
+        <path d="M50 50 L14 20" vector-effect="non-scaling-stroke"/><path d="M50 50 L30 83" vector-effect="non-scaling-stroke"/><path d="M50 50 L86 23" vector-effect="non-scaling-stroke"/><path d="M50 50 L78 80" vector-effect="non-scaling-stroke"/><path d="M50 50 L50 10" vector-effect="non-scaling-stroke"/>
+        <path d="M78 80 L88 60" stroke="#22D3EE" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+      </g>
+    </svg>
+    <a class="star star-core" style="--x:50%;--y:50%" href="essay.html"><span>You Are Not Tired Because You Are Weak</span></a>
+    {% set pos = [(14,20),(30,83),(86,23),(78,80),(50,10)] %}
+    {% for concept in c.lead.concepts %}
+    <a class="star" style="--x:{{ pos[loop.index0][0] }}%;--y:{{ pos[loop.index0][1] }}%" href="#"><span>{{ concept }}</span></a>
+    {% endfor %}
+    <a class="star star-fx" style="--x:88%;--y:60%" href="fragment.html"><span>Example Dense Fragment {{ p.fixture() }}</span></a>
+  </div>
+</section>
+
+<section class="orbits" aria-labelledby="frag-t">
+  <h2 id="frag-t" class="eyebrow">Fragments, quotes, small bodies</h2>
+  <div class="bodies">
+    <a class="body body-xl" href="fragment.html"><span class="mono">Fragment {{ p.fixture() }}</span><span class="t">{{ c.fixtures[0].dek }}</span></a>
+    <blockquote class="body body-q"><p>“{{ c.quotes[0].text }}”</p><footer class="mono">{{ c.quotes[0].from }}</footer></blockquote>
+    <a class="body body-s" href="#"><span class="mono">Fragment {{ p.fixture() }}</span><span class="t">{{ c.fixtures[1].dek }}</span></a>
+  </div>
+</section>
+
+<section class="shelf" aria-labelledby="shelf-t">
+  <h2 id="shelf-t" class="eyebrow">Also in the lab</h2>
+  <ul>
+    {% for f in c.fixtures[2:] %}
+    <li class="shelf-{{ loop.index }}"><span class="mono">{{ f.kind }} {{ p.fixture() }}</span><a href="#">{{ f.title }}</a><span class="d">{{ f.dek }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
