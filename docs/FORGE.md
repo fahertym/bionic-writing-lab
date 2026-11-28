@@ -7,7 +7,7 @@ Bionic Writing Lab holds cleared publishing masters in Markdown. The catalogue i
 1. Capture the conversation or research in its original workspace. Keep raw dialogue, private notes, and sensitive source information outside this public repository.
 2. Extract a standalone piece. Keep its natural length and form. Ask which facts need verification, who supplied the words, and whether quoted material or artwork is cleared.
 3. Start with `make new kind=fragment title="A title"`, or use `make import source=/path/to/cleared.md kind=fragment dry_run=1` for a loose Markdown extract. A work from another checkout comes through `make ingest-release`.
-4. Review the title, description, byline, and any concepts or relationships in the manifest. Preview by ID with `make preview id=a-title`. Work explicitly with `review` when the draft is ready for an editorial decision.
+4. Inspect the title, description, byline, date, and concepts with `make review id=a-title`. Add one existing idea with `make review id=a-title concept=coercion`. Preview by ID with `make preview id=a-title`. Work explicitly with `review` when the draft is ready for an editorial decision.
 5. After approval, set `status` to `published` and record the real release date where known. Run `make test build smoke` and inspect the public page. A release of the site still requires the owner’s approval.
 
 The live preview updates the rendered web page after source changes. Full preview exports are available with `make build-drafts`. Keep `dist/preview/` local. Although only published work appears in `dist/site/`, all committed files remain readable from the repository.

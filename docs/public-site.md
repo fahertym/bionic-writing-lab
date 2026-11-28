@@ -6,9 +6,9 @@ Bionic Writing Lab publishes independent literary and intellectual work. Its fou
 
 Markdown in `content/` is the manuscript. The manifest assigns a structural `kind`, public status, and permanent route. An optional `form` is a reader-facing literary label such as “Dialogue” or “Prose poem”. It can distinguish works that share the same underlying structure. It appears in the byline context and search.
 
-The dark reading room uses a graphite ground, ivory type, restrained sage, and amber authored notes. Newsreader is self-hosted as Latin variable WOFF2 in roman and italic with system fallbacks. The [SIL Open Font License](../site/assets/fonts/OFL-Newsreader.txt) ships with the files. The essay opens with a wide title field and narrows into reading. A single file with at least four level-two headings gets a collapsible contents list derived from its anchors. Multi-file works keep the full publication as canonical. Poems preserve stanza and line breaks. Fragments give the prose the largest type and can sit in an open field or carry an extracted treatment with existing concept context.
+[Bionic Editorial](design/bionic-editorial.md) uses Inter Tight display type, Newsreader prose, black and white surfaces, and an emerald cursor mark. Reader-controlled light mode carries across pages. The essay opens with a wide title and narrows into reading. Single-file essays with at least four level-two headings get a contents list. Multi-file works keep the full publication as canonical. Poems preserve line breaks, and fragments give the text first place.
 
-The optional `temperature` changes palette and emphasis within the system. Current values are `neutral`, `warm`, `hard`, and `technical`. Existing light and speculative designs are [proofs](design/identity-exploration.md) available for future work. The CSS also provides a paper treatment for printing.
+The existing `temperature` values adjust a work’s accent. Warm, hard, and technical appear as violet, coral, and cyan respectively. Browser printing uses a paper treatment. Generic generated PDFs remain separate from specialized print production.
 
 ## Bylines and contributions
 
@@ -18,7 +18,7 @@ The Contribute page explains editorial review. It opens a contact action when an
 
 ## Artwork
 
-Optional `artwork` and `social_image` objects reference an approved raster file under `site/artwork/`, relative to that directory. Specify its actual `width`, `height`, and descriptive `alt`. Use `artwork` for an editorial image or book cover and `social_image` for a dedicated share crop. The site-wide social image is the fallback. Artwork may have `caption`, `credit`, and responsive `variants`, each with `src` and `width`. Supply variants at the same aspect ratio. The builder copies the referenced files for works included in the current build. The draft book cover demonstrates this contract.
+Optional `artwork` and `social_image` objects reference an approved raster file under `site/artwork/`, relative to that directory. Specify its actual `width`, `height`, and descriptive `alt`. Use `artwork` for an editorial image or book cover and `social_image` for a dedicated share crop. The site-wide social image is the fallback. Artwork may have `caption`, `credit`, and responsive `variants`, each with `src` and `width`. Supply variants at the same aspect ratio. The builder copies the referenced files for works included in the current build. The draft book cover demonstrates this contract. The [artwork guide](design/bionic-editorial.md#approving-and-reviewing-artwork) describes optional focal crops and public license notices.
 
 Inline artwork can use standard Markdown images or a simple figure with a caption. Use an authorized public asset and descriptive alt text. `site/assets/` is the shared public asset tree. Use `site/artwork/` for work-specific covers and social images and `docs/design/proofs/` for artwork under exploration. Record license, origin, derivation, and permissions separately under the appropriate provenance boundary. Keep draft art requiring confidentiality outside this public repository.
 

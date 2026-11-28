@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "editorial.html" import artwork, byline, work_date, revision %}
+{% from "editorial.html" import artwork, byline, work_date, revision, work_actions %}
 
 {% block body_class %}temp-{{ publication.temperature }}{% if publication.kind != "book" %} layout-essay{% endif %}{% if publication.kind == "poem" %} layout-poem{% endif %}{% endblock %}
 
@@ -27,7 +27,7 @@
         <span class="kind">{{ publication.form or publication.kind|title }}</span>
         {%- if publication.status != "published" %} <span class="status-badge">{{ publication.status_label }}</span>{% endif %}
       </p>
-      <h1>{{ publication.title }}</h1>
+      <h1{% if publication.title|length > 90 %} class="headline-long"{% endif %}>{{ publication.title }}</h1>
       {% if publication.subtitle %}
       <p class="subtitle">{{ publication.subtitle }}</p>
       {% endif %}
@@ -36,7 +36,10 @@
         {{ work_date(publication) }}
         {{ revision(publication) }}
       </p>
+      {% if not publication.subtitle or publication.kind == "book" %}
       <p class="lede">{{ publication.description }}</p>
+      {% endif %}
+      {{ work_actions(publication.downloads) }}
       {% if publication.status in ["archived", "superseded"] %}
       <div class="lifecycle-notice">
         {% if publication.status == "archived" %}
@@ -179,9 +182,9 @@
     <div class="rule"></div>
   </div>
 
-  {% if publication.downloads or publication.member_publications or publication.neighbours %}
+  {% if publication.member_publications or publication.neighbours %}
   <section class="essay-after">
-    <h2>{% if publication.member_publications %}In this {{ publication.kind }}{% elif publication.neighbours %}Related writing{% else %}Downloads{% endif %}</h2>
+    <h2>{% if publication.member_publications %}In this {{ publication.kind }}{% else %}Related writing{% endif %}</h2>
     <div class="essay-after-grid">
       {% for member in publication.member_publications %}
       <div class="essay-after-item">
@@ -195,12 +198,6 @@
         <p>{{ other.kind|title }} · shares an idea with this one</p>
       </div>
       {% endfor %}
-      {% if publication.downloads %}
-      <div class="essay-after-item">
-        {% if publication.member_publications or publication.neighbours %}<span class="t">Downloads</span>{% endif %}
-        <p>{% for item in publication.downloads %}<a href="{{ item.href }}">{{ item.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
-      </div>
-      {% endif %}
     </div>
   </section>
   {% endif %}

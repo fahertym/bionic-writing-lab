@@ -1,7 +1,7 @@
 PYTHON ?= $(shell if [ -x .venv/bin/python ]; then printf .venv/bin/python; else printf python3; fi)
 PORT ?= 8000
 
-.PHONY: validate site downloads build smoke test clean serve preview new import ingest-release site-drafts downloads-drafts build-drafts
+.PHONY: validate site downloads build smoke test clean serve preview review new import ingest-release site-drafts downloads-drafts build-drafts
 
 new:
 	@if [ -z "$(kind)" ] || [ -z "$(title)" ]; then \
@@ -59,3 +59,6 @@ serve:
 
 preview:
 	$(PYTHON) scripts/preview.py --port "$(PORT)" $(if $(id),--publication "$(id)") $(if $(filter 1 true yes,$(with_downloads)),--with-downloads) $(if $(filter 1 true yes,$(no_browser)),--no-browser)
+
+review:
+	$(PYTHON) scripts/review_publication.py "$(id)" $(if $(concept),--concept "$(concept)")

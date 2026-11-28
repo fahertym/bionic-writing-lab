@@ -35,12 +35,27 @@
 {% endmacro %}
 
 {% macro artwork(image, cover=false) %}
-<figure class="{{ 'book-cover' if cover else 'editorial-art' }}">
+<figure class="{{ 'book-cover' if cover else 'editorial-art' }}{% if image.crop %} artwork-{{ image.crop }}{% endif %}">
   <img src="{{ image.href }}" alt="{{ image.alt }}" width="{{ image.width }}" height="{{ image.height }}"
     {% if image.srcset %}srcset="{{ image.srcset }}" sizes="{{ '(max-width: 640px) 65vw, 240px' if cover else '(max-width: 768px) 90vw, 680px' }}"{% endif %}
+    {% if image.focal_point %}style="object-position: {{ image.focal_point[0] }}% {{ image.focal_point[1] }}%"{% endif %}
     decoding="async" />
-  {% if image.caption or image.credit %}
-  <figcaption>{% if image.caption %}{{ image.caption }}{% endif %}{% if image.caption and image.credit %} · {% endif %}{% if image.credit %}{{ image.credit }}{% endif %}</figcaption>
+  {% if image.caption or image.credit or image.license %}
+  <figcaption>
+    {% if image.caption %}<span>{{ image.caption }}</span>{% endif %}
+    {% if image.credit %}<span>{{ image.credit }}</span>{% endif %}
+    {% if image.license %}
+    {% if image.license.url %}<a href="{{ image.license.url }}">{{ image.license.label }}</a>
+    {% else %}<span>{{ image.license.label }}</span>{% endif %}
+    {% endif %}
+  </figcaption>
   {% endif %}
 </figure>
+{% endmacro %}
+
+{% macro work_actions(downloads) %}
+<div class="work-actions">
+  {% for item in downloads %}<a href="{{ item.href }}" download>Download {{ item.label }}</a>{% endfor %}
+  <button class="print-control" type="button" data-print hidden>Print</button>
+</div>
 {% endmacro %}

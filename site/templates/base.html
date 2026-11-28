@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="{{ site.language }}">
+  {% set root_path = "/" if error_page else current_route|relative_route('/') %}
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,6 +11,8 @@
     />
     {% if is_preview %}
     <meta name="robots" content="noindex, nofollow" />
+    {% elif error_page %}
+    <meta name="robots" content="noindex" />
     {% elif meta is defined %}
     {% if noindex %}<meta name="robots" content="noindex" />{% endif %}
     <link rel="canonical" href="{{ meta.canonical_url }}" />
@@ -38,6 +41,7 @@
     {% endif %}
     <link rel="icon" href="{{ asset_href|replace('style.css', 'favicon.svg') }}" type="image/svg+xml" />
     <link rel="stylesheet" href="{{ asset_href }}" />
+    <script src="{{ asset_href|replace('style.css', 'theme.js') }}"></script>
     {% block extra_head %}{% endblock %}
   </head>
   <body class="{% block body_class %}{% endblock %}">
@@ -46,15 +50,18 @@
     <div class="page-shell">
       <header class="site-header">
         <div class="site-identity">
-          {% set nameplate = "h1" if current_route == "/" else "p" %}
-          <{{ nameplate }} class="site-name"><a href="{{ nav_items[0].href }}">Bionic <span class="mark" aria-hidden="true">/</span> Writing Lab</a></{{ nameplate }}>
-          <p class="site-tagline">{{ site.tagline }}</p>
+          {% set mark = "full" if current_route == "/" and not error_page else "compact" %}
+          <a class="site-name site-name-{{ mark }}" href="{{ nav_items[0].href }}" aria-label="{{ site.site_title }} home">
+            <img class="brand-dark" src="{{ root_path }}assets/brand/wordmark-{{ mark }}.svg" alt="" width="{{ 736 if mark == 'full' else 577 }}" height="216" />
+            <img class="brand-light" src="{{ root_path }}assets/brand/wordmark-{{ mark }}-light.svg" alt="" width="{{ 736 if mark == 'full' else 577 }}" height="216" />
+          </a>
         </div>
         <nav class="site-nav" aria-label="Primary">
           {% for item in nav_items[1:] %}
           <a href="{{ item.href }}"{% if item.is_current %} aria-current="page"{% endif %}>{{ item.label }}</a>
           {% endfor %}
         </nav>
+        <button class="theme-toggle" id="reader-theme" type="button" aria-pressed="false" hidden>Light mode</button>
       </header>
 
       <main class="page-content" id="main" tabindex="-1">
@@ -64,8 +71,8 @@
       <footer class="site-footer">
         <p>{{ site.copyright }}</p>
         <nav class="footer-links" aria-label="Publication">
-          <a href="{{ current_route|relative_route('/contribute/') }}">Contribute</a>
-          {% if not is_preview %}<a href="{{ current_route|relative_route('/') }}rss.xml">RSS</a>{% endif %}
+          <a href="{{ root_path }}contribute/">Contribute</a>
+          {% if not is_preview %}<a href="{{ root_path }}rss.xml">RSS</a>{% endif %}
         </nav>
       </footer>
     </div>

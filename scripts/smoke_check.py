@@ -27,6 +27,7 @@ from publication_lib import (
 
 
 REQUIRED_FILES = (
+    "404.html",
     "index.html",
     "about/index.html",
     "concepts/index.html",

@@ -18,7 +18,7 @@ import markdown
 import nh3
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from editorial_metadata import resolve_byline, text_value, validate_author_registry, validate_byline, validate_image
+from editorial_metadata import read_artwork_license, resolve_byline, text_value, validate_author_registry, validate_byline, validate_image
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLICATIONS_DIR = ROOT / "publications"
@@ -31,6 +31,7 @@ SITE_CONFIG_PATH = SITE_DIR / "site.json"
 SITE_TEMPLATES_DIR = SITE_DIR / "templates"
 SITE_ASSETS_DIR = SITE_DIR / "assets"
 SITE_ARTWORK_DIR = SITE_DIR / "artwork"
+ARTWORK_PROVENANCE_DIR = ROOT / "provenance" / "artwork"
 SITE_PANDOC_DIR = SITE_DIR / "pandoc"
 SITE_PANDOC_DEFAULTS_DIR = SITE_PANDOC_DIR / "defaults"
 DIST_DIR = ROOT / "dist"
@@ -1496,7 +1497,14 @@ def validate_publications(
             errors.append(f"{manifest_label}: form must be nonempty text")
         for field in ("artwork", "social_image"):
             if field in publication:
-                errors.extend(validate_image(publication[field], SITE_ARTWORK_DIR, f"{manifest_label}: {field}", social=field == "social_image"))
+                label = f"{manifest_label}: {field}"
+                image_errors = validate_image(publication[field], SITE_ARTWORK_DIR, label, social=field == "social_image")
+                errors.extend(image_errors)
+                if not image_errors:
+                    try:
+                        read_artwork_license(ARTWORK_PROVENANCE_DIR, publication[field]["src"])
+                    except ValueError as exc:
+                        errors.append(f"{label}: {exc}")
         for field in ("created", "date", "updated"):
             value = publication.get(field)
             if value is not None and not valid_calendar_date(value):

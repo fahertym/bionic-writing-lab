@@ -1,51 +1,53 @@
 {% extends "base.html" %}
-{% from "editorial.html" import byline, work_date %}
+{% from "editorial.html" import artwork, byline, work_date %}
 
 {% block title %}{{ site.site_title }}{% endblock %}
 {% block body_class %}layout-home{% endblock %}
 
 {% block content %}
-<div class="front-page">
-  {% if featured_publication %}
-  <article class="front-feature" aria-labelledby="featured-heading">
-    <p class="kicker">Featured {{ featured_publication.form or featured_publication.kind|title }}</p>
-    <h2 id="featured-heading"><a href="{{ featured_publication.href }}">{{ featured_publication.title }}</a></h2>
-    {% if featured_publication.subtitle %}
-    <p class="front-deck">{{ featured_publication.subtitle }}</p>
-    {% else %}
-    <p class="front-deck">{{ featured_publication.description }}</p>
-    {% endif %}
-    <p class="front-byline">
-      {{ byline(featured_publication, current_route) }}
-      {% if featured_publication.date %}<span aria-hidden="true">·</span> {{ work_date(featured_publication) }}{% endif %}
-    </p>
-    <a class="front-read" href="{{ featured_publication.href }}">Read the {{ (featured_publication.form or featured_publication.kind)|lower }} <span aria-hidden="true">↗</span></a>
-  </article>
-  {% endif %}
+{% if featured_publication %}
+<article class="front-feature">
+  <p class="kicker">Featured {{ (featured_publication.form or featured_publication.kind)|lower }}</p>
+  <h1{% if featured_publication.title|length > 90 %} class="headline-long"{% endif %}><a href="{{ featured_publication.href }}">{{ featured_publication.title }}</a></h1>
+  <div class="front-lead">
+    <div>
+      <p class="front-deck">{{ featured_publication.subtitle or featured_publication.description }}</p>
+      <p class="front-byline">
+        {{ byline(featured_publication, current_route) }}
+        {% if featured_publication.date %}<span aria-hidden="true">·</span> {{ work_date(featured_publication) }}{% endif %}
+      </p>
+    </div>
+    <div class="front-opening">
+      {% for paragraph in featured_opening %}<p>{{ paragraph }}</p>{% endfor %}
+      <a class="front-read" href="{{ featured_publication.href }}">Read the {{ (featured_publication.form or featured_publication.kind)|lower }} <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  {% if featured_publication.artwork %}{{ artwork(featured_publication.artwork) }}{% endif %}
+</article>
+{% else %}
+<header class="front-feature">
+  <h1>{{ site.site_title }}</h1>
+  <p class="front-deck">{{ site.tagline }}</p>
+</header>
+{% endif %}
 
-  {% if secondary_publications %}
-  <section class="front-recent" aria-labelledby="recent-heading">
-    <h2 id="recent-heading" class="kicker">Also in Writing</h2>
-    {% for publication in secondary_publications %}
-    <article>
+{% if secondary_publications %}
+<section class="front-recent" aria-labelledby="recent-heading">
+  <h2 id="recent-heading" class="kicker">More writing</h2>
+  {% for publication in secondary_publications %}
+  <article class="front-selection{% if publication.artwork %} front-selection-illustrated{% endif %}">
+    {% if publication.artwork %}{{ artwork(publication.artwork) }}{% endif %}
+    <div>
       <p class="front-genre">
         {{ publication.form or publication.kind|title }}
         {% if publication.date %}<span aria-hidden="true">·</span> {{ work_date(publication) }}{% endif %}
       </p>
       <h3><a href="{{ publication.href }}">{{ publication.title }}</a></h3>
-      <p class="front-summary">{{ publication.description }}</p>
-    </article>
-    {% endfor %}
-  </section>
-  {% endif %}
-  {% if not featured_publication %}
-  <p class="lede">{{ site.description }}</p>
-  {% endif %}
-</div>
-
-{% if featured_publication %}
-<div class="front-index">
-  <a href="{{ writing_href }}">Browse all writing <span aria-hidden="true">→</span></a>
-</div>
+    </div>
+    <p class="front-summary">{{ publication.subtitle or publication.description }}</p>
+  </article>
+  {% endfor %}
+  <a class="front-index" href="{{ writing_href }}">Browse all writing <span aria-hidden="true">→</span></a>
+</section>
 {% endif %}
 {% endblock %}

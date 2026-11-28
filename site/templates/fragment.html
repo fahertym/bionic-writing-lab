@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "editorial.html" import artwork, byline, work_date, revision %}
+{% from "editorial.html" import artwork, byline, work_date, revision, work_actions %}
 
 {% block title %}{{ publication.title }} · {{ site.site_title }}{% endblock %}
 {% block description %}{{ publication.description }}{% endblock %}
@@ -81,9 +81,7 @@
       {{ work_date(publication) }}
       {{ revision(publication) }}
     </p>
-    {% if publication.downloads %}
-    <p>Download {% for item in publication.downloads %}<a href="{{ item.href }}">{{ item.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
-    {% endif %}
+    {{ work_actions(publication.downloads) }}
   </footer>
 </article>
 {% endblock %}

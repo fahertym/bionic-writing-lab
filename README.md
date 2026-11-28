@@ -116,7 +116,7 @@ Preview mode writes to `dist/preview/` and includes all statuses, including `pri
 
 ## Public Site Identity
 
-Bionic Writing Lab is an independent literary and intellectual publication founded by Matt Faherty. The homepage leads with the work and the Writing catalogue adds routes into forms and ideas as material becomes public. See [Public Site](docs/public-site.md) for bylines, artwork, presentation, and contribution policy.
+Bionic Writing Lab is an independent literary and intellectual publication founded by Matt Faherty. The Bionic Editorial design leads with the work, offers dark and light reading, and adds routes into forms and ideas as material becomes public. See [Public Site](docs/public-site.md) for bylines, artwork, presentation, and contribution policy.
 
 ## Reading Paths
 

@@ -89,9 +89,24 @@ def watch_loop(stop: threading.Event, last: tuple[int, float], include_downloads
         stop.wait(POLL_SECONDS)
 
 
+class PreviewHandler(http.server.SimpleHTTPRequestHandler):
+    def send_error(self, code: int, message: str | None = None, explain: str | None = None) -> None:
+        page = Path(self.directory) / "404.html"
+        if code != 404 or not page.is_file():
+            super().send_error(code, message, explain)
+            return
+        body = page.read_bytes()
+        self.send_response(404)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+
 def serve(port: int, output: Path) -> socketserver.TCPServer:
     handler = functools.partial(
-        http.server.SimpleHTTPRequestHandler,
+        PreviewHandler,
         directory=str(output),
     )
     socketserver.TCPServer.allow_reuse_address = True

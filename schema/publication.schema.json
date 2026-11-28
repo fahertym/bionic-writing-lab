@@ -280,6 +280,13 @@
         "height": {"type": "integer", "minimum": 1},
         "caption": {"type": "string", "minLength": 1},
         "credit": {"type": "string", "minLength": 1},
+        "crop": {"enum": ["portrait", "square", "landscape"]},
+        "focal_point": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "integer", "minimum": 0, "maximum": 100}
+        },
         "variants": {
           "type": "array",
           "items": {
@@ -292,7 +299,8 @@
             }
           }
         }
-      }
+      },
+      "dependentRequired": {"focal_point": ["crop"]}
     },
     "socialImage": {
       "type": "object",

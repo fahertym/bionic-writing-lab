@@ -257,3 +257,102 @@ A [link](https://example.com) and a note.[^citation] A margin note.[^mn-context]
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Use ingest-release", result.stderr)
         self.assertEqual(list((self.repo / "publications").iterdir()), [])
+
+    def add_concept(self, slug, status="published", **fields):
+        path = self.repo / "concepts" / f"{slug}.json"
+        entry = {
+            "id": slug, "slug": slug, "title": slug,
+            "short_definition": "An idea used for this regression.",
+            "description": "A longer definition for this regression.",
+            "status": status, "publications": [], "related_concepts": [], **fields,
+        }
+        path.write_text(json.dumps(entry), encoding="utf-8")
+        return path
+
+    def test_feature_uses_actual_prose_and_omits_annotation_text(self):
+        source = self.add_work("a-lead")
+        source.write_text(
+            "# A lead\n\n## Opening\n\nAn actual first paragraph.[^mn-one]\n\nA second paragraph.\n\n"
+            "[^mn-one]: The margin note belongs on the full page.\n",
+            encoding="utf-8",
+        )
+        self.add_work("private-lead", status="private")
+        self.run_build()
+        home = (self.public / "index.html").read_text()
+        self.assertIn("<p>An actual first paragraph.</p>", home)
+        self.assertIn("<p>A second paragraph.</p>", home)
+        self.assertNotIn("The margin note belongs", home)
+        self.assertNotIn("private-lead", home)
+
+    def test_error_page_has_root_links_and_stays_out_of_sitemap(self):
+        self.run_build()
+        error = (self.public / "404.html").read_text()
+        self.assertIn('href="/assets/style.css?v=', error)
+        self.assertIn('href="/writing/"', error)
+        self.assertIn('content="noindex"', error)
+        self.assertNotIn('rel="canonical"', error)
+        self.assertNotIn("404", (self.public / "sitemap.xml").read_text())
+
+    def test_review_adds_an_existing_concept_without_editing_the_publication(self):
+        self.add_work("a-review", status="imported", date=None)
+        self.add_work("already-there")
+        concept = self.add_concept("an-idea", status="draft", publications=["already-there"])
+        source_before = snapshot(self.repo / "content")
+        publication_before = snapshot(self.repo / "publications")
+
+        for _ in range(2):
+            result = run_script(self.repo, "review_publication.py", "a-review", "--concept", "an-idea")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("Publication date: unset", result.stdout)
+            self.assertIn("Concepts: an-idea (draft)", result.stdout)
+
+        data = json.loads(concept.read_text())
+        self.assertEqual(data["publications"], ["already-there", "a-review"])
+        self.assertNotIn("_route", data)
+        self.assertEqual(snapshot(self.repo / "content"), source_before)
+        self.assertEqual(snapshot(self.repo / "publications"), publication_before)
+
+    def test_ideas_index_links_only_visible_publications_and_related_concepts(self):
+        self.add_work("public-piece")
+        self.add_work("private-piece", status="private")
+        self.add_concept("public-idea", publications=["public-piece", "private-piece"], related_concepts=["private-idea"])
+        self.add_concept("private-idea", status="private")
+        self.run_build()
+        page = (self.public / "concepts/index.html").read_text()
+        self.assertIn('href="../fragments/public-piece/"', page)
+        self.assertNotIn("private-piece", page)
+        self.assertNotIn("private-idea", page)
+
+    def test_artwork_crop_and_public_license_stay_separate_from_private_rights(self):
+        from base64 import b64decode
+
+        root = self.repo / "site/artwork"
+        root.mkdir(exist_ok=True)
+        pixel = b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+dRZkAAAAASUVORK5CYII=")
+        (root / "cover.png").write_bytes(pixel)
+        self.add_work(
+            "illustrated",
+            artwork={
+                "src": "cover.png", "alt": "A cover proof", "width": 1, "height": 1,
+                "credit": "Artwork credit", "crop": "landscape", "focal_point": [25, 66],
+            },
+        )
+        provenance = self.repo / "provenance/artwork"
+        provenance.mkdir(parents=True)
+        rights = provenance / "cover.png.json"
+        rights.write_text(json.dumps({
+            "public_license": {"label": "CC BY 4.0", "url": "https://creativecommons.org/licenses/by/4.0/"},
+            "review_note": "private-to-the-renderer text",
+        }))
+        self.run_build()
+        html = (self.public / "fragments/illustrated/index.html").read_text()
+        self.assertIn('artwork-landscape', html)
+        self.assertIn('object-position: 25% 66%', html)
+        self.assertIn("CC BY 4.0", html)
+        self.assertNotIn("private-to-the-renderer text", html)
+        self.assertNotIn("private-to-the-renderer text", (self.public / "publications.json").read_text())
+
+        rights.write_text(json.dumps({"public_license": {"label": "URL check", "url": "relative"}}))
+        result = run_script(self.repo, "validate_publications.py")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("public license URL must be HTTPS", result.stdout + result.stderr)

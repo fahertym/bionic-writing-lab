@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "editorial.html" import byline, work_date, revision %}
+{% from "editorial.html" import byline, work_date, revision, work_actions %}
 
 {% block body_class %}temp-{{ publication.temperature }}{% endblock %}
 
@@ -23,6 +23,7 @@
       {{ revision(publication) }}
     </p>
     <p class="lede">{{ publication.description }}</p>
+    {{ work_actions([]) }}
     {% if publication.status in ["archived", "superseded"] %}
     <div class="lifecycle-notice">
       {% if publication.status == "archived" %}

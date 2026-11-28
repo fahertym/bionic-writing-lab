@@ -3,16 +3,20 @@ from __future__ import annotations
 from datetime import date, datetime, time, timezone
 from email.utils import format_datetime
 from hashlib import sha256
+from html import unescape
 from pathlib import Path
+import re
+from urllib.parse import urljoin
 from xml.etree import ElementTree as ET
 
-from editorial_metadata import artwork_route, copy_publication_artwork, resolve_byline
+from editorial_metadata import artwork_route, copy_publication_artwork, read_artwork_license, resolve_byline
 from publication_lib import (
     KIND_TO_SECTION,
     PUBLICATION_INVERSE_RELATIONSHIP_LABELS,
     PUBLICATION_RELATIONSHIP_KEYS,
     PUBLICATION_RELATIONSHIP_LABELS,
     SITE_ARTWORK_DIR,
+    ARTWORK_PROVENANCE_DIR,
     SITE_ASSETS_DIR,
     build_visibility_metadata,
     build_publication_contexts,
@@ -42,7 +46,9 @@ from publication_lib import (
     write_text,
 )
 
-ASSET_VERSION = sha256((SITE_ASSETS_DIR / "style.css").read_bytes()).hexdigest()[:12]
+ASSET_VERSION = sha256(
+    (SITE_ASSETS_DIR / "style.css").read_bytes() + (SITE_ASSETS_DIR / "theme.js").read_bytes()
+).hexdigest()[:12]
 DEFAULT_SOCIAL_IMAGE = "/assets/social-preview.jpg"
 
 
@@ -135,9 +141,10 @@ def linkify_publications(publications: list[dict], current_route: str) -> list[d
 
 def find_homepage_featured_publication(site_config: dict, publications: list[dict]) -> dict | None:
     featured_id = site_config.get("homepage_featured_publication_id")
-    if not featured_id:
-        return None
-    return next((publication for publication in publications if publication["id"] == featured_id), None)
+    return next(
+        (publication for publication in publications if publication["id"] == featured_id),
+        publications[0] if publications else None,
+    )
 
 
 def linkify_reading_paths(reading_paths: list[dict], current_route: str) -> list[dict]:
@@ -383,12 +390,42 @@ def render_artwork(image: dict, current_route: str) -> dict:
     candidates = sorted([image, *image.get("variants", [])], key=lambda item: item["width"])
     return {
         **image,
+        "license": read_artwork_license(ARTWORK_PROVENANCE_DIR, image["src"]),
         "href": relative_file(current_route, artwork_route(image["src"])),
         "srcset": ", ".join(
             f'{relative_file(current_route, artwork_route(item["src"]))} {item["width"]}w'
             for item in candidates
         ) if len(candidates) > 1 else "",
     }
+
+
+def featured_opening(publication: dict | None) -> list[str]:
+    """A short opening from the rendered source, without duplicating note links."""
+    if not publication or publication["kind"] == "poem":
+        return []
+    markup = publication["body_html"] or next((section["html"] for section in publication["sections"]), "")
+    markup = re.sub(r'<(?:sup|span)\b[^>]*(?:footnote|fnref:|role="note")[^>]*>.*?</(?:sup|span)>', "", markup, flags=re.S)
+    markup = re.sub(r'<a\b[^>]*class="mn-ref"[^>]*>.*?</a>', "", markup, flags=re.S)
+    paragraphs = []
+    remaining = 360
+    for paragraph in re.findall(r"<p(?:\s[^>]*)?>(.*?)</p>", markup, flags=re.S)[:2]:
+        text = " ".join(unescape(re.sub(r"<[^>]+>", "", paragraph)).split())
+        if not text:
+            continue
+        if len(text) > remaining:
+            text = text[:remaining].rsplit(" ", 1)[0] + "…"
+        paragraphs.append(text)
+        remaining -= len(text)
+        if remaining < 70:
+            break
+    return paragraphs
+
+
+def feature_item(publication: dict) -> dict:
+    item = linkify_publications([publication], "/")[0]
+    if item.get("artwork"):
+        item["artwork"] = render_artwork(item["artwork"], "/")
+    return item
 
 
 def render_editions(site_config: dict, publication: dict, current_route: str) -> list[dict]:
@@ -844,6 +881,19 @@ def render_site(*, include_downloads: bool = True) -> int:
     section_template = env.get_template("section.html")
     contributor_template = env.get_template("contribute.html")
     author_template = env.get_template("author.html")
+    error_template = env.get_template("404.html")
+
+    write_text(
+        site_root / "404.html",
+        error_template.render(
+            site=site_config,
+            error_page=True,
+            current_route="/",
+            nav_items=[{**item, "href": urljoin("/", item["href"]), "is_current": False}
+                       for item in build_navigation(site_config, "/")],
+            asset_href="/" + versioned_asset_href("/", "assets/style.css"),
+        ),
+    )
 
     write_text(
         route_to_output_path(site_root, "/"),
@@ -860,11 +910,12 @@ def render_site(*, include_downloads: bool = True) -> int:
             nav_items=build_navigation(site_config, "/"),
             visibility=visibility,
             featured_publication=(
-                linkify_publications([featured_publication], "/")[0]
+                feature_item(featured_publication)
                 if featured_publication
                 else None
             ),
-            secondary_publications=linkify_publications(secondary_publications, "/"),
+            featured_opening=featured_opening(featured_publication),
+            secondary_publications=[feature_item(item) for item in secondary_publications],
             writing_href=relative_route("/", "/writing/"),
             asset_href=versioned_asset_href("/", "assets/style.css"),
         ),
@@ -1019,6 +1070,7 @@ def render_site(*, include_downloads: bool = True) -> int:
             nav_items=build_navigation(site_config, concepts_route),
             visibility=visibility,
             concepts=linkify_concepts(concept_contexts, concepts_route),
+            noindex=not concept_contexts,
             asset_href=versioned_asset_href(concepts_route, "assets/style.css"),
         ),
     )

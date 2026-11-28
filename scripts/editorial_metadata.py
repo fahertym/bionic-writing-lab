@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import re
 import shutil
+import json
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 AUTHOR_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -84,7 +86,15 @@ def validate_image(image: object, root: Path, label: str, *, social: bool = Fals
 
     allowed = {"src", "width", "height", "alt"}
     if not social:
-        allowed.update({"caption", "credit", "variants"})
+        allowed.update({"caption", "credit", "variants", "crop", "focal_point"})
+        if "crop" in image and image["crop"] not in ("portrait", "square", "landscape"):
+            errors.append(f"{label}: crop must be portrait, square, or landscape")
+        if "focal_point" in image:
+            point = image["focal_point"]
+            if "crop" not in image or not isinstance(point, list) or len(point) != 2 or not all(
+                type(value) is int and 0 <= value <= 100 for value in point
+            ):
+                errors.append(f"{label}: focal_point requires a crop and two integer percentages from 0 to 100")
     errors.extend(f"{label}: unknown image field '{field}'" for field in sorted(image.keys() - allowed))
     variants = image.get("variants", [])
     if not isinstance(variants, list):
@@ -105,6 +115,36 @@ def validate_image(image: object, root: Path, label: str, *, social: bool = Fals
         except ValueError as exc:
             errors.append(f"{variant_label}.src: {exc}")
     return errors
+
+
+def read_artwork_license(root: Path, reference: str) -> dict | None:
+    """Read the optional public license notice from the artwork rights record."""
+    if not isinstance(reference, str) or not IMAGE_PATH.fullmatch(reference):
+        return None
+    path = root / f"{reference}.json"
+    if not path.exists():
+        return None
+    if root.is_symlink() or path.resolve() != root.resolve() / f"{reference}.json":
+        raise ValueError("artwork rights records must stay within provenance/artwork/")
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ValueError("could not read the artwork rights record") from exc
+    if not isinstance(record, dict):
+        raise ValueError("artwork rights record must be an object")
+    license_info = record.get("public_license")
+    if license_info is None:
+        return None
+    if not isinstance(license_info, dict) or not text_value(license_info.get("label")):
+        raise ValueError("public_license requires a label")
+    url = license_info.get("url")
+    if url is not None:
+        if not text_value(url) or any(character.isspace() for character in url):
+            raise ValueError("public license URL must be HTTPS")
+        parsed = urlsplit(url)
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise ValueError("public license URL must be HTTPS")
+    return {"label": license_info["label"], "url": url}
 
 
 def artwork_route(reference: str) -> str:

@@ -9,13 +9,16 @@ from __future__ import annotations
 import argparse
 import functools
 import json
+import sys
 import threading
 from contextlib import ExitStack
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from preview import PreviewHandler
 
 PUBLIC_ROUTES = {
     "home": "/",
@@ -26,8 +29,12 @@ PUBLIC_ROUTES = {
     "about": "/about/",
     "contribute": "/contribute/",
     "author": "/authors/matt-faherty/",
+    "error": "/missing/unavailable/",
+    "ideas-empty": "/concepts/",
 }
 PREVIEW_ROUTES = {
+    "writing-populated": "/writing/",
+    "ideas": "/concepts/",
     "fragment": "/fragments/coercion-with-gift-wrapping/",
     "book": "/books/example-book/",
     "section": "/books/example-book/01-opening/",
@@ -36,11 +43,12 @@ PREVIEW_ROUTES = {
     "path": "/paths/capitalism-and-coercion/",
     "annotated": "/essays/example-essay/",
     "poem": "/poems/example-poem/",
+    "series": "/series/example-series/",
 }
 WIDTHS = (375, 430, 768, 1024, 1440, 1920)
 
 
-class QuietHandler(SimpleHTTPRequestHandler):
+class QuietHandler(PreviewHandler):
     def log_message(self, *args):
         pass
 
@@ -66,7 +74,7 @@ def accessibility(page, script: Path) -> list[dict]:
     }""")
 
 
-def check_reader_flows(browser, public: str, preview: str, axe: Path | None) -> list[dict]:
+def check_reader_flows(browser, public: str, preview: str, axe: Path | None, output: Path) -> list[dict]:
     page = browser.new_page(viewport={"width": 375, "height": 850})
     page.goto(public)
     page.keyboard.press("Tab")
@@ -87,11 +95,31 @@ def check_reader_flows(browser, public: str, preview: str, axe: Path | None) -> 
     checks = accessibility(page, axe) if axe else []
     page.locator("#search-results h2 a").click()
     assert page.url.endswith(PUBLIC_ROUTES["essay"])
+    theme = page.get_by_role("button", name="Light mode", exact=True)
+    theme.click()
+    expect(theme).to_have_attribute("aria-pressed", "true")
+    page.reload()
+    expect(page.locator("html")).to_have_attribute("data-theme", "light")
+    expect(page.get_by_role("link", name="Download PDF")).to_be_visible()
+    with page.expect_download() as download:
+        page.get_by_role("link", name="Download PDF").click()
+    assert download.value.path().read_bytes().startswith(b"%PDF")
+    page.evaluate("window.print = () => { window.printCalled = true; }")
+    page.get_by_role("button", name="Print", exact=True).click()
+    assert page.evaluate("window.printCalled")
+    page.emulate_media(media="print")
+    expect(page.locator(".site-header")).to_be_hidden()
+    expect(page.locator("#the-bruise")).to_be_visible()
+    page.pdf(path=output / "essay-browser-print.pdf", format="A4")
+    page.emulate_media(media="screen")
     page.locator(".essay-contents summary").click()
     page.locator(".essay-contents").get_by_role("link", name="The Bruise", exact=True).click()
     assert page.url.endswith("#the-bruise")
     page.get_by_role("link", name="Matt Faherty", exact=True).click()
     assert page.url.endswith(PUBLIC_ROUTES["author"])
+    expect(page.locator("html")).to_have_attribute("data-theme", "light")
+    theme.click()
+    expect(theme).to_have_attribute("aria-pressed", "false")
     page.close()
 
     page = browser.new_page(java_script_enabled=False)
@@ -99,6 +127,7 @@ def check_reader_flows(browser, public: str, preview: str, axe: Path | None) -> 
     assert page.locator(".body-copy .mn").count()
     page.goto(public + PUBLIC_ROUTES["essay"])
     assert page.locator("#the-bruise").is_visible()
+    expect(page.get_by_role("button", name="Light mode", exact=True)).to_have_count(0)
     page.goto(public + "/search/")
     assert page.get_by_role("link", name="Browse the writing catalogue").is_visible()
     page.close()
@@ -111,6 +140,7 @@ def main() -> int:
     parser.add_argument("--preview", type=Path, default=Path("dist/preview"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--proofs", type=Path)
+    parser.add_argument("--prototype", type=Path, help="Capture the approved design for comparison")
     parser.add_argument("--axe", type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -124,6 +154,10 @@ def main() -> int:
         if args.proofs:
             base = serve(args.proofs, stack)
             routes.update({f"proof-{path.stem}": f"{base}/{path.name}" for path in sorted(args.proofs.glob("*.html"))})
+        if args.prototype:
+            base = serve(args.prototype, stack)
+            for name in ("home-sparse", "writing-sparse", "essay-dark", "essay-light", "fragment-quiet", "ideas"):
+                routes[f"proof-bionic-{name}"] = f"{base}/bionic/{name}.html"
 
         playwright = stack.enter_context(sync_playwright())
         browser = playwright.chromium.launch()
@@ -134,7 +168,7 @@ def main() -> int:
 
         for name, url in routes.items():
             proof = name.startswith("proof-")
-            for width in (430, 1440) if proof else WIDTHS:
+            for width in (375, 768, 1440) if proof else WIDTHS:
                 page.set_viewport_size({"width": width, "height": 850 if width <= 768 else 920})
                 response = page.goto(url)
                 if name == "search":
@@ -146,7 +180,8 @@ def main() -> int:
                     brokenImages: [...document.images].filter(img => img.complete && !img.naturalWidth).length
                 })""")
                 result = {"page": name, "width": width, "status": response.status, **metrics}
-                if not proof and (response.status != 200 or metrics != {"overflow": 0, "headings": 1, "brokenImages": 0}):
+                status = 404 if name == "error" else 200
+                if not proof and (response.status != status or metrics != {"overflow": 0, "headings": 1, "brokenImages": 0}):
                     failures.append(str(result))
                 if args.axe and not proof and width in (375, 1440):
                     result["violations"] = accessibility(page, args.axe)
@@ -157,9 +192,21 @@ def main() -> int:
                     path=args.output / f"{name}-{width}.png",
                     full_page=width in (375, 1440) and name in {"home", "writing", "fragment", "search", "annotated"},
                 )
+                if not proof and width in (375, 1440):
+                    theme = page.get_by_role("button", name="Light mode", exact=True)
+                    theme.click()
+                    expect(theme).to_have_attribute("aria-pressed", "true")
+                    light = {"page": name, "theme": "light", "width": width, "status": response.status}
+                    if args.axe:
+                        light["violations"] = accessibility(page, args.axe)
+                        if light["violations"]:
+                            failures.append(f"{name} light at {width}px: {[issue['id'] for issue in light['violations']]}")
+                    records.append(light)
+                    page.screenshot(path=args.output / f"{name}-light-{width}.png")
+                    theme.click()
             print(name, response.status, flush=True)
         try:
-            issues = check_reader_flows(browser, public, preview, args.axe)
+            issues = check_reader_flows(browser, public, preview, args.axe, args.output)
             records.append({"page": "search-open-filters", "width": 375, "violations": issues})
             if issues:
                 failures.append(f"open search filters: {[issue['id'] for issue in issues]}")
