@@ -55,7 +55,16 @@ A regression test covers items 1 to 5 (`test_front_page_states_the_publication_a
 | Item | Value |
 | --- | --- |
 | Production before launch | `a892ed3` (Pages run `26412108769`, 2026-05-25) |
-| Release commit | *recorded below after merge* |
+| Release commit | `5105fe4` on `codex/bionic-editorial-integration`, merged to `main` as `3c54e1f` (PR 10) |
+| CI | Quality on PR 10 passed. Publish Site run `46875303495` built and deployed successfully, live `last-modified` Wed, 02 Dec 2026 11:52:51 GMT |
+| Rollback | `git revert -m 1 3c54e1f` on `main`, then push. Publish Site redeploys the `a892ed3` site. |
+
+### Live verification
+
+- HTTPS 200 from `server: GitHub.com` on `https://bionicwritinglab.com`. `www` redirects 301 to the apex.
+- 43 of the 44 deployed files are byte-identical to the local release build of `5105fe4`. The essay PDF is regenerated in CI. It differs only in TeX producer version and timestamp: 11 pages and 6,442 words in both.
+- The homepage serves the new tagline, the canonical `https://bionicwritinglab.com/` and the title. Chromium at 390 and 1440 px loaded Inter Tight and Newsreader, had no failed requests, and showed no horizontal overflow on the homepage or featured essay.
+- Public boundary: review, imported, and example routes and `/dist/preview/` return 404. `search-index.json` lists exactly the 2 published works.
 
 ## Proposed launch collection (needs author decision)
 
