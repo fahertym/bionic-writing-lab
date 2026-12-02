@@ -46,7 +46,7 @@
   </head>
   <body class="{% block body_class %}{% endblock %}">
     <a class="skip-link" href="#main">Skip to the writing</a>
-    {% if is_preview %}<p class="preview-banner">Local preview · Includes unpublished writing</p>{% endif %}
+    {% if is_preview %}<aside aria-label="Preview status"><p class="preview-banner">{{ preview_label }}</p></aside>{% endif %}
     <div class="page-shell">
       <header class="site-header">
         <div class="site-identity">

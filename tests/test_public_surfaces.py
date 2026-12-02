@@ -330,6 +330,107 @@ A [link](https://example.com) and a note.[^citation] A margin note.[^mn-context]
         self.assertEqual(snapshot(self.repo / "content"), source_before)
         self.assertEqual(snapshot(self.repo / "publications"), publication_before)
 
+    def test_release_proposal_previews_approval_without_changing_anything_real(self):
+        self.add_work("live")
+        self.add_work("candidate", status="review")
+        self.add_work("held", status="draft")
+        self.add_concept("an-idea", status="draft", publications=["live", "candidate"])
+        (self.repo / "paths" / "a-path.json").write_text(json.dumps({
+            "id": "a-path", "slug": "a-path", "title": "A path", "description": "A route.",
+            "status": "draft", "items": ["live", "candidate"],
+        }), encoding="utf-8")
+        self.run_build()
+        public = snapshot(self.public)
+        sources = {name: snapshot(self.repo / name) for name in ("publications", "concepts", "paths", "content")}
+
+        plan = self.repo.parent / "plan.json"
+        plan.write_text(json.dumps({"publications": ["candidate"], "concepts": ["an-idea"], "paths": ["a-path"]}))
+        result = run_script(self.repo, "build_site.py", env={"INCLUDE_DRAFTS": "0", "RELEASE_PROPOSAL": str(plan)})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+        proposal = self.repo / "dist/proposal"
+        self.assertTrue((proposal / "fragments/candidate/index.html").is_file())
+        self.assertTrue((proposal / "concepts/an-idea/index.html").is_file())
+        self.assertTrue((proposal / "paths/a-path/index.html").is_file())
+        built = b"".join(snapshot(proposal).values())
+        self.assertNotIn(b"held", built)
+        home = (proposal / "index.html").read_text()
+        self.assertIn("Proposed release", home)
+        self.assertIn("noindex, nofollow", home)
+        self.assertFalse((proposal / "CNAME").exists())
+        self.assertFalse((proposal / "sitemap.xml").exists())
+        # Nothing real moved: the public build and every source are untouched.
+        self.assertEqual(snapshot(self.public), public)
+        for name, before in sources.items():
+            self.assertEqual(snapshot(self.repo / name), before, name)
+
+        plan.write_text(json.dumps({"publications": ["no-such-work"]}))
+        result = run_script(self.repo, "build_site.py", env={"INCLUDE_DRAFTS": "0", "RELEASE_PROPOSAL": str(plan)})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("no-such-work", result.stdout + result.stderr)
+
+    def test_review_reports_what_a_work_still_needs_before_approval(self):
+        source = self.add_work("bare-essay", status="review", kind="essay", web_route="/essays/bare-essay/", date=None)
+        source.write_text("# Bare\n\nAn argument with no receipts.", encoding="utf-8")
+        sourced = self.add_work("sourced-essay", status="review", kind="essay", web_route="/essays/sourced-essay/")
+        sourced.write_text("# Sourced\n\nA claim.\n\n## Sources & Notes\n\nA receipt.", encoding="utf-8")
+        self.add_concept("an-idea", status="draft", publications=["sourced-essay"])
+        (self.repo / "paths" / "a-path.json").write_text(json.dumps({
+            "id": "a-path", "slug": "a-path", "title": "A path", "description": "A route.",
+            "status": "draft", "items": ["sourced-essay"],
+        }), encoding="utf-8")
+
+        bare = run_script(self.repo, "review_publication.py", "bare-essay")
+        self.assertEqual(bare.returncode, 0, bare.stderr)
+        self.assertIn("Readiness", bare.stdout)
+        self.assertIn("needs  publication date", bare.stdout)
+        self.assertIn("needs  a sources or notes section", bare.stdout)
+        self.assertIn("needs  at least one concept", bare.stdout)
+        self.assertIn("not public: status is review", bare.stdout)
+
+        ready = run_script(self.repo, "review_publication.py", "sourced-essay").stdout
+        self.assertIn("ok     sources or notes section", ready)
+        self.assertIn("ok     concepts: an-idea (draft)", ready)
+        self.assertIn("ok     reading paths: a-path (draft)", ready)
+
+    def test_homepage_opens_the_configured_reading_path_only_once_it_is_public(self):
+        for slug in ("lead", "second", "third", "elsewhere"):
+            self.add_work(slug, kind="essay", web_route=f"/essays/{slug}/")
+        path_file = self.repo / "paths" / "start-here.json"
+        path = {"id": "start-here", "slug": "start-here", "title": "Start Here",
+                "description": "The opening route.", "status": "draft", "items": ["lead", "second", "third"]}
+        path_file.write_text(json.dumps(path), encoding="utf-8")
+        config_path = self.repo / "site" / "site.json"
+        config = json.loads(config_path.read_text())
+        config.update(homepage_featured_publication_id="lead", homepage_reading_path_id="start-here")
+        config_path.write_text(json.dumps(config), encoding="utf-8")
+
+        self.run_build()
+        self.assertNotIn("front-path", (self.public / "index.html").read_text())
+
+        path_file.write_text(json.dumps({**path, "status": "published"}), encoding="utf-8")
+        self.run_build()
+        home = (self.public / "index.html").read_text()
+        route = home[home.index('class="front-path"'):home.index('class="front-recent"')]
+        self.assertLess(route.index(">lead<"), route.index(">second<"))
+        self.assertLess(route.index(">second<"), route.index(">third<"))
+        self.assertIn('href="paths/start-here/"', route)
+        recent = home[home.index('class="front-recent"'):]
+        self.assertIn(">elsewhere<", recent)
+        self.assertNotIn(">second<", recent)
+        self.assertNotIn(">third<", recent)
+        # The path page itself reads as an order: numbered, title first.
+        page = (self.public / "paths/start-here/index.html").read_text()
+        self.assertIn('<ol class="path-list path-steps">', page)
+
+    def test_straight_quotes_set_as_typographic_quotes_like_the_pdf(self):
+        source = self.add_work("plain-quotes")
+        source.write_text("# Plain\n\nHe said \"it's built\" and left.\n\n---\n\nAfter the rule.", encoding="utf-8")
+        self.run_build()
+        page = (self.public / "fragments/plain-quotes/index.html").read_text()
+        self.assertRegex(page, r"(“|&ldquo;)it(’|&rsquo;)s built(”|&rdquo;)")
+        self.assertIn("<hr", page)
+
     def test_ideas_index_links_only_visible_publications_and_related_concepts(self):
         self.add_work("public-piece")
         self.add_work("private-piece", status="private")

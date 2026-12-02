@@ -37,6 +37,7 @@ SITE_PANDOC_DEFAULTS_DIR = SITE_PANDOC_DIR / "defaults"
 DIST_DIR = ROOT / "dist"
 DIST_SITE_DIR = DIST_DIR / "site"
 DIST_PREVIEW_DIR = DIST_DIR / "preview"
+DIST_PROPOSAL_DIR = DIST_DIR / "proposal"
 
 SUPPORTED_KINDS = (
     "book",
@@ -460,8 +461,77 @@ def include_drafts_enabled() -> bool:
     return os.environ.get("INCLUDE_DRAFTS", "").lower() in {"1", "true", "yes", "on"}
 
 
+PROPOSAL_SECTIONS = ("publications", "concepts", "paths")
+
+
+def release_proposal() -> Dict[str, List[str]] | None:
+    """The proposed release named by RELEASE_PROPOSAL, or None.
+
+    A proposal is a JSON file listing publication, concept, and reading-path
+    IDs the author is considering approving. A proposal build renders the site
+    as if those items were published, into dist/proposal/, without touching a
+    single manifest. It answers "what would approval look like?" before anyone
+    approves anything.
+    """
+    location = os.environ.get("RELEASE_PROPOSAL", "").strip()
+    if not location:
+        return None
+    data = load_json(Path(location).expanduser())
+    if not isinstance(data, dict):
+        raise ValueError(f"{location}: a release proposal must be a JSON object")
+    proposal: Dict[str, List[str]] = {}
+    for section in PROPOSAL_SECTIONS:
+        ids = data.get(section, [])
+        if not isinstance(ids, list) or not all(isinstance(item, str) for item in ids):
+            raise ValueError(f"{location}: '{section}' must be a list of IDs")
+        proposal[section] = ids
+    return proposal
+
+
+def proposal_enabled() -> bool:
+    return bool(os.environ.get("RELEASE_PROPOSAL", "").strip()) and not include_drafts_enabled()
+
+
+def apply_release_proposal(
+    publications: List[Dict[str, Any]],
+    reading_paths: List[Dict[str, Any]],
+    concepts: List[Dict[str, Any]],
+) -> None:
+    """In a proposal build, treat proposed items as published, in memory only.
+
+    Only the site build calls this. Loaders stay faithful to disk so nothing
+    that writes manifests back can ever persist a proposed status.
+    """
+    if not proposal_enabled():
+        return
+    proposal = release_proposal()
+    for section, items in (("publications", publications), ("paths", reading_paths), ("concepts", concepts)):
+        for item in items:
+            if item.get("id") in proposal[section] and item.get("status") not in PUBLIC_STATUSES:
+                item["_proposed_from"] = item.get("status")
+                item["status"] = PUBLIC_STATUSES[0]
+
+
+def unknown_proposal_ids(
+    publications: List[Dict[str, Any]],
+    reading_paths: List[Dict[str, Any]],
+    concepts: List[Dict[str, Any]],
+) -> List[str]:
+    if not proposal_enabled():
+        return []
+    known = {
+        "publications": {item.get("id") for item in publications},
+        "paths": {item.get("id") for item in reading_paths},
+        "concepts": {item.get("id") for item in concepts},
+    }
+    proposal = release_proposal()
+    return [f"{section}: {item}" for section in PROPOSAL_SECTIONS for item in proposal[section] if item not in known[section]]
+
+
 def site_output_dir() -> Path:
-    return DIST_PREVIEW_DIR if include_drafts_enabled() else DIST_SITE_DIR
+    if include_drafts_enabled():
+        return DIST_PREVIEW_DIR
+    return DIST_PROPOSAL_DIR if proposal_enabled() else DIST_SITE_DIR
 
 
 def publication_is_public(publication: Dict[str, Any]) -> bool:
@@ -623,7 +693,7 @@ ANY_FOOTNOTE_REFERENCE_RE = re.compile(r"\[\^[^\]]+\]")
 
 
 def _render_inline_markdown(text: str) -> str:
-    html = markdown.markdown(text, extensions=["extra"], output_format="html5").strip()
+    html = markdown.markdown(text, extensions=["extra", "smarty"], output_format="html5").strip()
     if html.startswith("<p>") and html.endswith("</p>") and html.count("<p>") == 1:
         html = html[3:-4]
     return html
@@ -731,7 +801,7 @@ MANUSCRIPT_HTML = nh3.Cleaner(
 
 
 def render_manuscript(text: str, *, verse: bool = False) -> tuple[str, list[dict]]:
-    extensions = ["extra", "toc", "sane_lists"]
+    extensions = ["extra", "toc", "sane_lists", "smarty"]
     if verse:
         extensions.append("nl2br")
     renderer = markdown.Markdown(extensions=extensions, output_format="html5")
