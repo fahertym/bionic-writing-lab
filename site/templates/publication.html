@@ -200,6 +200,10 @@
       {% endfor %}
     </div>
   </section>
+  {% else %}
+  <nav class="essay-after essay-after-onward" aria-label="More writing">
+    <a class="essay-onward" href="{{ current_route|relative_route('/writing/') }}">All writing<span class="link-arrow" aria-hidden="true">→</span></a>
+  </nav>
   {% endif %}
 </article>
 {% endblock %}

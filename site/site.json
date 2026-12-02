@@ -15,7 +15,7 @@
   "base_url": "https://bionicwritinglab.com",
   "repository_visibility": "public",
   "language": "en",
-  "copyright": "(c) 2026 Matt Faherty",
+  "copyright": "© 2026 Matt Faherty",
   "nav_links": [
     { "label": "Writing", "route": "/writing/" },
     { "label": "Ideas", "route": "/concepts/" },

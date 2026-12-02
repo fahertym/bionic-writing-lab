@@ -19,7 +19,7 @@
     </div>
     <div class="front-opening">
       {% for paragraph in featured_opening %}<p>{{ paragraph }}</p>{% endfor %}
-      <a class="front-read" href="{{ featured_publication.href }}">Read the {{ (featured_publication.form or featured_publication.kind)|lower }} <span aria-hidden="true">→</span></a>
+      <a class="front-read" href="{{ featured_publication.href }}">Read the {{ (featured_publication.form or featured_publication.kind)|lower }}<span class="link-arrow" aria-hidden="true">→</span></a>
     </div>
   </div>
   {% if featured_publication.artwork %}{{ artwork(featured_publication.artwork) }}{% endif %}
@@ -47,7 +47,7 @@
     <p class="front-summary">{{ publication.subtitle or publication.description }}</p>
   </article>
   {% endfor %}
-  <a class="front-index" href="{{ writing_href }}">Browse all writing <span aria-hidden="true">→</span></a>
+  <a class="front-index" href="{{ writing_href }}">Browse all writing<span class="link-arrow" aria-hidden="true">→</span></a>
 </section>
 {% endif %}
 {% endblock %}

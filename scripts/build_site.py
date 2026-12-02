@@ -1022,6 +1022,7 @@ def render_site(*, include_downloads: bool = True) -> int:
             nav_items=build_navigation(site_config, paths_route),
             visibility=visibility,
             reading_paths=linkify_reading_paths(reading_path_contexts, paths_route),
+            noindex=not any(path["item_publications"] for path in reading_path_contexts),
             asset_href=versioned_asset_href(paths_route, "assets/style.css"),
         ),
     )

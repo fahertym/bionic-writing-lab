@@ -308,6 +308,15 @@ h1, h2, h3, h4 {
 }
 
 .site-name-full img { width: clamp(12.5rem, 26vw, 23rem); }
+
+.site-tagline {
+  max-inline-size: 26ch;
+  margin: 0.35rem 0 0;
+  text-wrap: balance;
+  color: var(--paper-soft);
+  font: 500 clamp(0.88rem, 1.1vw, 1rem)/1.4 var(--display);
+  letter-spacing: 0.005em;
+}
 .site-name .brand-light, [data-theme="light"] .site-name .brand-dark { display: none; }
 [data-theme="light"] .site-name .brand-light { display: block; }
 
@@ -501,13 +510,18 @@ h1, h2, h3, h4 {
 
 .front-read,
 .front-index {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 2.75rem;
+  display: inline-block;
+  padding-block: 0.75rem;
   padding-inline: 0.75rem;
   font: 710 1rem/1.25 var(--display);
   text-underline-offset: 0.4em;
+}
+
+/* An atomic inline does not inherit the link's underline, so the rule runs
+   under the words and stops before the arrow. */
+.link-arrow {
+  display: inline-block;
+  margin-inline-start: 0.55em;
 }
 
 .front-read { padding-inline-start: 0; text-decoration-color: var(--emerald); }
@@ -1529,6 +1543,8 @@ a.edition-action:hover {
   }
 
   .site-header { gap: 0.25rem var(--space-2); }
+  /* Share the first row with the theme control; the tagline wraps inside. */
+  .site-identity { flex: 1 1 0; min-width: 0; }
   .site-nav { order: 1; width: 100%; }
   .site-name-full img { width: min(45vw, 14rem); }
   .theme-toggle { padding-inline: 0.6rem; }
@@ -2105,6 +2121,17 @@ a.edition-action:hover {
   margin-top: var(--space-7);
   padding-top: var(--space-5);
   border-top: 1px solid var(--rule);
+}
+
+.essay-after-onward { margin-top: var(--space-5); padding-top: 0; border-top: 0; }
+
+.essay-onward {
+  display: inline-block;
+  padding-block: 0.75rem;
+  color: var(--paper);
+  font: 710 1rem/1.25 var(--display);
+  text-underline-offset: 0.4em;
+  text-decoration-color: var(--emerald);
 }
 
 .essay-after h2 {

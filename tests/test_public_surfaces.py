@@ -284,6 +284,24 @@ A [link](https://example.com) and a note.[^citation] A margin note.[^mn-context]
         self.assertNotIn("The margin note belongs", home)
         self.assertNotIn("private-lead", home)
 
+    def test_front_page_states_the_publication_and_finishes_its_links(self):
+        self.add_work("a-lead", kind="essay", web_route="/essays/a-lead/")
+        self.add_work("a-second")
+        self.run_build()
+        config = json.loads((self.repo / "site/site.json").read_text(encoding="utf-8"))
+        home = (self.public / "index.html").read_text()
+        essay = (self.public / "essays/a-lead/index.html").read_text()
+        self.assertIn(f'<p class="site-tagline">{config["tagline"]}</p>', home)
+        self.assertNotIn("site-tagline", essay)
+        self.assertIn("©", home)
+        self.assertNotIn("(c)", home)
+        self.assertRegex(home, r'class="front-read"[^>]*>Read the \w+<span class="link-arrow" aria-hidden="true">→</span></a>')
+        self.assertRegex(home, r'class="front-index"[^>]*>Browse all writing<span class="link-arrow" aria-hidden="true">→</span></a>')
+        # An empty shelf, like the other empty indexes, stays out of search engines.
+        self.assertIn('content="noindex"', (self.public / "paths/index.html").read_text())
+        # A work with no related writing still leads the reader onward.
+        self.assertRegex(essay, r'class="essay-onward" href="\.\./\.\./writing/">All writing<span class="link-arrow" aria-hidden="true">→</span></a>')
+
     def test_error_page_has_root_links_and_stays_out_of_sitemap(self):
         self.run_build()
         error = (self.public / "404.html").read_text()
