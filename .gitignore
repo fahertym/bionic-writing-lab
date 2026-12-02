@@ -1,5 +1,6 @@
 dist/site/
 dist/preview/
+dist/proposal/
 dist/build/
 reports/imports/
 reports/releases/

@@ -41,6 +41,9 @@ from publication_lib import (
     sort_publications,
     site_output_dir,
     include_drafts_enabled,
+    apply_release_proposal,
+    proposal_enabled,
+    unknown_proposal_ids,
     validate_publications,
     write_json,
     write_text,
@@ -144,6 +147,15 @@ def find_homepage_featured_publication(site_config: dict, publications: list[dic
     return next(
         (publication for publication in publications if publication["id"] == featured_id),
         publications[0] if publications else None,
+    )
+
+
+def find_homepage_reading_path(site_config: dict, reading_paths: list[dict]) -> dict | None:
+    """The reading path the front page opens, once it is public and has public works."""
+    path_id = site_config.get("homepage_reading_path_id")
+    return next(
+        (path for path in reading_paths if path["id"] == path_id and path["is_public"] and path["item_publications"]),
+        None,
     )
 
 
@@ -785,6 +797,13 @@ def render_site(*, include_downloads: bool = True) -> int:
     publications = load_publications()
     reading_paths = load_reading_paths()
     concepts = load_concepts()
+    unknown = unknown_proposal_ids(publications, reading_paths, concepts)
+    if unknown:
+        print("Proposal build failed because the proposal names unknown IDs:")
+        for item in unknown:
+            print(f"- {item}")
+        return 1
+    apply_release_proposal(publications, reading_paths, concepts)
     errors = validate_publications(publications, site_config, reading_paths, concepts)
     if errors:
         print("Site build failed because validation failed:")
@@ -793,13 +812,17 @@ def render_site(*, include_downloads: bool = True) -> int:
         return 1
 
     site_root = site_output_dir()
-    is_preview = include_drafts_enabled()
+    is_proposal = proposal_enabled()
+    is_preview = include_drafts_enabled() or is_proposal
     clear_directory(site_root)
     copy_site_assets(site_root)
     if not is_preview:
         write_text(site_root / "CNAME", custom_domain_from_base_url(site_config["base_url"]) + "\n")
     env = load_site_environment()
     env.globals["is_preview"] = is_preview
+    env.globals["preview_label"] = (
+        "Proposed release · Not approved" if is_proposal else "Local preview · Includes unpublished writing"
+    )
 
     visible_publications = filter_publications_for_build(publications)
     publication_contexts = sort_publications(build_publication_contexts(visible_publications))
@@ -845,10 +868,13 @@ def render_site(*, include_downloads: bool = True) -> int:
         for kind in KIND_TO_SECTION
     }
     featured_publication = find_homepage_featured_publication(site_config, publication_contexts)
+    homepage_path = find_homepage_reading_path(site_config, reading_path_contexts)
+    on_homepage_path = {item["id"] for item in homepage_path["item_publications"]} if homepage_path else set()
     secondary_publications = [
         item
         for item in publication_contexts
-        if not featured_publication or item["id"] != featured_publication["id"]
+        if (not featured_publication or item["id"] != featured_publication["id"])
+        and item["id"] not in on_homepage_path
     ][:4]
     kind_labels = {kind: kind_label(kind) for kind in KIND_TO_SECTION}
     shelves = {
@@ -916,6 +942,15 @@ def render_site(*, include_downloads: bool = True) -> int:
             ),
             featured_opening=featured_opening(featured_publication),
             secondary_publications=[feature_item(item) for item in secondary_publications],
+            homepage_path=(
+                {
+                    **homepage_path,
+                    "href": relative_route("/", homepage_path["_route"]),
+                    "items": linkify_publications(homepage_path["item_publications"], "/"),
+                }
+                if homepage_path
+                else None
+            ),
             writing_href=relative_route("/", "/writing/"),
             asset_href=versioned_asset_href("/", "assets/style.css"),
         ),

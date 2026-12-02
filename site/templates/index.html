@@ -31,6 +31,21 @@
 </header>
 {% endif %}
 
+{% if homepage_path %}
+<section class="front-path" aria-labelledby="front-path-heading">
+  <div class="front-path-head">
+    <h2 id="front-path-heading" class="kicker">{{ homepage_path.title }}</h2>
+    <p>{{ homepage_path.description }}</p>
+  </div>
+  <ol class="front-path-steps">
+    {% for item in homepage_path["items"] %}
+    <li><a href="{{ item.href }}">{{ item.title }}</a> <span>{{ item.form or item.kind|title }}</span></li>
+    {% endfor %}
+  </ol>
+  <a class="front-index" href="{{ homepage_path.href }}">Follow the path<span class="link-arrow" aria-hidden="true">→</span></a>
+</section>
+{% endif %}
+
 {% if secondary_publications %}
 <section class="front-recent" aria-labelledby="recent-heading">
   <h2 id="recent-heading" class="kicker">More writing</h2>

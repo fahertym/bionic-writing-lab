@@ -11,6 +11,8 @@ Usage:
     python scripts/preview.py                 # serve drafts at http://localhost:8000
     python scripts/preview.py --port 4000
     python scripts/preview.py --public        # mirror the public build (no drafts)
+    python scripts/preview.py --proposal plan.json
+                                              # the public site as if the plan were approved
     python scripts/preview.py --no-browser
 """
 
@@ -37,12 +39,14 @@ from publication_lib import (  # noqa: E402
     PUBLICATIONS_DIR,
     ROOT,
     SITE_DIR,
+    apply_release_proposal,
     filter_publications_for_build,
     load_publications,
     site_output_dir,
 )
 
 WATCH_DIRS = [CONTENT_DIR, PUBLICATIONS_DIR, PATHS_DIR, CONCEPTS_DIR, SITE_DIR]
+WATCH_FILES: list[Path] = []
 POLL_SECONDS = 1.0
 
 
@@ -59,6 +63,10 @@ def source_signature() -> tuple[int, float]:
                 mtime = path.stat().st_mtime
                 if mtime > newest:
                     newest = mtime
+    for path in WATCH_FILES:
+        if path.is_file():
+            count += 1
+            newest = max(newest, path.stat().st_mtime)
     return count, newest
 
 
@@ -124,24 +132,43 @@ def main() -> int:
         action="store_true",
         help="Build exactly what ships publicly (exclude drafts)",
     )
+    parser.add_argument(
+        "--proposal",
+        type=Path,
+        metavar="FILE",
+        help="Build the public site as if the IDs in this JSON plan were approved (writes dist/proposal/)",
+    )
     parser.add_argument("--no-browser", action="store_true", help="Do not open a browser tab")
     parser.add_argument("--publication", help="Open a publication by its manifest ID")
     parser.add_argument("--with-downloads", action="store_true", help="Also regenerate document exports")
     args = parser.parse_args()
 
-    # Drafts visible locally unless --public is requested.
-    os.environ["INCLUDE_DRAFTS"] = "" if args.public else "1"
+    # Drafts visible locally unless --public or --proposal is requested.
+    if args.public and args.proposal:
+        parser.error("--public and --proposal are different builds; choose one")
+    os.environ["INCLUDE_DRAFTS"] = "" if (args.public or args.proposal) else "1"
+    os.environ.pop("RELEASE_PROPOSAL", None)
+    if args.proposal:
+        if not args.proposal.is_file():
+            parser.error(f"proposal not found: {args.proposal}")
+        os.environ["RELEASE_PROPOSAL"] = str(args.proposal.resolve())
+        WATCH_FILES.append(args.proposal.resolve())
     route = "/"
     if args.publication:
-        visible = filter_publications_for_build(load_publications())
+        candidates = load_publications()
+        apply_release_proposal(candidates, [], [])
+        visible = filter_publications_for_build(candidates)
         target = next((work for work in visible if work.get("id") == args.publication), None)
         if target is None:
             parser.error(f"publication '{args.publication}' is unavailable in this build mode")
         route = target["_route"]
 
     print(f"[preview] root: {ROOT}")
-    print(f"[preview] drafts: {'excluded (public mode)' if args.public else 'included'}")
-    include_downloads = args.public or args.with_downloads
+    if args.proposal:
+        print(f"[preview] proposal: {args.proposal} (rendered as if approved; nothing is changed)")
+    else:
+        print(f"[preview] drafts: {'excluded (public mode)' if args.public else 'included'}")
+    include_downloads = args.public or bool(args.proposal) or args.with_downloads
     initial_signature = source_signature()
     if not run_build(include_downloads=include_downloads):
         print("[preview] initial build failed -- fix the errors above, then save to retry.")

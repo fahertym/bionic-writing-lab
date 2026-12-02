@@ -1,7 +1,11 @@
 PYTHON ?= $(shell if [ -x .venv/bin/python ]; then printf .venv/bin/python; else printf python3; fi)
 PORT ?= 8000
 
-.PHONY: validate site downloads build smoke test clean serve preview review new import ingest-release site-drafts downloads-drafts build-drafts
+# A proposal is chosen per command (make propose plan=...). A RELEASE_PROPOSAL left in
+# the shell must never redirect make site, build or smoke away from dist/site/.
+unexport RELEASE_PROPOSAL
+
+.PHONY: validate site downloads build smoke test clean serve preview propose review new import ingest-release site-drafts downloads-drafts build-drafts
 
 new:
 	@if [ -z "$(kind)" ] || [ -z "$(title)" ]; then \
@@ -50,7 +54,7 @@ test:
 	$(PYTHON) -m unittest discover --start-directory tests --top-level-directory . --verbose
 
 clean:
-	rm -rf dist/site dist/preview dist/build
+	rm -rf dist/site dist/preview dist/proposal dist/build
 	mkdir -p dist
 	touch dist/.gitkeep
 
@@ -59,6 +63,9 @@ serve:
 
 preview:
 	$(PYTHON) scripts/preview.py --port "$(PORT)" $(if $(id),--publication "$(id)") $(if $(filter 1 true yes,$(with_downloads)),--with-downloads) $(if $(filter 1 true yes,$(no_browser)),--no-browser)
+
+propose:
+	$(PYTHON) scripts/preview.py --proposal "$(plan)" --port "$(PORT)" $(if $(id),--publication "$(id)") $(if $(filter 1 true yes,$(with_downloads)),--with-downloads) $(if $(filter 1 true yes,$(no_browser)),--no-browser)
 
 review:
 	$(PYTHON) scripts/review_publication.py "$(id)" $(if $(concept),--concept "$(concept)")

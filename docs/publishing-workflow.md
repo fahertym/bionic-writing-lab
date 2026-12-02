@@ -58,11 +58,31 @@ If a port is busy, pick another (`PORT=8032`). Do not stop processes you did not
 ## 3. Editorial review
 
 ```sh
-make review id=the-exact-title                     # readiness report
+make review id=the-exact-title                     # summary and readiness checklist
 make review id=the-exact-title concept=coercion    # also attach an existing concept
 ```
 
+The checklist reports facts, not judgements: publication date, description, a sources or notes section (essays, pamphlets, books), attached concepts, reading-path membership, and whether the status is public.
+
 Set `"status": "review"` in the manifest while the piece is being shaped. Review is still invisible on the public site.
+
+### See a release before approving it
+
+A proposal is a JSON file, kept anywhere (the private workspace is a good place), naming what you are considering approving:
+
+```json
+{
+  "publications": ["the-exact-title"],
+  "concepts": ["coercion"],
+  "paths": ["start-here"]
+}
+```
+
+```sh
+make propose plan=/path/to/plan.json PORT=8032 no_browser=1
+```
+
+This builds the public site exactly as it would look if those items were published: homepage, Ideas index, reading paths, search. Nothing is changed. Output goes to `dist/proposal/` (git-ignored), every page carries a "Proposed release · Not approved" banner and `noindex`, and no `CNAME`, sitemap or feed is written. An unknown ID fails the build. Edit the plan or the manuscripts and the preview rebuilds.
 
 ## 4. Author approval and publication
 
@@ -90,7 +110,7 @@ gh run watch                 # follow the Publish Site workflow
 
 Merging to `main` runs `.github/workflows/publish-site.yml`, which tests, builds `dist/site/`, smoke-checks it, and deploys it to GitHub Pages at https://bionicwritinglab.com. Nothing that fails a step is deployed.
 
-To feature a different work on the homepage, set `homepage_featured_publication_id` in `site/site.json`.
+To feature a different work on the homepage, set `homepage_featured_publication_id` in `site/site.json`. The homepage also opens the reading path named by `homepage_reading_path_id` (currently `start-here`), but only once that path is published and has public works.
 
 ## 5. Revise, archive, withdraw
 
@@ -120,8 +140,8 @@ The Pages workflow only runs for `main`, so a rollback is always a new commit on
 
 The safe model is one-way and explicit:
 
-1. Keep the creative workspace and historical archive in a **private** repository. Draft, research, and converse there freely.
-2. When a piece is ready to be seen, export a release bundle from the workspace (see [release-bundles.md](release-bundles.md)).
+1. Keep the creative workspace and historical archive in a **private** repository. Draft, research, and converse there freely. A local workspace with this layout exists at `~/docs/bwl-workspace` (see its README); books such as *The Villain in the Verse* keep their own repositories and exporters.
+2. When a piece is ready to be seen, export a release bundle from the workspace (see [release-bundles.md](release-bundles.md)). For a single essay, fragment, poem, post or pamphlet, the workspace's `scripts/export_bundle.py pieces/<slug>` produces one; it refuses uncommitted text so provenance always names a real commit, and it never asserts `published`.
 3. Dry-run ingestion here: `make ingest-release source=/path/to/bundle dry_run=1`.
 4. Ingest, preview, review, and approve through steps 2 to 4 above.
 

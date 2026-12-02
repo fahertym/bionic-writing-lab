@@ -5,12 +5,15 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from publication_lib import (
+    PUBLIC_STATUSES,
     ROOT,
+    SINGLE_FILE_KINDS,
     build_publication_context,
     load_concepts,
     load_reading_paths,
@@ -37,6 +40,37 @@ def save_concept(concept: dict) -> None:
             os.replace(staged, path)
         finally:
             staged.unlink(missing_ok=True)
+
+
+SOURCES_HEADING_RE = re.compile(
+    r"^#{2,4}\s+.*\b(sources?|notes|references|bibliography|further reading)\b",
+    re.IGNORECASE | re.MULTILINE,
+)
+# Short forms argue without footnotes by design; longer arguments carry receipts.
+SOURCED_KINDS = ("essay", "pamphlet", "book")
+
+
+def readiness(work: dict, concepts: list[dict], reading_paths: list[dict]) -> list[str]:
+    """What an editor checks before approving: facts, never judgements about the prose."""
+    lines: list[str] = []
+
+    def check(ok: bool, good: str, missing: str) -> None:
+        lines.append(f"ok     {good}" if ok else f"needs  {missing}")
+
+    check(bool(work.get("date")), f'publication date {work.get("date")}', "publication date (set it to the real release date)")
+    check(bool(work.get("description")), "description", "a description for listings and search")
+    if work["kind"] in SOURCED_KINDS and work["kind"] in SINGLE_FILE_KINDS and work.get("source"):
+        text = (ROOT / work["source"]).read_text(encoding="utf-8")
+        check(bool(SOURCES_HEADING_RE.search(text)), "sources or notes section", "a sources or notes section for factual claims")
+    attached = [f'{item["id"]} ({item.get("status")})' for item in concepts if work["id"] in item.get("publications", [])]
+    check(bool(attached), "concepts: " + ", ".join(attached), "at least one concept (make review id=... concept=...)")
+    paths = [f'{item["id"]} ({item.get("status")})' for item in reading_paths if work["id"] in item.get("items", [])]
+    lines.append(("ok     reading paths: " + ", ".join(paths)) if paths else "note   not in any reading path")
+    if work.get("status") in PUBLIC_STATUSES:
+        lines.append("public")
+    else:
+        lines.append(f'not public: status is {work.get("status")}; only the author sets "published"')
+    return lines
 
 
 def main() -> int:
@@ -87,6 +121,10 @@ def main() -> int:
     print("Manifest: " + work["_manifest_path"].relative_to(ROOT).as_posix())
     print("Route: " + work["_route"])
     print("Preview: make preview id=" + work["id"])
+    print()
+    print("Readiness")
+    for line in readiness(work, concepts, load_reading_paths()):
+        print("  " + line)
     return 0
 
 
