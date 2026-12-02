@@ -1,6 +1,10 @@
 PYTHON ?= $(shell if [ -x .venv/bin/python ]; then printf .venv/bin/python; else printf python3; fi)
 PORT ?= 8000
 
+# A proposal is chosen per command (make propose plan=...). A RELEASE_PROPOSAL left in
+# the shell must never redirect make site, build or smoke away from dist/site/.
+unexport RELEASE_PROPOSAL
+
 .PHONY: validate site downloads build smoke test clean serve preview propose review new import ingest-release site-drafts downloads-drafts build-drafts
 
 new:

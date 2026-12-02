@@ -17,6 +17,7 @@ from publication_lib import (
     filter_publications_for_build,
     filter_reading_paths_for_build,
     include_drafts_enabled,
+    proposal_enabled,
     join_url,
     load_concepts,
     load_publications,
@@ -108,6 +109,9 @@ def check_internal_links(base_url: str, failures: list[str]) -> None:
 def main() -> int:
     if include_drafts_enabled():
         print("Smoke check requires a public build.")
+        return 1
+    if proposal_enabled():
+        print("Smoke check requires a public build; unset RELEASE_PROPOSAL.")
         return 1
     failures: list[str] = []
 

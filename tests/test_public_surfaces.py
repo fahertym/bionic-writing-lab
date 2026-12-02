@@ -369,6 +369,15 @@ A [link](https://example.com) and a note.[^citation] A margin note.[^mn-context]
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("no-such-work", result.stdout + result.stderr)
 
+        # A proposal left in the environment can't pass for a public build:
+        # the smoke check refuses it, and the build names its real mode.
+        plan.write_text(json.dumps({"publications": ["candidate"]}))
+        result = run_script(self.repo, "smoke_check.py", env={"INCLUDE_DRAFTS": "0", "RELEASE_PROPOSAL": str(plan)})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("RELEASE_PROPOSAL", result.stdout)
+        result = run_script(self.repo, "build_site.py", env={"INCLUDE_DRAFTS": "0", "RELEASE_PROPOSAL": str(plan)})
+        self.assertIn("proposal preview", result.stdout)
+
     def test_review_reports_what_a_work_still_needs_before_approval(self):
         source = self.add_work("bare-essay", status="review", kind="essay", web_route="/essays/bare-essay/", date=None)
         source.write_text("# Bare\n\nAn argument with no receipts.", encoding="utf-8")

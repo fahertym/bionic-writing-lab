@@ -572,7 +572,7 @@ def filter_concepts_for_build(concepts: List[Dict[str, Any]]) -> List[Dict[str, 
 
 def build_visibility_metadata(publications: List[Dict[str, Any]], included_publications: List[Dict[str, Any]]) -> Dict[str, Any]:
     return {
-        "mode": "all-status preview" if include_drafts_enabled() else "public",
+        "mode": "all-status preview" if include_drafts_enabled() else ("proposal preview" if proposal_enabled() else "public"),
         "include_drafts": include_drafts_enabled(),
         "included_statuses": list(SUPPORTED_STATUSES) if include_drafts_enabled() else list(PUBLIC_STATUSES),
         "publication_count": len(publications),
