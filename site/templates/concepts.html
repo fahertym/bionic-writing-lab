@@ -1,36 +1,47 @@
 {% extends "base.html" %}
 
-{% block title %}Concepts · {{ site.site_title }}{% endblock %}
-{% block description %}Defined recurring ideas in Bionic Writing Lab.{% endblock %}
+{% block title %}Ideas · {{ site.site_title }}{% endblock %}
+{% block description %}Recurring ideas in Bionic Writing Lab and the works that explore them.{% endblock %}
 
 {% block content %}
-<section class="hero hero-compact">
-  <p class="kicker">Ideas</p>
-  <h2>Defined ideas that recur across the work.</h2>
-  <p class="lede">Recurring pressure points, named so the writing can keep returning to them.</p>
-</section>
+<header class="hero hero-compact">
+  <h1>Ideas</h1>
+  {% if concepts %}<p class="lede">Follow an idea through the work.</p>{% endif %}
+</header>
 
 {% if concepts %}
-<div class="card-grid">
+<div class="idea-index">
   {% for concept in concepts %}
-  <article class="card">
-    <p class="meta">
-      {{ concept.concept_publications|length }} publication{% if concept.concept_publications|length != 1 %}s{% endif %}
-      {% if concept.status != "published" %}
-      · {{ concept.status_label }}
+  <article class="idea-entry">
+    <div>
+      {% if concept.status != "published" %}<p class="meta">{{ concept.status_label }}</p>{% endif %}
+      <h2><a href="{{ concept.href }}">{{ concept.title }}</a></h2>
+      <p>{{ concept.short_definition }}</p>
+    </div>
+    {% if concept.concept_publications or concept.related_concept_items %}
+    <div class="idea-connections">
+      {% if concept.concept_publications %}
+      <h3>In the writing</h3>
+      <ul>
+        {% for work in concept.concept_publications[:3] %}
+        <li><a href="{{ current_route|relative_route(work._route) }}">{{ work.title }}</a></li>
+        {% endfor %}
+      </ul>
       {% endif %}
-    </p>
-    <h3><a href="{{ concept.href }}">{{ concept.title }}</a></h3>
-    <p>{{ concept.short_definition }}</p>
-    {% if concept.tags %}
-    <p class="relationship-line">Tags: {{ concept.tags|join(", ") }}</p>
+      {% if concept.related_concept_items %}
+      <h3>Related ideas</h3>
+      <ul>
+        {% for related in concept.related_concept_items[:4] %}
+        <li><a href="{{ current_route|relative_route(related._route) }}">{{ related.title }}</a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
     {% endif %}
   </article>
   {% endfor %}
 </div>
 {% else %}
-<section class="panel">
-  <p class="empty-state">No concepts are published yet.</p>
-</section>
+<p class="empty-state">No idea pages are published yet. <a href="{{ current_route|relative_route('/writing/') }}">Browse the writing</a>.</p>
 {% endif %}
 {% endblock %}

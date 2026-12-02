@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import sys
 from datetime import date, datetime
 from pathlib import Path
@@ -16,13 +15,13 @@ from publication_lib import (
     SINGLE_FILE_KINDS,
     SUPPORTED_KINDS,
     SUPPORTED_STATUSES,
+    create_publication_files,
     default_downloadable,
-    load_publications,
+    extract_heading,
     load_site_config,
     parse_csv,
     slugify,
     validate_output_formats,
-    validate_publications,
 )
 
 
@@ -69,6 +68,16 @@ def collect_markdown_files(source: Path) -> tuple[list[Path], list[Path]]:
         else:
             skipped.append(path)
     return markdown_files, skipped
+
+
+def is_git_checkout(path: Path) -> bool:
+    marker = path / ".git"
+    if marker.is_dir():
+        return (marker / "HEAD").is_file() and (marker / "objects").is_dir()
+    if marker.is_file():
+        with marker.open("rb") as handle:
+            return handle.read(7) == b"gitdir:"
+    return False
 
 
 def build_targets(kind: str, slug: str, source: Path, markdown_files: list[Path]) -> tuple[Path, str, list[str] | None, list[tuple[Path, Path]]]:
@@ -120,8 +129,7 @@ def build_manifest(
         "output_formats": formats,
         "downloadable": default_downloadable(args.kind, formats),
         "order": 0,
-        "date": today,
-        "updated": today,
+        "created": today,
     }
     if args.subtitle:
         manifest["subtitle"] = args.subtitle
@@ -140,13 +148,8 @@ def preflight(args: argparse.Namespace) -> tuple[dict[str, Any], Path, Path, lis
     if args.status not in SUPPORTED_STATUSES:
         expected_statuses = ", ".join(SUPPORTED_STATUSES)
         errors.append(f"unsupported status '{args.status}' (expected one of: {expected_statuses})")
-
-    title = args.title or title_from_path(source)
-    slug = args.slug or slugify(title)
-    if not slug:
-        errors.append("could not generate a slug from the title; provide --slug")
-    elif slugify(slug) != slug:
-        errors.append(f"slug must use lowercase letters, numbers, and dashes only: {slug}")
+    elif args.status == "published":
+        errors.append("Review the imported work before setting its status to published in the manifest.")
 
     formats = parse_csv(args.formats) if args.formats else DEFAULT_OUTPUT_FORMATS[args.kind]
     errors.extend(validate_output_formats(formats))
@@ -154,9 +157,27 @@ def preflight(args: argparse.Namespace) -> tuple[dict[str, Any], Path, Path, lis
     markdown_files, skipped_files = collect_markdown_files(source)
     if not markdown_files:
         errors.append(f"no Markdown files found in source: {source}")
+    for path in markdown_files:
+        if path.is_symlink():
+            errors.append(f"source folder contains a Markdown symlink: {path.name}")
+        checkout = next((parent for parent in path.parents if is_git_checkout(parent)), None)
+        if checkout and checkout != ROOT:
+            errors.append("Use ingest-release for work sourced from another Git checkout.")
+            break
 
     if errors:
         return {}, Path(), Path(), [], skipped_files, errors
+
+    heading = None
+    if source.is_file() and not args.title:
+        try:
+            heading = extract_heading(source.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError):
+            return {}, Path(), Path(), [], skipped_files, ["could not read Markdown as UTF-8"]
+    title = args.title or heading or title_from_path(source)
+    slug = args.slug or slugify(title)
+    if not slug or slugify(slug) != slug:
+        return {}, Path(), Path(), [], skipped_files, ["provide a slug using lowercase letters, numbers, and dashes"]
 
     try:
         content_target, manifest_source, sources, copies = build_targets(args.kind, slug, source, markdown_files)
@@ -200,11 +221,6 @@ def report_payload(
         "files_skipped": [str(path) for path in skipped_files],
         "warnings": warnings,
     }
-
-
-def write_manifest(path: Path, manifest: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
 
 def write_report(payload: dict[str, Any], slug: str) -> Path:
@@ -253,14 +269,14 @@ def main() -> int:
     if args.dry_run:
         return 0
 
-    for source, target in copies:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, target)
-    write_manifest(new_manifest_path, manifest)
-
-    validation_errors = validate_publications(load_publications(), load_site_config())
+    try:
+        sources = {target: source.read_bytes() for source, target in copies}
+    except OSError as exc:
+        print(f"Could not read import source: {exc}", file=sys.stderr)
+        return 1
+    validation_errors = create_publication_files(new_manifest_path, manifest, sources)
     if validation_errors:
-        print("Import wrote files, but validation failed:", file=sys.stderr)
+        print("Could not import publication:", file=sys.stderr)
         for error in validation_errors:
             print(f"- {error}", file=sys.stderr)
         return 1

@@ -1,0 +1,26 @@
+{% extends "layout.html" %}{% set title = c.lead.title %}
+{% block main %}
+<article class="essay">
+  <header class="essay-head">
+    <p class="label">{{ c.lead.kind }} <span>{{ c.lead.reading }}</span> <span>{{ c.lead.date }}</span></p>
+    <h1>You are not tired because you are <span class="hit">weak</span></h1>
+    <div class="essay-sub">
+      <p class="dek">{{ c.lead.subtitle }}</p>
+      <dl class="meta mono">
+        <div><dt>Author</dt><dd>{{ c.lead.author }}</dd></div>
+        <div><dt>Formats</dt><dd>Web / PDF / Markdown</dd></div>
+        <div><dt>Ideas</dt><dd>{{ c.lead.concepts | join(" / ") }}</dd></div>
+      </dl>
+    </div>
+  </header>
+  <div class="essay-body">
+    {% for s in c.lead.sections %}
+    <section>
+      <h2><span class="sn">{{ '%02d' % loop.index }}</span>{{ s.heading }}</h2>
+      {{ s.html | safe }}
+    </section>
+    {% endfor %}
+    <p class="cont mono">Excerpt: the first two sections, shown for the prototype.</p>
+  </div>
+</article>
+{% endblock %}

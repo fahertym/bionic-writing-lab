@@ -1,41 +1,23 @@
 {% extends "base.html" %}
 
-{% block title %}About · {{ site.site_title }}{% endblock %}
-{% block description %}{{ site.about_description }}{% endblock %}
-
 {% block content %}
 <article class="publication">
   <header class="publication-header">
-    <p class="kicker">About</p>
-    <h2>Bionic Writing Lab</h2>
-    <p class="lede">{{ site.description }}</p>
+    <h1>About the Lab</h1>
+    <p class="lede">{{ site.tagline }}</p>
   </header>
+  <div class="body-copy">
+    <p>Bionic Writing Lab is a home for writing that grows out of conversation, research, and creative practice. It publishes work about the systems people live inside and the possibilities they can build together.</p>
 
-  <section class="body-copy">
-    <h3>Matt Faherty</h3>
-    <p>Bionic Writing Lab is my home for writing about the machinery underneath things: the systems that exhaust people, discipline bodies, launder violence into common sense, and make the built world feel inevitable.</p>
+    <p>Founded by {% if founding_author %}<a href="{{ current_route|relative_route(founding_author) }}">{{ site.author }}</a>{% else %}{{ site.author }}{% endif %}, the Lab makes room for a brief observation, a sustained argument, and work that moves between analysis and imagination.</p>
 
-    <p>It is not a brand funnel, a portfolio, a newsletter costume, or a feed pretending it has a memory. It is a place for work that needs more room than the scroll is willing to give it.</p>
+    <h2>Bionic</h2>
+    <p>Writing extends what people can remember, question, and make together. Notes, archives, dialogue, code, and AI can all be part of that work. The people who publish here are responsible for the words they put into the world.</p>
 
-    <h3>The Work</h3>
-    <p>I write essays, fragments, pamphlets, fiction, and longer work about power, systems, bodies, memory, technology, coercion, dignity, and the structures people are taught to mistake for fate.</p>
+    <h2>Related work</h2>
+    <p>Faherty also works on democratic infrastructure through the <a href="https://intercooperative.network">InterCooperative Network</a>. The Lab gives the ideas behind that work a place alongside fiction, personal writing, and essays that pursue questions of their own.</p>
 
-    <p>The pieces here are allowed to argue with each other, return to old pressure points, and stay connected over time. Some are finished. Some are rougher public artifacts. The point is not polish for its own sake. The point is keeping the shape of the work intact.</p>
-
-    <h3>Bionic</h3>
-    <p>Bionic does not mean artificial. It means assisted.</p>
-
-    <p>Archives, notes, drafts, transcripts, code, search, revision, and sometimes AI help unfold compressed thought into language that can be read, questioned, revised, and returned to. The tools are scaffolding. The writing is human.</p>
-
-    <h3>Related Infrastructure Work</h3>
-    <p>I also work on democratic infrastructure through the InterCooperative Network. That work is adjacent to this lab, not the whole point of it: ICN is institutional, governance, and economic coordination infrastructure; Bionic Writing Lab is where the writing lives.</p>
-
-    <p>The boundary matters. The lab can hold systems writing that makes adjacent infrastructure legible without turning every page into an advertisement for a project.</p>
-
-    <ul class="link-list">
-      <li><a href="https://intercooperative.network">intercooperative.network</a></li>
-      <li><a href="https://icn.zone">icn.zone</a></li>
-    </ul>
-  </section>
+    <p><a href="{{ current_route|relative_route('/contribute/') }}">Contributing to the publication</a></p>
+  </div>
 </article>
 {% endblock %}

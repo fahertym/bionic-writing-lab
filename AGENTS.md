@@ -13,3 +13,16 @@
 - Prefer simple Python scripts and static assets over backend complexity.
 - Keep routes, filenames, and manifest fields inspectable and easy to understand.
 - When extending the system, generalize the publication model instead of adding one-off project hacks.
+- Work from another repository arrives as a release bundle, never by hand-copying Markdown.
+- Ingestion is a merge: the writing workspace owns the work, this repository owns the catalogue.
+- Never overwrite catalogue fields on re-ingest: description, tags, order, date, updated, relationships, cover, collection, series, members, editions, target_words, web_route.
+- Only `published` is public on the site, and only a person makes something published.
+- Site visibility and repository visibility are different questions. A draft is absent from the site and still readable in the repo.
+- Keep provenance and rights out of publication manifests; they belong in `provenance/`.
+- Editions are optional. Never add commercial metadata to essays, poems, fragments, or posts.
+- Never fabricate an ISBN, price, publication date, retailer URL, or distributor.
+- A generic PDF is not a print-ready interior. Do not claim otherwise or regenerate a specialised print build through the generic renderer.
+- Corpus research in `docs/library-reconstruction/` is evidence, not a publishing slate. Do not promote its working titles into manifests.
+- Keep `dist/site/` deployable and `dist/preview/` local. Serve previews on loopback.
+- Keep draft-specific art under `site/artwork/` and reference it from its manifest. Treat everything in `site/assets/` as a shared public asset.
+- Preserve local `author_ids`, `form`, `artwork`, and `social_image` on re-ingest, including explicitly empty catalogue values.

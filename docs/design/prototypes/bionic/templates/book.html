@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}{{ work.title }}{% endblock %}
+{% block body_class %}book-page{% endblock %}
+{% block main %}
+<article class="book shell">
+  <div class="book-cover-col">{{ m.book_cover(work, marks.compact, "cover-lg") }}</div>
+  <div class="book-info">
+    <p class="kicker"><a href="writing.html">{{ work.kind }}</a>{{ m.fx(work) }}</p>
+    <h1 class="h-display book-title">{{ work.title }}</h1>
+    <p class="dek">{{ work.subtitle }}</p>
+    <p class="book-by">By Matt Faherty</p>
+    <p class="book-desc">{{ work.description }}</p>
+    <p><a class="btn" href="#ch1">Start reading</a></p>
+    <h2 class="sec-h">Contents</h2>
+    <ol class="toc">
+      {% for ch in work.chapters %}
+      <li id="ch{{ loop.index }}"><span class="toc-n" aria-hidden="true">{{ loop.index }}</span><div><a href="#ch{{ loop.index }}">{{ ch.title }}</a><p>{{ ch.first }}</p></div></li>
+      {% endfor %}
+    </ol>
+    <h2 class="sec-h">Editions</h2>
+    <ul class="editions">
+      <li><b>Web</b><span>Free to read here. Planned.</span></li>
+      <li><b>Paperback</b><span>6 × 9 in, black and white, perfect bound. Planned; price and ISBN not yet set.</span></li>
+      <li><b>Downloads</b><span>PDF, EPUB, DOCX and Markdown from the same source.</span></li>
+    </ul>
+  </div>
+</article>
+{% endblock %}

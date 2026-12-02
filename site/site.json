@@ -1,19 +1,25 @@
 {
   "site_title": "Bionic Writing Lab",
-  "tagline": "Writings and musings by Matt Faherty.",
+  "tagline": "An independent literary and intellectual publication.",
   "author": "Matt Faherty",
+  "authors": {
+    "matt-faherty": { "name": "Matt Faherty", "bio": "Founding author of Bionic Writing Lab." }
+  },
   "description": "Essays, fragments, pamphlets, fiction, and longer works about power, systems, bodies, memory, technology, coercion, dignity, and the structures people are taught to mistake for fate.",
   "social_image": "/assets/social-preview.jpg",
   "social_image_width": 1200,
   "social_image_height": 630,
-  "social_image_alt": "Bionic Writing Lab, writings and musings by Matt Faherty.",
+  "social_image_alt": "Bionic Writing Lab wordmark with an emerald cursor.",
   "homepage_featured_publication_id": "you-are-not-tired-because-you-are-weak",
-  "about_description": "Bionic Writing Lab is Matt Faherty's home for writing about the machinery underneath things.",
+  "about_description": "About Bionic Writing Lab, an independent publication founded by Matt Faherty.",
   "base_url": "https://bionicwritinglab.com",
+  "repository_visibility": "public",
   "language": "en",
-  "copyright": "(c) 2026 Matt Faherty",
+  "copyright": "© 2026 Matt Faherty",
   "nav_links": [
-    { "label": "Essays", "route": "/essays/" },
+    { "label": "Writing", "route": "/writing/" },
+    { "label": "Ideas", "route": "/concepts/" },
+    { "label": "Collections", "route": "/collections/" },
     { "label": "Books", "route": "/books/" },
     { "label": "About", "route": "/about/" },
     { "label": "Search", "route": "/search/" }

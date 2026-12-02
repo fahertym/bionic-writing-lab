@@ -1,67 +1,53 @@
 {% extends "base.html" %}
+{% from "editorial.html" import artwork, byline, work_date %}
 
 {% block title %}{{ site.site_title }}{% endblock %}
+{% block body_class %}layout-home{% endblock %}
 
 {% block content %}
-<section class="hero">
-  <div class="hero-stage">
-    <div class="hero-copy">
-      <p class="home-intro">This is where I keep the work that needs more room than a feed can give it.</p>
-      {% if featured_publication %}
-      <p class="kicker">Featured Essay</p>
-      <h2><a href="{{ featured_publication.href }}">{{ featured_publication.title }}</a></h2>
-      {% if featured_publication.subtitle %}
-      <p class="subtitle">{{ featured_publication.subtitle }}</p>
-      {% endif %}
-      <p class="meta">
-        {{ featured_publication.kind|title }}
-        {% if featured_publication.date %} · {{ featured_publication.date }}{% endif %}
-        · {{ featured_publication.word_count }} words
+{% if featured_publication %}
+<article class="front-feature">
+  <p class="kicker">Featured {{ (featured_publication.form or featured_publication.kind)|lower }}</p>
+  <h1{% if featured_publication.title|length > 90 %} class="headline-long"{% endif %}><a href="{{ featured_publication.href }}">{{ featured_publication.title }}</a></h1>
+  <div class="front-lead">
+    <div>
+      <p class="front-deck">{{ featured_publication.subtitle or featured_publication.description }}</p>
+      <p class="front-byline">
+        {{ byline(featured_publication, current_route) }}
+        {% if featured_publication.date %}<span aria-hidden="true">·</span> {{ work_date(featured_publication) }}{% endif %}
       </p>
-      <p class="lede">{{ featured_publication.description }}</p>
-      <p><a class="feature-link" href="{{ featured_publication.href }}">Read the {{ featured_publication.kind|title }}</a></p>
-      {% else %}
-      <p class="kicker">Start Here</p>
-      <h2>Writing about the machinery underneath things.</h2>
-      <p class="lede">Essays, fragments, pamphlets, fiction, and longer works about power, bodies, memory, technology, coercion, dignity, and the stories people are taught to mistake for fate.</p>
-      {% endif %}
     </div>
-    <aside class="selected-work" aria-label="Selected work">
-      <div class="section-heading">
-        <h3>Also Published</h3>
-        <p class="section-copy">More finished work.</p>
-      </div>
-      <div class="selected-work-list">
-        {% for publication in secondary_publications %}
-        <article class="work-preview">
-          <p class="meta">{{ publication.kind|title }}{% if publication.updated %} · {{ publication.updated }}{% endif %}</p>
-          <h4><a href="{{ publication.href }}">{{ publication.title }}</a></h4>
-          <p>{{ publication.description }}</p>
-        </article>
-        {% endfor %}
-      </div>
-    </aside>
+    <div class="front-opening">
+      {% for paragraph in featured_opening %}<p>{{ paragraph }}</p>{% endfor %}
+      <a class="front-read" href="{{ featured_publication.href }}">Read the {{ (featured_publication.form or featured_publication.kind)|lower }}<span class="link-arrow" aria-hidden="true">→</span></a>
+    </div>
   </div>
-</section>
+  {% if featured_publication.artwork %}{{ artwork(featured_publication.artwork) }}{% endif %}
+</article>
+{% else %}
+<header class="front-feature">
+  <h1>{{ site.site_title }}</h1>
+  <p class="front-deck">{{ site.tagline }}</p>
+</header>
+{% endif %}
 
-<section class="panel">
-  <div class="section-heading">
-    <h3>Shelves</h3>
-    <p class="section-copy">Ways into the work.</p>
-  </div>
-  <div class="kind-entry-grid">
-    <a class="kind-entry" href="{{ kind_routes['essay'] }}">
-      <span class="shelf-icon" aria-hidden="true">◇</span>
-      <span class="kind-entry-text">Essays</span>
-      <small>{{ grouped_publications['essay']|length }} published</small>
-      <span class="kind-arrow" aria-hidden="true">→</span>
-    </a>
-    <a class="kind-entry" href="{{ kind_routes['book'] }}">
-      <span class="shelf-icon" aria-hidden="true">▦</span>
-      <span class="kind-entry-text">Books</span>
-      <small>{{ grouped_publications['book']|length }} published</small>
-      <span class="kind-arrow" aria-hidden="true">→</span>
-    </a>
-  </div>
+{% if secondary_publications %}
+<section class="front-recent" aria-labelledby="recent-heading">
+  <h2 id="recent-heading" class="kicker">More writing</h2>
+  {% for publication in secondary_publications %}
+  <article class="front-selection{% if publication.artwork %} front-selection-illustrated{% endif %}">
+    {% if publication.artwork %}{{ artwork(publication.artwork) }}{% endif %}
+    <div>
+      <p class="front-genre">
+        {{ publication.form or publication.kind|title }}
+        {% if publication.date %}<span aria-hidden="true">·</span> {{ work_date(publication) }}{% endif %}
+      </p>
+      <h3><a href="{{ publication.href }}">{{ publication.title }}</a></h3>
+    </div>
+    <p class="front-summary">{{ publication.subtitle or publication.description }}</p>
+  </article>
+  {% endfor %}
+  <a class="front-index" href="{{ writing_href }}">Browse all writing<span class="link-arrow" aria-hidden="true">→</span></a>
 </section>
+{% endif %}
 {% endblock %}

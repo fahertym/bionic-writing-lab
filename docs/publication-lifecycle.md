@@ -38,13 +38,13 @@ make build-drafts
 
 Preview mode includes every valid status, including `draft`, `imported`, `review`, `archived`, `superseded`, and `private`. Non-published pages show a status badge. Archived and superseded pages also show a lifecycle notice near the top.
 
-Do not use preview output for public deployment.
+Preview writes to `dist/preview/`, marks every page for local review, and omits production feeds, sitemap, and CNAME. Serve it on loopback. GitHub Pages deploys `dist/site/`.
 
 ## Recommended Flow
 
 Use `draft` for new writing created inside this repo.
 
-Use `imported` for writing copied in from another project, folder, Google export, chat transcript, or older archive before you have reviewed its metadata and public readiness.
+Use `imported` for a cleared Markdown extract entering editorial review. Keep the original conversation and any sensitive provenance outside this public repository. Use a release bundle for work coming from another Git checkout.
 
 A typical lifecycle is:
 
@@ -53,3 +53,5 @@ draft/imported -> review -> published -> archived/superseded/private
 ```
 
 Move a piece to `published` only when it is ready to appear in public listings, feeds, search, indexes, downloads, and GitHub Pages output.
+
+Assign `date` when the actual release date is known. Scaffolding and local import record `created` as the date the catalogue record was made. Set `updated` when a public revision is recorded.

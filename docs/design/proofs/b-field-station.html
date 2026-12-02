@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proof B — Field Station</title>
+<style>
+/* DIRECTION B - FIELD STATION
+   Grammar: the margin. A working notebook kept by someone who is curious first
+   and angry second. Light ground, so darkness is a choice a piece makes rather
+   than the permanent weather. */
+:root{
+  --paper:#f4f0e6; --paper-2:#ebe5d7; --card:#fbf9f3;
+  --ink:#1b1e1c; --ink-2:#4c5150; --ink-3:#8a8a80;
+  --emerald:#1f7d54; --rust:#a9522c; --amber:#b8801f; --indigo:#374a9c; --violet:#6b3f9e;
+  --rule:rgba(27,30,28,.16); --rule-soft:rgba(27,30,28,.08);
+  --serif:"Iowan Old Style",Palatino,Georgia,serif;
+  --sans:"Inter",-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:ui-monospace,"JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:17.5px;line-height:1.72}
+.sheet{max-width:1200px;margin:0 auto;padding:0 44px}
+header.mast{display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:40px 0 14px}
+.name{margin:0;font-size:27px;font-weight:600;letter-spacing:-.015em}
+.name em{font-style:normal;color:var(--emerald)}
+.mast .who{font-family:var(--sans);font-size:13px;color:var(--ink-3)}
+nav{display:flex;gap:24px;padding:12px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);
+  font-family:var(--sans);font-size:13.5px}
+nav a{color:var(--ink-2);text-decoration:none}
+nav a.on{color:var(--ink);font-weight:600}
+/* the notebook spread: text column + live margin */
+.spread{display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:52px;padding:46px 0 0}
+.ident{font-size:25px;line-height:1.46;color:var(--ink-2);max-width:20em;margin:0 0 44px;font-style:italic}
+.label{display:inline-block;font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:#fff;background:var(--emerald);padding:3px 8px;border-radius:2px}
+h2.lead{font-size:50px;line-height:1.06;letter-spacing:-.028em;margin:16px 0 0;max-width:13em}
+.sub{font-size:20px;font-style:italic;color:var(--ink-2);margin:14px 0 0;max-width:27em}
+.spec{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-3);margin:18px 0 0}
+.desc{margin:20px 0 0;max-width:32em}
+.act{display:inline-block;margin-top:26px;padding:11px 22px;background:var(--ink);color:var(--paper);
+  font-family:var(--sans);font-size:13.5px;font-weight:600;text-decoration:none;border-radius:2px}
+/* margin: notes, objections, jokes, provenance. Slightly irregular on purpose. */
+.margin{padding-left:26px;border-left:1px solid var(--rule)}
+.mnote{margin-bottom:30px;font-family:var(--sans);font-size:13px;line-height:1.55;color:var(--ink-2)}
+.mnote b{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-3);margin-bottom:5px;font-weight:400}
+.mnote.hand{font-family:var(--serif);font-style:italic;font-size:15.5px;color:var(--rust);transform:rotate(-.5deg)}
+.swatch{display:flex;gap:5px;margin-top:4px}
+.swatch i{width:15px;height:15px;border-radius:2px;display:block}
+/* specimens: the catalogue as collected objects, each with its own temperature */
+.specimens{margin-top:64px;padding-top:22px;border-top:1px solid var(--ink)}
+.specimens h3{margin:0 0 3px;font-size:19px}
+.specimens .cap{font-family:var(--sans);font-size:13px;color:var(--ink-3);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.spec-card{background:var(--card);border:1px solid var(--rule-soft);border-radius:3px;padding:20px 20px 22px;
+  border-top:4px solid var(--t,var(--emerald))}
+.spec-card .tt{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--t,var(--emerald))}
+.spec-card h4{margin:9px 0 0;font-size:20px;line-height:1.24}
+.spec-card p{margin:7px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+.note{margin-top:56px;padding:24px 28px;background:var(--paper-2);border-radius:3px;max-width:44em}
+.note h3{margin:0 0 8px;font-size:18px}
+.note p{margin:0;color:var(--ink-2)}
+footer{margin-top:60px;padding:18px 0 44px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;
+  font-family:var(--sans);font-size:12.5px;color:var(--ink-3)}
+</style></head><body>
+<div class="sheet">
+  <header class="mast"><h1 class="name">Bionic <em>Writing Lab</em></h1><span class="who">Matt Faherty &middot; Shortsville, NY</span></header>
+  <nav><a href="#" class="on">Home</a><a href="#">Writing</a><a href="#">Books</a><a href="#">About</a><a href="#">Search</a></nav>
+
+  <div class="spread">
+    <main>
+      <p class="ident">This is where I keep the work that needs more room than a feed can give it.</p>
+      <span class="label">Featured essay</span>
+      <h2 class="lead">You Are Not Tired Because You Are Weak</h2>
+      <p class="sub">On the machinery of your exhaustion, and the right to build something worthy of human life</p>
+      <p class="spec">2026-05-24 &nbsp;·&nbsp; 6,402 words</p>
+      <p class="desc">An essay on exhaustion, capitalism, empire, political democracy, material freedom, and the machinery people are taught to mistake for personal failure.</p>
+      <a class="act" href="#">Read it</a>
+
+      <section class="specimens">
+        <h3>Also on the bench</h3>
+        <p class="cap">Three more finished things. Each one runs a little warmer or colder than the last.</p>
+        <div class="grid">
+          <article class="spec-card" style="--t:var(--rust)">
+            <span class="tt">Essay &middot; Legitimacy</span>
+            <h4>Everyone at That Table</h4>
+            <p>On empire, betrayal, grace, and the shapes people take under pressure.</p>
+          </article>
+          <article class="spec-card" style="--t:var(--indigo)">
+            <span class="tt">Pamphlet &middot; Democratic infrastructure</span>
+            <h4>We Built the Machine. We Can Build the Door.</h4>
+            <p>A Declaration of Human Sovereignty.</p>
+          </article>
+          <article class="spec-card" style="--t:var(--emerald)">
+            <span class="tt">Essay &middot; AI as amplifier</span>
+            <h4>Bionic Writing Lab: Start Here</h4>
+            <p>Why this exists, and what bionic actually means.</p>
+          </article>
+        </div>
+      </section>
+
+      <div class="note">
+        <h3>What &ldquo;bionic&rdquo; means</h3>
+        <p>Not that a machine writes this. That the writing gets built in a shop: archives, notes, drafts, code, search, revision. The tools are scaffolding. The arguments are mine, and so are the mistakes.</p>
+      </div>
+    </main>
+
+    <aside class="margin">
+      <div class="mnote"><b>Filed under</b>Survival pressure · Coercion · Artificial scarcity</div>
+      <div class="mnote hand">Wrote this one angry. Kept it anyway. It's better angry.</div>
+      <div class="mnote"><b>Temperature</b>This essay runs hot. The pamphlet next to it runs cold and blue on purpose.
+        <span class="swatch"><i style="background:var(--rust)"></i><i style="background:var(--amber)"></i><i style="background:var(--emerald)"></i><i style="background:var(--indigo)"></i><i style="background:var(--violet)"></i></span></div>
+      <div class="mnote"><b>Connected</b>Three of the four pieces below argue with each other about consent. That wasn't planned.</div>
+      <div class="mnote"><b>Provenance</b>Drafted in the archive, revised here, published 2026-05-24. Nothing ships that I haven't read out loud.</div>
+    </aside>
+  </div>
+  <footer><span>&copy; 2026 Matt Faherty</span><span>Built to keep the work in one piece</span></footer>
+</div>
+</body></html>

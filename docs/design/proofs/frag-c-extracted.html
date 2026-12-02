@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fragment C — Extracted</title><style>
+/* C. ARTIFACT / EXTRACTED. The fragment has been lifted out of a larger body of
+   thought and the cut is visible. What it was cut from is still faintly legible
+   above and below it -- real concept names at low contrast, not imagery. */
+:root{
+  --void:#08090b; --bone:#f1ece0; --bone2:#a5a196; --bone3:#5f5c55; --ghost:#2a2c2d;
+  --emerald:#4ac48d; --amber:#dfa martian; --amber:#dfa busy;
+  --amber:#dfa94e; --rust:#bd6a3e; --indigo:#7182e0;
+  --serif:"Iowan Old Style",Palatino,Georgia,serif;
+  --sans:"Inter",-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:ui-monospace,"JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--void);color:var(--bone);font-family:var(--serif);min-height:100vh;
+  display:flex;flex-direction:column;overflow-x:hidden}
+.top{display:flex;align-items:baseline;justify-content:space-between;padding:22px 40px 16px}
+.wm{font-family:var(--sans);font-weight:800;font-size:25px;letter-spacing:-.04em}
+.wm em{font-style:normal;color:var(--emerald);font-weight:300;padding:0 3px}
+.wm span{font-weight:500;color:var(--bone2)}
+.top nav{display:flex;gap:23px;font-family:var(--sans);font-size:12.5px}
+.top nav a{color:var(--bone3);text-decoration:none}.top nav a.on{color:var(--amber)}
+/* the surrounding system, still faintly there */
+.ghosts{font-family:var(--sans);font-size:clamp(30px,4.4vw,62px);font-weight:700;letter-spacing:-.03em;
+  color:var(--ghost);line-height:1.08;white-space:nowrap;user-select:none}
+.ghosts.up{padding:14px 0 0 -40px;margin-left:-70px}
+.ghosts.down{margin-left:140px;padding-bottom:10px}
+/* the cut */
+.cut{position:relative;margin:16px 0;border-top:1px solid rgba(241,236,224,.16);border-bottom:1px solid rgba(241,236,224,.16)}
+.cut::before,.cut::after{content:"";position:absolute;left:0;width:100%;height:1px;background:rgba(74,196,141,.35)}
+.cut::before{top:3px}.cut::after{bottom:3px}
+.specimen{display:grid;grid-template-columns:230px minmax(0,1fr);gap:0;align-items:stretch}
+.stub{padding:26px 26px 26px 40px;border-right:1px solid rgba(241,236,224,.16)}
+.stub .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--bone3);display:block;margin-bottom:5px}
+.stub .v{font-family:var(--sans);font-size:13px;color:var(--bone2);display:block;margin-bottom:20px;line-height:1.5}
+.stub .v.amber{color:var(--amber)}
+.body{padding:26px 40px 26px 44px}
+.thought{margin:0;font-size:clamp(27px,3.1vw,45px);line-height:1.14;letter-spacing:-.025em;font-weight:500;max-width:17em}
+.thought .sky{color:var(--emerald)}
+.rest{margin:22px 0 0;max-width:38em;columns:2;column-gap:38px}
+.rest p{margin:0 0 1.05em;font-size:15.5px;line-height:1.7;color:var(--bone2);break-inside:avoid}
+.rest p.hit{color:var(--bone);font-size:16.5px}
+.trail{padding:0 40px;display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
+.tcol .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--rust);display:block;margin-bottom:9px}
+.tcol .chain{font-size:18px;line-height:1.55;max-width:22em}
+.tcol .chain a{color:var(--bone);text-decoration:none;border-bottom:1px solid var(--indigo)}
+.tcol .chain i{font-style:normal;color:var(--indigo);font-family:var(--sans);font-size:12px;padding:0 .3em}
+.q{margin-left:auto;max-width:20em;font-size:17px;font-style:italic;color:var(--amber);line-height:1.5;text-align:right}
+.foot{margin-top:auto;padding:20px 40px;display:flex;justify-content:space-between;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--bone3)}
+</style></head><body>
+<header class="top">
+  <span class="wm">Bionic<em>/</em><span>Writing Lab</span></span>
+  <nav><a href="#">Home</a><a href="#">Writing</a><a href="#">Books</a><a href="#" class="on">Fragments</a><a href="#">About</a><a href="#">Search</a></nav>
+</header>
+<p class="ghosts up">&nbsp;&nbsp;LEGITIMACY &middot; RELIGION AS INFRASTRUCTURE &middot; COERCION</p>
+<div class="cut">
+  <div class="specimen">
+    <aside class="stub">
+      <span class="k">Form</span><span class="v">Fragment</span>
+      <span class="k">Caught</span><span class="v">2026-04-29</span>
+      <span class="k">State</span><span class="v amber">Unresolved</span>
+      <span class="k">Near</span><span class="v">Five pieces share a concept with this one</span>
+    </aside>
+    <div class="body">
+      <h1 class="thought">Kings punished dissent with death and rewarded compliance with favour. <span class="sky">Then someone looked up and put a bigger king in the sky.</span></h1>
+      <div class="rest">
+        <p>The structure is identical. Cosmic monarchy is political monarchy with an infinity symbol attached. Heaven is a court. Prayer is petition. Worship is tribute. Sin is treason. Hell is the dungeon.</p>
+        <p>The entire theological architecture maps onto the power structures of the civilisations that produced it: throne rooms and vassal treaties and imperial enforcement, scaled to eternity.</p>
+        <p>The telling detail: when human civilisations developed democracy, the cosmic model did not update. He remained unelected, unaccountable, and absolute.</p>
+        <p class="hit">The political structures evolved. The theology fossilised.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="ghosts down">DEMOCRATIC INFRASTRUCTURE &middot; PROPERTY AS COMMAND&nbsp;&nbsp;</p>
+<div class="trail">
+  <div class="tcol">
+    <span class="k">Still attached to</span>
+    <p class="chain"><a href="#">Religion as infrastructure</a><i>&rarr;</i><a href="#">Legitimacy</a><i>&rarr;</i><a href="#">Democratic infrastructure</a></p>
+  </div>
+  <p class="q">If the theology fossilised, what else in the building is load-bearing and no longer alive?</p>
+</div>
+<footer class="foot"><span>Matt Faherty</span><span>Markdown is the source</span></footer>
+</body></html>

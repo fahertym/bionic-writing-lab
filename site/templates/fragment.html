@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "editorial.html" import artwork, byline, work_date, revision, work_actions %}
+
+{% block title %}{{ publication.title }} · {{ site.site_title }}{% endblock %}
+{% block description %}{{ publication.description }}{% endblock %}
+{% block body_class %}temp-{{ publication.temperature }} layout-field{% endblock %}
+
+{# A fragment is a thought that outgrew the container it came from. The viewport
+   is the canvas: the thought dominates, the corpus it belongs to is faintly
+   visible at the edges, and what it connects to is said as a sentence rather
+   than filed as a row. Every ghost and every relation comes from real manifest
+   data and simply does not render when that data is absent. #}
+{% block content %}
+<article class="frag frag-{{ publication.thought_scale }}">
+  {% if publication.ghosts %}
+  {# Presentational rendering of concepts already listed semantically below. #}
+  <p class="frag-ghost frag-ghost-top" aria-hidden="true">{{ publication.ghosts | join(" · ") }}</p>
+  {% endif %}
+
+  <p class="frag-state">
+    {{ publication.form or "Fragment" }}
+    {%- if publication.status != "published" %} <span class="sep">·</span> {{ publication.status_label|lower }}{% endif %}
+  </p>
+
+  <h1 class="frag-title">{{ publication.title }}</h1>
+  {% if publication.subtitle %}<p class="frag-subtitle">{{ publication.subtitle }}</p>{% endif %}
+
+  <div class="frag-thought">
+    {{ publication.body_html | safe }}
+  </div>
+  {% if publication.artwork %}{{ artwork(publication.artwork) }}{% endif %}
+
+  {% if publication.relation_lines or publication.concepts or publication.neighbours or publication.relationship_groups or publication.inverse_relationship_groups %}
+  <div class="frag-field">
+    {% if publication.relation_lines %}
+    <div class="frag-relation">
+      {% for line in publication.relation_lines %}
+      <p>
+        {% if loop.first %}This touches{% else %}and{% endif %}
+        <a href="{{ line.concept.href }}">{{ line.concept.title|lower }}</a>,
+        <span class="which">which also runs through</span>
+        <a href="{{ line.other.href }}">{{ line.other.title }}</a>.
+      </p>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if publication.concepts %}
+    <p class="frag-also">
+      {%- for concept in publication.concepts %}<a href="{{ concept.href }}">{{ concept.title|lower }}</a>{% if not loop.last %} · {% endif %}{% endfor -%}
+    </p>
+    {% endif %}
+
+    {% if publication.neighbours %}
+    <p class="frag-near">
+      Sitting near
+      {%- for other in publication.neighbours %} <a href="{{ other.href }}">{{ other.title }}</a>{% if not loop.last %},{% endif %}{% endfor %}.
+    </p>
+    {% endif %}
+
+    {% for group in publication.relationship_groups %}
+    <p class="frag-near">{{ group.label }}
+      {%- for item in group.publications %} <a href="{{ item.href }}">{{ item.title }}</a>{% if not loop.last %},{% endif %}{% endfor %}.
+    </p>
+    {% endfor %}
+    {% for group in publication.inverse_relationship_groups %}
+    <p class="frag-near">{{ group.label }}
+      {%- for item in group.publications %} <a href="{{ item.href }}">{{ item.title }}</a>{% if not loop.last %},{% endif %}{% endfor %}.
+    </p>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if publication.ghosts|length > 1 %}
+  <p class="frag-ghost frag-ghost-bottom" aria-hidden="true">{{ publication.ghosts | reverse | join(" · ") }}</p>
+  {% endif %}
+
+  <footer class="frag-close">
+    <p class="work-credit">
+      <span>{{ byline(publication, current_route) }}</span>
+      {{ work_date(publication) }}
+      {{ revision(publication) }}
+    </p>
+    {{ work_actions(publication.downloads) }}
+  </footer>
+</article>
+{% endblock %}

@@ -12,7 +12,7 @@
       <span class="status-badge">{{ concept.status_label }}</span>
       {% endif %}
     </p>
-    <h2>{{ concept.title }}</h2>
+    <h1>{{ concept.title }}</h1>
     <p class="lede">{{ concept.short_definition }}</p>
     {% if concept.tags %}
     <ul class="tag-list">
@@ -33,13 +33,13 @@
   </header>
 
   <section class="concept-definition">
-    <h3>Definition</h3>
+    <h2>Definition</h2>
     <p>{{ concept.description }}</p>
   </section>
 
   {% if concept.concept_publications %}
   <section class="member-panel">
-    <h3>Appears In</h3>
+    <h2>Appears In</h2>
     <ol class="path-list">
       {% for publication in concept.concept_publications %}
       <li>
@@ -54,7 +54,7 @@
 
   {% if concept.related_concept_items %}
   <section class="member-panel">
-    <h3>Related Concepts</h3>
+    <h2>Related Concepts</h2>
     <ul class="publication-list">
       {% for related in concept.related_concept_items %}
       <li>

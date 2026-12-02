@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fragment B — Tension</title><style>
+/* B. TENSION / SPLIT. The ground itself is two materials. The thought holds the
+   left, the continuation is pushed down the right, and the pivot line breaks
+   the seam between them. The trail runs along the bottom as connective tissue. */
+:root{
+  --void:#070809; --slab:#171b18; --bone:#f4efe3; --bone2:#aaa79c; --bone3:#6b6a63;
+  --emerald:#4ac48d; --amber:#e0a94f; --rust:#c06a3c; --indigo:#7182e0;
+  --serif:"Iowan Old Style",Palatino,Georgia,serif;
+  --sans:"Inter",-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:ui-monospace,"JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--void);color:var(--bone);font-family:var(--serif);
+  min-height:100vh;display:flex;flex-direction:column;
+  /* two materials, hard seam at 46%, no gradient */
+  background-image:linear-gradient(90deg,var(--slab) 0 46%,var(--void) 46% 100%)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:20px 44px;
+  border-bottom:1px solid rgba(244,239,227,.13)}
+.wm{font-family:var(--sans);font-size:15px;font-weight:700;letter-spacing:.26em;text-transform:uppercase}
+.wm em{font-style:normal;color:var(--emerald)}
+.top nav{display:flex;gap:24px;font-family:var(--sans);font-size:12.5px}
+.top nav a{color:var(--bone2);text-decoration:none}.top nav a.on{color:var(--bone);border-bottom:2px solid var(--amber);padding-bottom:2px}
+.split{flex:1;display:grid;grid-template-columns:46% 54%;position:relative}
+.left{padding:60px 52px 40px 44px;display:flex;flex-direction:column}
+.meta{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin:0 0 26px}
+.thought{margin:0;font-size:clamp(28px,2.9vw,42px);line-height:1.16;letter-spacing:-.022em;font-weight:500}
+.thought .dim{color:var(--bone3)}
+/* the continuation is deliberately not aligned with the thought */
+.right{padding:96px 44px 40px 56px}
+.right p{margin:0 0 1.2em;max-width:31em;font-size:16.5px;line-height:1.75;color:var(--bone2)}
+.right p.last{color:var(--bone);font-size:18px}
+/* the pivot breaks the seam */
+.pivot{position:absolute;left:5%;top:60%;width:52%;
+  padding:18px 26px;background:var(--void);border-top:2px solid var(--emerald);border-bottom:1px solid rgba(74,196,141,.3);
+  font-size:clamp(20px,2vw,30px);line-height:1.25;font-style:italic;color:var(--emerald)}
+.trail{border-top:1px solid rgba(244,239,227,.13);padding:20px 44px 14px;
+  display:grid;grid-template-columns:auto 1fr auto;gap:30px;align-items:center;background:var(--void)}
+.tk{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--bone3)}
+.chain{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:17px}
+.chain a{color:var(--bone);text-decoration:none;border-bottom:1px solid var(--indigo)}
+.chain i{color:var(--indigo);font-style:normal;font-family:var(--sans);font-size:13px}
+.near{font-family:var(--sans);font-size:12.5px;color:var(--bone3);text-align:right;max-width:20em;line-height:1.55}
+.foot{padding:12px 44px 18px;display:flex;justify-content:space-between;background:var(--void);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--bone3)}
+</style></head><body>
+<header class="top">
+  <span class="wm">Bionic <em>/</em> Writing Lab</span>
+  <nav><a href="#">Home</a><a href="#">Writing</a><a href="#">Books</a><a href="#" class="on">Fragments</a><a href="#">About</a><a href="#">Search</a></nav>
+</header>
+<main class="split">
+  <section class="left">
+    <p class="meta">Fragment &middot; caught 2026-04-29 &middot; unresolved</p>
+    <h1 class="thought">Kings wrote law codes. Kings punished dissent with death and rewarded compliance with favour. <span class="dim">Kings sat on thrones above their subjects and required approach on bended knee.</span></h1>
+  </section>
+  <section class="right">
+    <p>The structure is identical. Cosmic monarchy is political monarchy with an infinity symbol attached. Heaven is a court. Prayer is petition. Worship is tribute. Sin is treason. Hell is the dungeon.</p>
+    <p>The entire theological architecture maps onto the power structures of the civilisations that produced it: throne rooms and vassal treaties and imperial enforcement, scaled to eternity.</p>
+    <p>The telling detail: when human civilisations eventually developed democracy, the cosmic model did not update. He remained unelected, unaccountable, and absolute.</p>
+    <p class="last">The political structures evolved. The theology fossilised.</p>
+  </section>
+  <p class="pivot">Then someone looked up and put a bigger king in the sky.</p>
+</main>
+<div class="trail">
+  <span class="tk">Touches</span>
+  <div class="chain"><a href="#">Religion as infrastructure</a><i>&rarr;</i><a href="#">Legitimacy</a><i>&rarr;</i><a href="#">Democratic infrastructure</a></div>
+  <p class="near">Near five other pieces, including <a href="#" style="color:var(--bone2)">God&rsquo;s Name on the Letterhead</a>.</p>
+</div>
+<footer class="foot"><span>Matt Faherty</span><span>Markdown is the source</span></footer>
+</body></html>

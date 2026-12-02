@@ -1,0 +1,23 @@
+{% import "proto.html" as p %}{{ p.head(title, "3 Radical Modernism") }}
+<body class="pg-{{ page }}">
+<a class="skip" href="#main">Skip to content</a>
+{{ p.banner("Direction 3 · Radical Modernism") }}
+<header class="mast {% if page != 'home' %}mast-slim{% endif %}">
+  <p class="mast-strip mono"><span>No. 01</span><span>{{ c.site.season }}</span><span>{{ c.site.tagline }}</span></p>
+  <a class="mark" href="home.html" aria-label="{{ c.site.title }}, home">
+    <span class="m1">Bionic</span><span class="m2">Writing<br>Lab</span>
+  </a>
+  <nav aria-label="Primary"><ul>
+    {% for item in c.site.nav %}<li><a href="#">{{ item }}</a></li>{% endfor %}
+  </ul></nav>
+</header>
+<main id="main" tabindex="-1">
+{% block main %}{% endblock %}
+</main>
+<footer class="foot">
+  <p class="foot-mark">Bionic Writing Lab</p>
+  <p class="foot-d">{{ c.site.description }}</p>
+  <p class="mono">© 2026 Matt Faherty · Static · Searchable · Feeds</p>
+</footer>
+</body>
+</html>

@@ -49,7 +49,7 @@ Pandoc defaults live in `site/pandoc/defaults/`.
 - `poem.yaml`: preserves line breaks more aggressively for verse.
 - `series.yaml`: standalone export with table of contents for grouped work.
 
-The exporter passes publication metadata to Pandoc, including title, subtitle, author, description, date or created date, updated date, tags as keywords, and site language when configured.
+The exporter passes publication metadata to Pandoc, including title, subtitle, author, description, publication date, revision date, tags as keywords, and site language when configured.
 
 ## Page Breaks
 
@@ -62,3 +62,10 @@ For Pandoc-only input, multi-file books and collections get conservative section
 `site/pandoc/templates/` is reserved for future explicit Pandoc templates.
 
 The current export layer intentionally relies on Pandoc defaults instead of custom LaTeX templates or required reference DOCX files. This keeps export behavior stable and optional across local machines and GitHub Pages.
+
+
+## Export trust boundary
+
+The public build runs generic exports on reviewed repository manuscripts and trusted Pandoc defaults. PDF uses XeLaTeX with DejaVu Serif. Live draft review can render the web page without running document exporters. Use `make build-drafts` or `make preview with_downloads=1` for trusted sources that need proof downloads. The full public smoke check requires every requested public download.
+
+These files are generated reading copies. Use the separate [print production contract](print-production.md) for a print-ready interior.

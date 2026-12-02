@@ -1,0 +1,61 @@
+{% macro byline(publication, current_route) -%}
+  {%- for author in publication.byline -%}
+    {%- if author.route -%}<a rel="author" href="{{ current_route|relative_route(author.route) }}">{{ author.name }}</a>
+    {%- else -%}{{ author.name }}{%- endif -%}
+    {%- if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif -%}
+  {%- endfor -%}
+{%- endmacro %}
+
+{% macro work_date(publication) -%}
+  {%- if publication.date -%}
+  <time datetime="{{ publication.date }}">{{ publication.date|display_date }}</time>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro revision(publication) -%}
+  {%- if publication.updated and publication.updated != publication.date -%}
+  <span>Updated <time datetime="{{ publication.updated }}">{{ publication.updated|display_date }}</time></span>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro work_card(publication, current_route) %}
+<article class="card catalogue-entry">
+  <p class="meta">
+    {{ publication.form or publication.kind|title }}
+    {%- if publication.date %} <span aria-hidden="true">·</span> {{ work_date(publication) }}{% endif %}
+    {%- if publication.status != "published" %} <span class="status-badge">{{ publication.status_label }}</span>{% endif %}
+  </p>
+  <div class="catalogue-copy">
+    <h2 class="catalogue-title"><a href="{{ publication.href }}">{{ publication.title }}</a></h2>
+    {% if publication.subtitle %}<p class="subtitle">{{ publication.subtitle }}</p>{% endif %}
+    <p class="catalogue-description">{{ publication.description }}</p>
+    {% if publication.byline %}<p class="catalogue-byline">{{ byline(publication, current_route) }}</p>{% endif %}
+  </div>
+</article>
+{% endmacro %}
+
+{% macro artwork(image, cover=false) %}
+<figure class="{{ 'book-cover' if cover else 'editorial-art' }}{% if image.crop %} artwork-{{ image.crop }}{% endif %}">
+  <img src="{{ image.href }}" alt="{{ image.alt }}" width="{{ image.width }}" height="{{ image.height }}"
+    {% if image.srcset %}srcset="{{ image.srcset }}" sizes="{{ '(max-width: 640px) 65vw, 240px' if cover else '(max-width: 768px) 90vw, 680px' }}"{% endif %}
+    {% if image.focal_point %}style="object-position: {{ image.focal_point[0] }}% {{ image.focal_point[1] }}%"{% endif %}
+    decoding="async" />
+  {% if image.caption or image.credit or image.license %}
+  <figcaption>
+    {% if image.caption %}<span>{{ image.caption }}</span>{% endif %}
+    {% if image.credit %}<span>{{ image.credit }}</span>{% endif %}
+    {% if image.license %}
+    {% if image.license.url %}<a href="{{ image.license.url }}">{{ image.license.label }}</a>
+    {% else %}<span>{{ image.license.label }}</span>{% endif %}
+    {% endif %}
+  </figcaption>
+  {% endif %}
+</figure>
+{% endmacro %}
+
+{% macro work_actions(downloads) %}
+<div class="work-actions">
+  {% for item in downloads %}<a href="{{ item.href }}" download>Download {{ item.label }}</a>{% endfor %}
+  <button class="print-control" type="button" data-print hidden>Print</button>
+</div>
+{% endmacro %}

@@ -31,6 +31,18 @@
       "type": "string",
       "minLength": 1
     },
+    "author_ids": {
+      "description": "Ordered references to author profiles in site/site.json.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"}
+    },
+    "form": {
+      "description": "Optional literary label within the structural kind.",
+      "type": "string",
+      "minLength": 1
+    },
     "kind": {
       "type": "string",
       "enum": ["book", "series", "essay", "fragment", "poem", "post", "pamphlet", "collection"]
@@ -137,11 +149,169 @@
     "cover": {
       "type": "string"
     },
+    "artwork": {"$ref": "#/$defs/artwork"},
+    "social_image": {"$ref": "#/$defs/socialImage"},
+    "temperature": {
+      "description": "Optional presentation temperature. A publication mode, not a user theme. Defaults to neutral.",
+      "type": "string",
+      "enum": ["neutral", "warm", "hard", "technical"]
+    },
+    "target_words": {
+      "type": "number",
+      "minimum": 0
+    },
+    "editions": {
+      "description": "Released editions of this publication. Optional. A publication with no commercial or downloadable edition simply omits this.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["format", "status"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "label": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["web", "epub", "pdf", "paperback", "hardcover", "audiobook"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["planned", "in-production", "announced", "available", "out-of-print", "withdrawn"]
+          },
+          "edition": {
+            "type": "string"
+          },
+          "isbn": {
+            "type": "string"
+          },
+          "publication_date": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "publisher": {
+            "type": "string"
+          },
+          "imprint": {
+            "type": "string"
+          },
+          "distributor": {
+            "type": "string"
+          },
+          "retailer_url": {
+            "type": "string"
+          },
+          "direct_url": {
+            "type": "string"
+          },
+          "cover_asset": {
+            "type": "string"
+          },
+          "artifact": {
+            "type": "string"
+          },
+          "external_id": {
+            "type": "string"
+          },
+          "territory": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "print": {
+            "description": "Declared physical specification of a print edition. Bionic records this; it does not generate the interior. See docs/print-production.md.",
+            "type": "object",
+            "properties": {
+              "trim_width_in": { "type": "number", "exclusiveMinimum": 0 },
+              "trim_height_in": { "type": "number", "exclusiveMinimum": 0 },
+              "margin_top_in": { "type": "number", "minimum": 0 },
+              "margin_bottom_in": { "type": "number", "minimum": 0 },
+              "margin_outer_in": { "type": "number", "minimum": 0 },
+              "margin_inner_in": { "type": "number", "minimum": 0 },
+              "bleed_in": { "type": "number", "minimum": 0 },
+              "page_count": { "type": "integer", "exclusiveMinimum": 0 },
+              "color": { "type": "string", "enum": ["black-and-white", "grayscale", "color"] },
+              "paper": { "type": "string" },
+              "binding": { "type": "string", "enum": ["perfect", "case", "saddle-stitch", "coil"] },
+              "fonts_embedded": { "type": "boolean" },
+              "pdf_profile": { "type": "string" },
+              "spine_width_in": { "type": "number", "exclusiveMinimum": 0 },
+              "spine_source": { "type": "string" },
+              "interior_artifact": { "type": "string" },
+              "preflight_report": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
     "date": {
+      "type": "string"
+    },
+    "created": {
+      "description": "Date the local publication record was created.",
       "type": "string"
     },
     "updated": {
       "type": "string"
+    }
+  },
+  "$defs": {
+    "artwork": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src", "alt", "width", "height"],
+      "properties": {
+        "src": {"type": "string"},
+        "alt": {"type": "string", "minLength": 1},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "caption": {"type": "string", "minLength": 1},
+        "credit": {"type": "string", "minLength": 1},
+        "crop": {"enum": ["portrait", "square", "landscape"]},
+        "focal_point": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "integer", "minimum": 0, "maximum": 100}
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["src", "width"],
+            "properties": {
+              "src": {"type": "string"},
+              "width": {"type": "integer", "minimum": 1}
+            }
+          }
+        }
+      },
+      "dependentRequired": {"focal_point": ["crop"]}
+    },
+    "socialImage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src", "alt", "width", "height"],
+      "properties": {
+        "src": {"type": "string"},
+        "alt": {"type": "string", "minLength": 1},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1}
+      }
     }
   },
   "additionalProperties": true,

@@ -1,0 +1,28 @@
+{# Artwork study: "Never Up". A halftone crowd of small arrows pointing down
+   and sideways; one coral arrow breaks the frame upward. It visualises the
+   essay's line "They need you looking down and sideways, never up." #}
+{% macro never_up() -%}
+<figure class="art">
+  <svg viewBox="0 0 500 640" role="img" aria-labelledby="nu-t">
+    <title id="nu-t">A grid of small black arrows on white, all pointing down or sideways; one large coral arrow points up and breaks out of the top of the frame.</title>
+    <defs>
+      <pattern id="ht" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2.4" fill="#000"/></pattern>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    </defs>
+    <rect x="0" y="40" width="500" height="600" fill="#fff"/>
+    <rect x="0" y="40" width="500" height="600" fill="url(#ht)" opacity=".16"/>
+    <rect x="0" y="40" width="500" height="260" fill="url(#fade)"/>
+    <g fill="#000">
+      {% for row in range(7) %}{% for col in range(8) %}
+      {% set x = 30 + col * 62 %}{% set y = 300 + row * 48 %}
+      {% if (row * 8 + col) % 3 == 0 %}<path d="M{{ x }} {{ y }} h22 v-6 l12 10 -12 10 v-6 h-22z"/>
+      {% elif (row * 8 + col) % 3 == 1 %}<path d="M{{ x + 10 }} {{ y - 8 }} v18 h-6 l10 12 10 -12 h-6 v-18z"/>
+      {% else %}<path d="M{{ x + 34 }} {{ y }} h-22 v-6 l-12 10 12 10 v-6 h22z"/>{% endif %}
+      {% endfor %}{% endfor %}
+    </g>
+    <rect x="180" y="96" width="140" height="490" fill="#fff"/>
+    <path d="M250 0 L340 110 H290 V560 H210 V110 H160 Z" fill="#FF477E"/>
+  </svg>
+  <figcaption class="mono">Artwork study · “Never Up” · original prototype artwork, not production art</figcaption>
+</figure>
+{%- endmacro %}

@@ -1,5 +1,13 @@
 name: Publish Site
 
+# The single authoritative production deployment for this repository.
+# It installs dependencies, runs the tests, validates every manifest, builds the
+# full public artifact including downloads, smoke-checks it, and only then
+# uploads and deploys. Nothing that fails an earlier step reaches Pages.
+#
+# The deployable artifact is always dist/site/, so moving to another host means
+# pointing it at build command `make build` and output directory `dist/site`.
+
 on:
   push:
     branches:
@@ -17,7 +25,10 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    env:
+      INCLUDE_DRAFTS: "0"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,10 +38,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install pandoc
+      - name: Install document export tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y pandoc
+          sudo apt-get install -y pandoc texlive-xetex fonts-dejavu-core lmodern
 
       - name: Install Python dependencies
         run: |
@@ -39,6 +50,9 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
+
+      - name: Run tests
+        run: make test
 
       - name: Validate and build
         run: make build

@@ -1,0 +1,22 @@
+{# Shared prototype scaffolding. Every page says it is a prototype and every
+   fixture says it is a fixture, so no screenshot can be mistaken for production. #}
+{% macro fixture(item=None) -%}
+<span class="fx" title="Design fixture: not a production publication">fixture</span>
+{%- endmacro %}
+
+{% macro banner(label) -%}
+<div class="proto-banner" role="note">Prototype · {{ label }} · design study, not production. Items marked <span class="fx">fixture</span> are test fixtures.</div>
+{%- endmacro %}
+
+{% macro head(title, label) -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ title }} · Prototype {{ label }}</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+{%- endmacro %}

@@ -1,0 +1,21 @@
+{
+  "id": "example-minimal-fragment",
+  "title": "Example Minimal Fragment",
+  "author": "Matt Faherty",
+  "kind": "fragment",
+  "slug": "example-minimal-fragment",
+  "description": "Design/QA fixture, not a publication. Tests the fragment composition with nothing in the field.",
+  "status": "draft",
+  "tags": [
+    "example",
+    "fixture"
+  ],
+  "source": "content/fragments/example-minimal-fragment.md",
+  "web_route": "/fragments/example-minimal-fragment/",
+  "output_formats": [
+    "site",
+    "markdown"
+  ],
+  "downloadable": false,
+  "date": "2026-04-23"
+}

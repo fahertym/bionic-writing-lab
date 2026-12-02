@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Marks{% endblock %}
+{% block body_class %}marks-page{% endblock %}
+{% block main %}
+<section class="shell marks">
+  <h1 class="h-page">The mark</h1>
+  <p class="page-intro">A static caret after the name: the point where writing continues. Set in Inter Tight, outlined to paths so it never depends on a font loading. The caret is drawn, sized from the typeface's cap height and stem.</p>
+  <div class="mk-grid">
+    <figure class="mk mk-dark mk-wide"><div class="mk-full">{{ marks.full | safe }}</div><figcaption>Full: mastheads, covers, print.</figcaption></figure>
+    <figure class="mk mk-light mk-wide"><div class="mk-full">{{ marks.full | safe }}</div><figcaption>Full on light: reading pages in light mode, documents.</figcaption></figure>
+    <figure class="mk mk-dark"><div class="mk-compact">{{ marks.compact | safe }}</div><figcaption>Compact: reading-page headers and phones.</figcaption></figure>
+    <figure class="mk mk-light"><div class="mk-compact">{{ marks.compact | safe }}</div><figcaption>Compact on light.</figcaption></figure>
+    <figure class="mk mk-icons"><div class="icons"><img src="marks/monogram.svg" alt="" width="128" height="128"><img src="marks/favicon.svg" alt="" width="48" height="48"><img src="marks/favicon.svg" alt="" width="32" height="32"><img src="marks/favicon.svg" alt="" width="16" height="16"></div><figcaption>Monogram at 128px; favicon variant at 48, 32 and 16px with a heavier caret.</figcaption></figure>
+  </div>
+</section>
+{% endblock %}

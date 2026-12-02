@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-theme="{{ theme }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block title %}Bionic Writing Lab{% endblock %} · Prototype 4 Bionic Editorial</title>
+<link rel="icon" href="marks/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="pg-{{ page }} {% block body_class %}{% endblock %}">
+<a class="skip" href="#main">Skip to content</a>
+<div class="proto" role="note">
+  <span>Prototype 4 · Bionic Editorial · design study, not production.</span>
+  <span>{% if state == "sparse" %}Sparse state: published work only.{% else %}Items marked <span class="fx">Fixture</span> are test fixtures.{% endif %}</span>
+</div>
+{% set full_mast = page.startswith("home") %}
+<header class="mast {% if full_mast %}mast-full{% else %}mast-compact{% endif %}">
+  <div class="shell mast-row">
+    <a class="mark" href="home.html">
+      <span class="sr">Bionic Writing Lab, home</span>
+      <span class="mark-full">{{ marks.full | safe }}</span>
+      <span class="mark-compact">{{ marks.compact | safe }}</span>
+    </a>
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="writing.html"{% if page.startswith("writing") %} aria-current="page"{% endif %}>Writing</a></li>
+        <li><a href="ideas.html"{% if page.startswith("ideas") %} aria-current="page"{% endif %}>Ideas</a></li>
+        <li><a href="book.html"{% if page == "book" %} aria-current="page"{% endif %}>Books</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#search" class="nav-search"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg><span>Search</span></a></li>
+      </ul>
+    </nav>
+    {% block mast_tools %}{% endblock %}
+  </div>
+</header>
+<main id="main" tabindex="-1">
+{% block main %}{% endblock %}
+</main>
+<footer class="foot" id="about">
+  <div class="shell foot-grid">
+    <a class="foot-mark" href="home.html"><span class="sr">Bionic Writing Lab, home</span>{{ marks.compact | safe }}</a>
+    <p class="foot-desc">Essays, fragments, pamphlets, fiction, and longer works about power, systems, bodies, memory, technology, coercion, dignity, and the structures people are taught to mistake for fate.</p>
+    <ul class="foot-links">
+      <li><a href="writing.html">Writing</a></li><li><a href="ideas.html">Ideas</a></li><li><a href="book.html">Books</a></li>
+      <li><a href="#feeds">RSS and JSON feeds</a></li><li><a href="#contribute">Contribute</a></li>
+    </ul>
+    <p class="foot-small">© 2026 Matt Faherty. Static, searchable, and readable without JavaScript.</p>
+  </div>
+</footer>
+</body>
+</html>

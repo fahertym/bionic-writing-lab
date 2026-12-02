@@ -1,4 +1,7 @@
 {% extends "base.html" %}
+{% from "editorial.html" import byline, work_date, revision, work_actions %}
+
+{% block body_class %}temp-{{ publication.temperature }}{% endblock %}
 
 {% block title %}{{ meta.title }}{% endblock %}
 {% block description %}{{ meta.description }}{% endblock %}
@@ -12,15 +15,15 @@
       <span class="status-badge">{{ publication.status_label }}</span>
       {% endif %}
     </p>
-    <h2>{{ section.title }}</h2>
+    <h1>{{ section.title }}</h1>
     <p class="subtitle">From <a href="{{ section.back_to_publication_href }}">{{ publication.title }}</a></p>
-    <p class="meta">
-      {{ publication.author }}
-      {% if publication.date %} · Published {{ publication.date }}{% endif %}
-      {% if publication.updated %} · Updated {{ publication.updated }}{% endif %}
-      · {{ section.word_count }} words
+    <p class="work-credit">
+      <span>{{ byline(publication, current_route) }}</span>
+      {{ work_date(publication) }}
+      {{ revision(publication) }}
     </p>
     <p class="lede">{{ publication.description }}</p>
+    {{ work_actions([]) }}
     {% if publication.status in ["archived", "superseded"] %}
     <div class="lifecycle-notice">
       {% if publication.status == "archived" %}

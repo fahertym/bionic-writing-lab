@@ -6,7 +6,7 @@
 {% block content %}
 <section class="hero hero-compact">
   <p class="kicker">Reading Paths</p>
-  <h2>Curated routes through the work.</h2>
+  <h1>Curated routes through the work.</h1>
   <p class="lede">A few suggested ways through pieces that speak to each other.</p>
 </section>
 
@@ -20,7 +20,7 @@
       · {{ reading_path.status_label }}
       {% endif %}
     </p>
-    <h3><a href="{{ reading_path.href }}">{{ reading_path.title }}</a></h3>
+    <h2><a href="{{ reading_path.href }}">{{ reading_path.title }}</a></h2>
     <p>{{ reading_path.description }}</p>
     {% if reading_path.tags %}
     <p class="relationship-line">Tags: {{ reading_path.tags|join(", ") }}</p>

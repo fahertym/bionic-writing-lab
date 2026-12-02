@@ -1,0 +1,26 @@
+{% import "proto.html" as p %}{{ p.head(title, "1 Electric Editorial") }}
+<body class="pg-{{ page }}">
+<a class="skip" href="#main">Skip to content</a>
+{{ p.banner("Direction 1 · Electric Editorial") }}
+<header class="mast {% if page != 'home' %}mast-slim{% endif %}">
+  <a class="mark" href="home.html" aria-label="{{ c.site.title }}, home">
+    <span class="mark-word">Bionic</span><span class="mark-caret" aria-hidden="true"></span>
+    <span class="mark-stack"><span>Writing</span><span>Lab</span></span>
+  </a>
+  <nav aria-label="Primary"><ul>
+    {% for item in c.site.nav %}<li><a href="#">{{ item }}</a></li>{% endfor %}
+  </ul></nav>
+  {% if page == 'home' %}
+  <p class="mast-meta"><span>{{ c.site.issue }}</span><span>{{ c.site.season }}</span><span>{{ c.site.tagline }}</span></p>
+  {% endif %}
+</header>
+<main id="main" tabindex="-1">
+{% block main %}{% endblock %}
+</main>
+<footer class="foot">
+  <p class="foot-mark">Bionic<span aria-hidden="true">▍</span></p>
+  <p>{{ c.site.description }}</p>
+  <p class="mono">Static. Searchable. Feeds: RSS · JSON. © 2026 Matt Faherty</p>
+</footer>
+</body>
+</html>

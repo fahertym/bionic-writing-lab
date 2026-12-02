@@ -1,41 +1,37 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="hero hero-compact">
-  <p class="kicker">Search</p>
-  <h2>Find the writing.</h2>
-  <p class="lede">Search titles, descriptions, tags, ideas, paths, and excerpts from the public work.</p>
-</section>
+<header class="hero hero-compact"><h1>Search</h1></header>
 
 <section class="panel search-panel">
-  <form class="search-form" role="search">
-    <label class="search-label" for="search-query">Search publications</label>
+  <form class="search-form" role="search" hidden>
+    <label class="search-label" for="search-query">Find a piece of writing</label>
     <input
       id="search-query"
       class="search-input"
       type="search"
       name="q"
-      placeholder="Search by title, tag, idea, date, or excerpt"
+      placeholder="Title, author, subject, or phrase"
       autocomplete="off"
     />
-    <div id="facet-controls" class="facet-grid" aria-label="Search filters"></div>
+    <details class="search-filters" hidden>
+      <summary>Filters</summary>
+      <div id="facet-controls" class="facet-grid"></div>
+    </details>
     <div class="search-actions">
-      <button id="clear-search" class="text-button" type="button">Clear search and filters</button>
+      <button id="clear-search" class="text-button" type="button" hidden>Clear search</button>
     </div>
   </form>
-  <p class="search-help">
-    Filters narrow the shelf by kind, tag, year, idea, or reading path.
-  </p>
   <noscript>
-    <p class="empty-state">JavaScript is disabled, so filtering is unavailable here. The essays and books shelves are still available from the main navigation.</p>
+    <p><a href="{{ current_route|relative_route('/writing/') }}">Browse the writing catalogue</a>.</p>
   </noscript>
 </section>
 
 <section class="panel">
   <div class="section-heading">
-    <h3 id="search-status">Loading search index...</h3>
+    <p id="search-status" role="status"></p>
   </div>
-  <div id="search-results" class="card-grid" aria-live="polite"></div>
+  <div id="search-results" class="card-grid"></div>
 </section>
 {% endblock %}
 
@@ -47,12 +43,15 @@
     const results = document.getElementById("search-results");
     const facetControls = document.getElementById("facet-controls");
     const clearButton = document.getElementById("clear-search");
+    const searchForm = input.form;
+    const details = facetControls.closest("details");
+    const siteRoot = new URL({{ (current_route|relative_route('/'))|tojson }}, window.location.href);
     const params = new URLSearchParams(window.location.search);
     const initialQuery = params.get("q") || "";
     input.value = initialQuery;
     const facetConfig = [
-      { key: "kind", label: "Kind", value: (item) => item.kind, text: (item) => item.kind_label || item.kind },
-      { key: "tag", label: "Tag", value: (item) => item.tags || [] },
+      { key: "kind", label: "Format", value: (item) => item.kind, text: (item) => item.kind },
+      { key: "tag", label: "Subject", value: (item) => item.tags || [] },
       { key: "year", label: "Year", value: (item) => item.year },
       { key: "concept", label: "Concept", value: (item) => item.concept_ids || [], textItems: (item) => item.concepts || [] },
       { key: "path", label: "Reading Path", value: (item) => item.path_ids || [], textItems: (item) => item.reading_paths || [] },
@@ -117,11 +116,11 @@
     function renderFacets(items) {
       facetControls.innerHTML = facetConfig.map((config) => {
         const options = buildFacetOptions(items, config);
-        if (!options.length) {
+        if (!options.length || (options.length === 1 && options[0].count === items.length && !params.has(config.key))) {
           return "";
         }
-        const choices = options.map((option) => {
-          const id = `facet-${config.key}-${option.value}`.replace(/[^a-zA-Z0-9_-]/g, "-");
+        const choices = options.map((option, index) => {
+          const id = `facet-${config.key}-${index}`;
           const checked = params.getAll(config.key).includes(option.value) ? " checked" : "";
           return `
             <label class="facet-option" for="${escapeHTML(id)}">
@@ -137,28 +136,19 @@
           </fieldset>
         `;
       }).join("");
+      details.hidden = !facetControls.children.length;
+      details.open = facetConfig.some((config) => params.has(config.key));
     }
 
     function renderCard(item) {
-      const tags = item.tags && item.tags.length ? `<p class="relationship-line">Tags: ${item.tags.map(escapeHTML).join(", ")}</p>` : "";
-      const concepts = item.concepts && item.concepts.length ? `<p class="relationship-line">Concepts: ${item.concepts.map((concept) => escapeHTML(concept.title)).join(", ")}</p>` : "";
-      const paths = item.reading_paths && item.reading_paths.length ? `<p class="relationship-line">Paths: ${item.reading_paths.map((path) => escapeHTML(path.title)).join(", ")}</p>` : "";
-      const subtitle = item.subtitle ? `<p class="subtitle">${escapeHTML(item.subtitle)}</p>` : "";
-      const updated = item.updated ? ` · Updated ${escapeHTML(item.updated)}` : "";
-      const dated = item.date ? ` · Published ${escapeHTML(item.date)}` : "";
-      const year = item.year ? ` · ${escapeHTML(item.year)}` : "";
       const statusBadge = item.show_status ? `<span class="status-badge">${escapeHTML(humanize(item.status))}</span>` : "";
+      const href = new URL(item.route.replace(/^\/+/, ""), siteRoot).href;
       return `
         <article class="card">
-          <p class="meta">${escapeHTML(item.kind_label)}${year}${dated}${updated}${statusBadge}</p>
-          <h3><a href="${escapeHTML(item.route)}">${escapeHTML(item.title)}</a></h3>
-          ${subtitle}
-          <p>${escapeHTML(item.description)}</p>
-          <p class="relationship-line">${escapeHTML(item.author)}</p>
-          <p>${escapeHTML(item.excerpt)}</p>
-          ${tags}
-          ${concepts}
-          ${paths}
+          <p class="meta">${escapeHTML(item.form || item.kind)}${statusBadge}</p>
+          <h2 class="catalogue-title"><a href="${escapeHTML(href)}">${escapeHTML(item.title)}</a></h2>
+          <p>${escapeHTML(item.description || item.excerpt)}</p>
+          <p class="catalogue-byline">${escapeHTML(item.author)}</p>
         </article>
       `;
     }
@@ -173,9 +163,9 @@
     }
 
     function filterItems(items, query) {
-      const normalized = query.trim().toLowerCase();
+      const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
       return items.filter((item) => {
-        const textMatches = normalized ? item.search_text.includes(normalized) : true;
+        const textMatches = terms.every((term) => item.search_text.includes(term));
         return textMatches && facetConfig.every((config) => matchesFacet(item, config));
       });
     }
@@ -183,6 +173,7 @@
     function updateResults(items, query) {
       const normalized = query.trim().toLowerCase();
       const filtered = filterItems(items, query);
+      clearButton.hidden = !normalized && !facetControls.querySelector("input:checked");
 
       const countLabel = `${filtered.length} result${filtered.length === 1 ? "" : "s"}`;
       status.textContent = normalized ? `${countLabel} for "${query}"` : `${countLabel} available`;
@@ -196,7 +187,7 @@
     }
 
     try {
-      const response = await fetch("{{ search_index_href }}");
+      const response = await fetch({{ search_index_href|tojson }});
       if (!response.ok) {
         throw new Error(`Search index request failed with ${response.status}`);
       }
@@ -207,6 +198,7 @@
         show_status: includeDrafts && item.status !== "published",
       }));
       renderFacets(items);
+      searchForm.hidden = false;
 
       const syncQuery = () => {
         const query = input.value;
@@ -229,6 +221,10 @@
       };
 
       input.addEventListener("input", syncQuery);
+      searchForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        syncQuery();
+      });
       facetControls.addEventListener("change", syncQuery);
       clearButton.addEventListener("click", () => {
         input.value = "";
@@ -236,11 +232,15 @@
           checkbox.checked = false;
         }
         syncQuery();
+        input.focus();
       });
       updateResults(items, initialQuery);
     } catch (error) {
-      status.textContent = "Search index could not be loaded";
-      results.innerHTML = `<p class="empty-state">${escapeHTML(error.message)}</p>`;
+      status.textContent = "Search is unavailable.";
+      const link = document.createElement("a");
+      link.href = new URL("writing/", siteRoot);
+      link.textContent = "Browse the writing catalogue";
+      results.replaceChildren(link);
     }
   })();
 </script>

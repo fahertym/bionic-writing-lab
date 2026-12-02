@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Writing{% endblock %}
+{% block body_class %}catalogue state-{{ state }}{% endblock %}
+{% block main %}
+{% set kinds = [] %}{% for w in pool %}{% if w.kind not in kinds %}{% do kinds.append(w.kind) %}{% endif %}{% endfor %}
+<section class="cat-head">
+  <div class="shell">
+    <h1 class="h-page">Writing</h1>
+    <p class="page-intro">{% if state == "sparse" %}Two pieces so far: a long essay and the note that explains why this place exists.{% else %}Everything published here. Essays, fragments, poems, pamphlets and books share one catalogue and keep their own shapes.{% endif %}</p>
+    {% if kinds|length > 1 %}
+    <div class="filters" role="group" aria-label="Filter by form">
+      <button type="button" aria-pressed="true" data-kind="all">All <span class="count">{{ pool|length }}</span></button>
+      {% for k in kinds|sort %}<button type="button" aria-pressed="false" data-kind="{{ k }}">{{ {"Series": "Series", "Poem": "Poems"}.get(k, k ~ "s") }} <span class="count">{{ pool|selectattr("kind", "equalto", k)|list|length }}</span></button>{% endfor %}
+    </div>
+    <p class="sr" role="status" id="filter-status"></p>
+    {% endif %}
+  </div>
+</section>
+<section class="cat" aria-label="Catalogue">
+  <div class="shell">
+    <ol class="cat-list">
+      {% for w in pool %}
+      <li class="cat-item kind-{{ w.kind|lower }}{% if loop.first %} cat-lead{% endif %}{% if w.artwork %} has-art accent-{{ w.accent }}{% endif %}" data-kind="{{ w.kind }}">
+        <div class="cat-meta"><span class="kicker">{{ w.kind }}{{ m.fx(w) }}</span>{% if w.reading %}<span class="body-s">{{ w.reading }}</span>{% endif %}</div>
+        <div class="cat-main">
+          {% if w.kind == "Fragment" %}
+          <a class="cat-frag" href="{{ m.href(w) }}">{{ w.paragraphs[w.excerpt] | striptags }}</a>
+          <span class="body-s cat-sub">{{ w.title }}</span>
+          {% else %}
+          <h2 class="cat-title"><a href="{{ m.href(w) }}">{{ w.title }}</a></h2>
+          {% if w.subtitle %}<p class="cat-dek">{{ w.subtitle }}</p>{% elif w.description %}<p class="cat-dek">{{ w.description }}</p>{% endif %}
+          {% endif %}
+        </div>
+        {% if w.artwork %}<img class="cat-thumb" src="{{ w.artwork.src }}" alt="" loading="lazy">{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% if state == "sparse" %}<p class="empty-note">New work appears here as it is published. <a href="#feeds">Follow the feed</a> to hear about it.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

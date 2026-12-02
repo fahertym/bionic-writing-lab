@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}{{ work.title }}{% endblock %}
+{% block body_class %}reading poem-page accent-{{ work.accent }}{% endblock %}
+{% block main %}
+{# Speculative register (Cosmic Humanism's role): the artwork is a room the
+   poem stands in, not a header. The art is credited and left uncropped. #}
+<article class="poem shell">
+  {{ m.artwork(work.artwork, "poem-art") }}
+  <div class="poem-copy">
+    <p class="kicker"><a href="writing.html">{{ work.kind }}</a>{{ m.fx(work) }}</p>
+    <h1 class="poem-title">{{ work.title }}</h1>
+    <div class="verse verse-lg">
+      {% for st in work.stanzas %}<p>{% for l in st %}<span class="line">{{ l | safe }}</span>{% endfor %}</p>{% endfor %}
+    </div>
+    <p class="poem-after">{{ work.description }}</p>
+  </div>
+</article>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ lead.title }}{% endblock %}
+{% block body_class %}reading{% endblock %}
+{% block mast_tools %}
+<button class="theme-toggle" type="button" data-theme-toggle aria-pressed="{{ 'true' if theme == 'light' else 'false' }}">
+  <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="4"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M4 16l1.4-1.4M14.6 5.4L16 4"/></svg>
+  <span>Light page</span>
+</button>
+{% endblock %}
+{% block main %}
+<article class="essay">
+  <header class="essay-head shell">
+    <p class="kicker"><a href="writing.html">{{ lead.kind }}</a></p>
+    <h1 class="essay-title">{{ lead.title }}</h1>
+    <p class="essay-dek">{{ lead.subtitle }}</p>
+    <div class="essay-byline">
+      <p>By <a href="#author">{{ lead.author if lead.author is defined else "Matt Faherty" }}</a></p>
+      <p>{{ lead.date }} · {{ lead.reading }} read</p>
+      <p>Also as <a href="#pdf">PDF</a> and <a href="#md">Markdown</a></p>
+    </div>
+  </header>
+  <div class="essay-body shell">
+    {% for s in lead.sections[:2] %}
+    <section aria-labelledby="s{{ loop.index }}">
+      <h2 id="s{{ loop.index }}"><span class="sec-n" aria-hidden="true">{{ loop.index }}</span>{{ s.heading }}</h2>
+      {{ s.html | safe }}
+    </section>
+    {% endfor %}
+    <p class="excerpt-note">Prototype excerpt: the first two of the essay's sections.</p>
+  </div>
+  <footer class="essay-foot shell">
+    <p class="kicker">Ideas in this essay</p>
+    <ul class="chips">{% for c in lead.concepts %}<li><a href="ideas.html#{{ c|replace(' ', '-') }}">{{ c }}</a></li>{% endfor %}</ul>
+  </footer>
+</article>
+{% endblock %}
