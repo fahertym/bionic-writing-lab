@@ -33,8 +33,8 @@ make ingest-release source=/tmp/handoff/villain-in-the-verse dry_run=1
 ```
 
 The dry run shows every file and field it would touch. See
-[release-bundles.md](/home/matt/docs/bionic-writing-lab/docs/release-bundles.md) for the contract and
-[integrations/villain-in-the-verse.md](/home/matt/docs/bionic-writing-lab/docs/integrations/villain-in-the-verse.md) for this book's mapping,
+[release-bundles.md](release-bundles.md) for the contract and
+[integrations/villain-in-the-verse.md](integrations/villain-in-the-verse.md) for this book's mapping,
 including why the manuscript is not in this repository yet.
 
 The parked `.json.pending` manifest stays where it is. Ingestion reads it for

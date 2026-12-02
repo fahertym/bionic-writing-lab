@@ -40,7 +40,7 @@ workspace during a build.
   README.md           the contract, restated in place
 ```
 
-`publication.json` is shaped to [`schema/publication.schema.json`](/home/matt/docs/bionic-writing-lab/schema/publication.schema.json).
+`publication.json` is shaped to [`schema/publication.schema.json`](../schema/publication.schema.json).
 `content/` ships Markdown byte for byte: a bundle that contains rendered HTML
 has shipped a derivative, and the publisher can never re-render it.
 
@@ -80,7 +80,7 @@ A writing workspace rarely has approved catalogue copy, and a repository label
 is not a book description.
 
 `target_words` is in that table deliberately. It is read by
-[`scripts/stats.py`](/home/matt/docs/bionic-writing-lab/scripts/stats.py) and carried by a live manifest, so dropping it
+[`scripts/stats.py`](../scripts/stats.py) and carried by a live manifest, so dropping it
 as "not a real schema field" would silently break a working tool. It is now
 declared in the schema instead.
 
@@ -166,7 +166,7 @@ Run it first. It exists so the answer is never a surprise.
 
 ## This is not the Markdown importer
 
-[`scripts/import_markdown.py`](/home/matt/docs/bionic-writing-lab/scripts/import_markdown.py) takes loose Markdown and derives a
+[`scripts/import_markdown.py`](../scripts/import_markdown.py) takes loose Markdown and derives a
 manifest from command-line flags. That is the right tool for a file with no
 publishing history. It is the wrong tool here: a bundle brings its own manifest,
 and a flag-derived one would overwrite catalogue work with generated

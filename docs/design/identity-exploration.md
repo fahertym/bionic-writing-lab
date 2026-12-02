@@ -8,9 +8,9 @@ book-cover machinery, no empty shelves, few containers. None of that is in
 question here. What is in question is whether the site could plausibly belong
 to anyone else. Today it could.
 
-Proofs of the same homepage content: [`proofs/a-cutaway.html`](/home/matt/docs/bionic-writing-lab/docs/design/proofs/a-cutaway.html),
-[`proofs/b-field-station.html`](/home/matt/docs/bionic-writing-lab/docs/design/proofs/b-field-station.html),
-[`proofs/c-phase-space.html`](/home/matt/docs/bionic-writing-lab/docs/design/proofs/c-phase-space.html).
+Proofs of the same homepage content: [`proofs/a-cutaway.html`](proofs/a-cutaway.html),
+[`proofs/b-field-station.html`](proofs/b-field-station.html),
+[`proofs/c-phase-space.html`](proofs/c-phase-space.html).
 
 ---
 
@@ -303,9 +303,9 @@ The person is continuous. The apparatus appears when useful.
 
 ## What the synthesis proof establishes
 
-Files: [`proofs/synthesis.css`](/home/matt/docs/bionic-writing-lab/docs/design/proofs/synthesis.css),
-[`proofs/synthesis-home.html`](/home/matt/docs/bionic-writing-lab/docs/design/proofs/synthesis-home.html),
-[`proofs/synthesis-essay.html`](/home/matt/docs/bionic-writing-lab/docs/design/proofs/synthesis-essay.html).
+Files: [`proofs/synthesis.css`](proofs/synthesis.css),
+[`proofs/synthesis-home.html`](proofs/synthesis-home.html),
+[`proofs/synthesis-essay.html`](proofs/synthesis-essay.html).
 One stylesheet, two pages, so it is provably one system.
 
 **Colour carries meaning rather than decoration.** Emerald is live/current.
@@ -359,8 +359,8 @@ Nothing in the production site has been changed.
 
 # Final proof round — adversarial pass
 
-Five modes, one stylesheet: [`proofs/synthesis.css`](/home/matt/docs/bionic-writing-lab/docs/design/proofs/synthesis.css). Annotation syntax in
-[`annotation-contract.md`](/home/matt/docs/bionic-writing-lab/docs/design/annotation-contract.md).
+Five modes, one stylesheet: [`proofs/synthesis.css`](proofs/synthesis.css). Annotation syntax in
+[`annotation-contract.md`](annotation-contract.md).
 
 **Does the plain essay still look like Bionic?** Yes, but this is the system's
 thinnest point and it deserves to be named as such. With every authored note and

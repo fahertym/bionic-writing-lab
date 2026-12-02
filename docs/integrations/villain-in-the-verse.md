@@ -3,7 +3,7 @@
 The first book to travel the release-bundle path, and the reason that path was
 built. Nothing in the publishing machinery is specific to it: this document
 records how one real writing workspace maps onto the generic contract in
-[release-bundles.md](/home/matt/docs/bionic-writing-lab/docs/release-bundles.md), and what remains unresolved.
+[release-bundles.md](../release-bundles.md), and what remains unresolved.
 
 **Status: verified by dry run, not ingested.** See "Why not ingested" below.
 
@@ -77,7 +77,7 @@ it, but by committing it.
 
 That is a decision about the text, and it belongs to Matt, so ingestion now
 refuses it by default. The gate is described in
-[release-bundles.md](/home/matt/docs/bionic-writing-lab/docs/release-bundles.md#the-gates).
+[release-bundles.md](../release-bundles.md#the-gates).
 
 Three ways forward, none of which this session chose:
 

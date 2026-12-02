@@ -15,7 +15,7 @@ Markdown source -> pandoc defaults in site/pandoc/ -> PDF / EPUB / DOCX
 
 The generic path. Good for essays, poems, pamphlets, collections, and books
 with no specialised pipeline of their own. Kind-aware defaults live in
-[`site/pandoc/defaults/`](/home/matt/docs/bionic-writing-lab/site/pandoc/defaults), close to pandoc's stable behaviour, and no PDF
+[`site/pandoc/defaults/`](../site/pandoc/defaults), close to pandoc's stable behaviour, and no PDF
 engine or reference document is mandatory. If pandoc is missing, the build warns
 and continues.
 

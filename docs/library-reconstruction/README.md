@@ -25,7 +25,7 @@ from it, and none should.
 
 The one publication currently moving toward release is *The Villain in the
 Verse*, which has its own writing repository and arrives here through the
-release-bundle contract. See [../integrations/villain-in-the-verse.md](/home/matt/docs/bionic-writing-lab/docs/integrations/villain-in-the-verse.md).
+release-bundle contract. See [../integrations/villain-in-the-verse.md](../integrations/villain-in-the-verse.md).
 
 Read these as evidence. Treat every classification as provisional, and every
 negative finding as scoped to the search that produced it —

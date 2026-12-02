@@ -112,7 +112,7 @@ make site-drafts
 make build-drafts
 ```
 
-Preview mode writes to `dist/preview/` and includes all statuses, including `private`. It marks the entire preview and labels individual non-published works. Source committed to this public Git repository is world-readable at every status. See [docs/publication-lifecycle.md](/home/matt/docs/bionic-writing-lab/docs/publication-lifecycle.md) for the recommended `draft/imported -> review -> published -> archived/superseded/private` workflow.
+Preview mode writes to `dist/preview/` and includes all statuses, including `private`. It marks the entire preview and labels individual non-published works. Source committed to this public Git repository is world-readable at every status. See [docs/publication-lifecycle.md](docs/publication-lifecycle.md) for the recommended `draft/imported -> review -> published -> archived/superseded/private` workflow.
 
 ## Public Site Identity
 
@@ -122,27 +122,27 @@ Bionic Writing Lab is an independent literary and intellectual publication found
 
 Reading paths are curated routes through existing publications. They live in `paths/*.json`, generate `/paths/` and `/paths/<slug>/`, and add backlinks on publication pages when a publication appears in a visible path.
 
-They are distinct from other organization layers: `kind` is publication form, `tag` is a loose topic, `series` and `collection` are publication structures, and a reading path is an ordered route through works. See [docs/reading-paths.md](/home/matt/docs/bionic-writing-lab/docs/reading-paths.md).
+They are distinct from other organization layers: `kind` is publication form, `tag` is a loose topic, `series` and `collection` are publication structures, and a reading path is an ordered route through works. See [docs/reading-paths.md](docs/reading-paths.md).
 
 ## Concept Index
 
 Concepts are defined recurring ideas that can appear across publications. They live in `concepts/*.json`, generate `/concepts/` and `/concepts/<slug>/`, and add backlinks on publication pages when a visible concept references that publication.
 
-They are not tags. `kind` is form, `tag` is loose topic metadata, `series` and `collection` are publication structures, `reading path` is a curated route, and `concept` is a defined idea with a short definition, description, related concepts, and linked publications. See [docs/concepts.md](/home/matt/docs/bionic-writing-lab/docs/concepts.md).
+They are not tags. `kind` is form, `tag` is loose topic metadata, `series` and `collection` are publication structures, `reading path` is a curated route, and `concept` is a defined idea with a short definition, description, related concepts, and linked publications. See [docs/concepts.md](docs/concepts.md).
 
-The first real draft concept map and import order are described in [docs/content-map.md](/home/matt/docs/bionic-writing-lab/docs/content-map.md) and [docs/import-plan.md](/home/matt/docs/bionic-writing-lab/docs/import-plan.md).
+The first real draft concept map and import order are described in [docs/content-map.md](docs/content-map.md) and [docs/import-plan.md](docs/import-plan.md).
 
 ## Fragments
 
 Fragments are first-class seed forms: argument shards, reply drafts, debate skeletons, concept stubs, AI-assisted notes, rough observations, and compressed ideas that may later mature into posts, essays, pamphlets, chapters, or books.
 
-They obey the normal lifecycle and are not automatically public. Fragments can appear in reading paths, concepts, search, publication relationships, and generated indexes when visible in the current build. See [docs/fragments.md](/home/matt/docs/bionic-writing-lab/docs/fragments.md).
+They obey the normal lifecycle and are not automatically public. Fragments can appear in reading paths, concepts, search, publication relationships, and generated indexes when visible in the current build. See [docs/fragments.md](docs/fragments.md).
 
 ## Publication Relationships
 
 Publication relationships describe provenance between pieces: expansion, response, supersession, related work, excerpts, and adaptations. They are optional manifest metadata under `relationships`, and backlinks are generated automatically on referenced publication pages.
 
-Relationships are distinct from other organization layers: `kind` is form, `tag` is loose topic metadata, `series` and `collection` are publication structures, `reading path` is a curated route, `concept` is a defined recurring idea, and `relationship` is a provenance or evolution link between publications. See [docs/relationships.md](/home/matt/docs/bionic-writing-lab/docs/relationships.md).
+Relationships are distinct from other organization layers: `kind` is form, `tag` is loose topic metadata, `series` and `collection` are publication structures, `reading path` is a curated route, `concept` is a defined recurring idea, and `relationship` is a provenance or evolution link between publications. See [docs/relationships.md](docs/relationships.md).
 
 ## Import Existing Markdown
 
@@ -166,7 +166,7 @@ Import a folder-based book:
 make import source=/path/to/empire-exposed kind=book title="Empire Exposed"
 ```
 
-`imported` means the piece came from existing source and has not been reviewed for publication inside this repo yet. `draft` means new writing actively authored here. Normal public builds exclude imported material; draft preview builds include it. See [docs/importing.md](/home/matt/docs/bionic-writing-lab/docs/importing.md) for details.
+`imported` means the piece came from existing source and has not been reviewed for publication inside this repo yet. `draft` means new writing actively authored here. Normal public builds exclude imported material; draft preview builds include it. See [docs/importing.md](docs/importing.md) for details.
 
 ## Receive A Book From Another Repository
 
@@ -193,7 +193,7 @@ from there.
 Three gates stand between a bundle and the public: the writing workspace's own
 release gate, this repository's `published`-only rule, and a check on whether an
 unreleased manuscript may enter a world-readable repository at all. See
-[docs/release-bundles.md](/home/matt/docs/bionic-writing-lab/docs/release-bundles.md).
+[docs/release-bundles.md](docs/release-bundles.md).
 
 This is a different operation from `make import`, which derives a manifest from
 command-line flags and is right only for loose Markdown with no publishing
@@ -210,8 +210,8 @@ refuses wrong values rather than missing ones: a failed ISBN checksum, a price
 without a currency, an edition marked available with no way to reach it, or an
 edition marked available on a publication that is not published.
 
-A PDF is not a print-ready interior. See [docs/editions.md](/home/matt/docs/bionic-writing-lab/docs/editions.md) and
-[docs/print-production.md](/home/matt/docs/bionic-writing-lab/docs/print-production.md).
+A PDF is not a print-ready interior. See [docs/editions.md](docs/editions.md) and
+[docs/print-production.md](docs/print-production.md).
 
 ## Add A New Essay
 
@@ -362,7 +362,7 @@ Every downloadable publication gets a Markdown download in `dist/site/downloads/
 
 The full build generates requested PDF, EPUB, and DOCX files. Missing tools or failures are reported during generation. The release smoke check requires every requested public download. The generic PDF uses XeLaTeX and DejaVu Serif for Unicode text.
 
-Pandoc exports use small kind-aware defaults in `site/pandoc/defaults/` for books, collections, essays, pamphlets, poems, and series. See [docs/downloads.md](/home/matt/docs/bionic-writing-lab/docs/downloads.md).
+Pandoc exports use small kind-aware defaults in `site/pandoc/defaults/` for books, collections, essays, pamphlets, poems, and series. See [docs/downloads.md](docs/downloads.md).
 
 ## Machine-Readable Indexes
 
@@ -375,7 +375,7 @@ The site build also writes:
 
 The `/search/` page uses plain browser-side JavaScript to load and filter `search-index.json`. If JavaScript is unavailable, the page still points readers directly at the raw index file.
 
-Search facets are generated from the same visible publication metadata. Readers can filter by kind, tag, year, concept, and reading path while text search still covers titles, descriptions, tags, excerpts, routes, dates, concept titles, path titles, and relationship IDs. Different filter groups combine with `AND`; multiple choices inside one group match any selected choice. See [docs/search.md](/home/matt/docs/bionic-writing-lab/docs/search.md).
+Search facets are generated from the same visible publication metadata. Readers can filter by kind, tag, year, concept, and reading path while text search still covers titles, descriptions, tags, excerpts, routes, dates, concept titles, path titles, and relationship IDs. Different filter groups combine with `AND`; multiple choices inside one group match any selected choice. See [docs/search.md](docs/search.md).
 
 ## Multi-File Reading Navigation
 
@@ -413,4 +413,4 @@ The repo handles the in-repo pieces:
 Outside the repo, point DNS and Pages settings at `bionicwritinglab.com`, then verify HTTPS after propagation.
 For the GitHub Actions Pages workflow, the Pages custom-domain setting is still required outside the repo; the generated `CNAME` makes the built artifact reproducible and inspectable.
 
-See [docs/custom-domain.md](/home/matt/docs/bionic-writing-lab/docs/custom-domain.md) for the domain checklist and [docs/importing-villain.md](/home/matt/docs/bionic-writing-lab/docs/importing-villain.md) for the future Villain import plan.
+See [docs/custom-domain.md](docs/custom-domain.md) for the domain checklist and [docs/importing-villain.md](docs/importing-villain.md) for the future Villain import plan.

@@ -46,7 +46,7 @@ this system invents an ISBN, a price, a date, a URL, or a distributor.
 | `retailer_url`, `direct_url` | absolute `http(s)`, or a site-relative route |
 | `cover_asset`, `artifact` | the cover, and the file that is this edition |
 | `territory`, `note` | rights limits, and anything else worth saying |
-| `print` | physical specification; print formats only. See [print-production.md](/home/matt/docs/bionic-writing-lab/docs/print-production.md) |
+| `print` | physical specification; print formats only. See [print-production.md](print-production.md) |
 
 ## What the validator refuses
 

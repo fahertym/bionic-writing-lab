@@ -23,4 +23,4 @@ receive a work's quotation permissions and territorial limits will eventually
 publish something it had no right to.
 
 Commit these files. They are the record. See
-[../docs/release-bundles.md](/home/matt/docs/bionic-writing-lab/docs/release-bundles.md).
+[../docs/release-bundles.md](../docs/release-bundles.md).
